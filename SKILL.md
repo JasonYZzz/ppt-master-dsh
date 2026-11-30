@@ -134,6 +134,12 @@ ends at export. Step numbers stay as written.
 
 ---
 
+## Host Surfaces
+
+When the tool list contains `ppt_confirm` (DSH with the `@dongbi-ai/db-ppt-master-dsh` plugin), the confirmation and preview steps run as cards inside the conversation: read [`references/host-playbooks.md`](references/host-playbooks.md) §1 before Step 4 and follow it instead of starting the Confirm UI or live-preview servers. On every other host the workflows' page and chat branches apply unchanged.
+
+---
+
 ## Repository Compatibility
 
 - This package is a workflow/skill, not a generic application scaffold. Do not create `.worktrees/`, `tests/`, branch workflows, or generic engineering structure by default.

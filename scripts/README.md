@@ -59,6 +59,7 @@ python3 scripts/update_repo.py
 | Animation resources | `sound_sync.py` | [sound vocabulary and sync](../templates/sounds/README.md); [docs/pptx-animations.md](./docs/pptx-animations.md) |
 | Spec maintenance | `update_spec.py`, `visualization_recall.py`; legacy `chart_recall.py` | [docs/update_spec.md](./docs/update_spec.md); [docs/visualization-recall.md](./docs/visualization-recall.md) |
 | Spec review | `spec_review/server.py`, `check_spec_annotations.py` | [docs/spec_review.md](./docs/spec_review.md) |
+| Host surfaces | `surface/cli.py` (in-process confirmation, selection projection, slide preview); the DSH plugin lives in `host/dsh` | [docs/host-dsh.md](./docs/host-dsh.md); [host playbooks](../references/host-playbooks.md) |
 | Image tools | `image_gen.py`, `image_treat.py`, `analyze_images.py`, `image_ocr.py`, `image_layers.py`, `gemini_watermark_remover.py` | [docs/image.md](./docs/image.md) |
 | Maintenance smokes | Inline temporary-project commands | [advanced image and motion](./docs/advanced-image-motion-smoke.md); [mask and gradient](./docs/mask-gradient-smoke.md); [multilingual text](./docs/multilingual-text-smoke.md) |
 | Repo maintenance | `update_repo.py` | README install/update section |
