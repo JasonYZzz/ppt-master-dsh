@@ -7,7 +7,8 @@ description: >
   Use when the user asks to create, generate, reconstruct, regenerate, beautify,
   redesign, template, fill, or enhance a presentation, PPT, PPTX, slide deck, or
   courseware — including adding narration or animation to one — requests a
-  presentation-authored narrated/self-running video, or mentions ppt-master.
+  presentation-authored narrated/self-running video, or mentions ppt-master or
+  db-ppt-master.
 metadata:
   version: "6.10.0"
   copyright: "Copyright (c) 2025-2026 Hugo He"

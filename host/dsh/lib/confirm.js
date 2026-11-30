@@ -66,8 +66,9 @@ export async function runConfirm(deps, { project }) {
       projectionOk: view.projection_ok,
       projectionError: view.projection_error,
     };
-    // The first round waits up to 45 minutes; later rounds only follow a
-    // click the user just made, so they wait for the next click.
+    // Every round has the same budget: the user may step away at any page of
+    // the gallery, and askTimed accepts the owning call id again once a wait
+    // has ended.
     const reply = await ask(
       { id: questionId(project, "confirm", nonce), question: title(stage, view.lang), detail },
       { timeoutMs: CONFIRM_WAIT_MS },

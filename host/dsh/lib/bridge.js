@@ -81,25 +81,18 @@ export function createBridge(runtime, { spawnImpl = spawn, env = process.env } =
     const extraEnv = {};
     if (runtime.coverLibrary) extraEnv.DB_PPT_MASTER_COVER_LIBRARY = runtime.coverLibrary;
     const candidates = python ? [python] : runtime.python;
-    let unusable = 0;
     for (const candidate of candidates) {
       let outcome;
       try {
         outcome = await run(candidate, request, { signal, timeoutMs, extraEnv });
       } catch (error) {
-        if (error?.code === "ENOENT") { // not installed: try the next one
-          unusable += 1;
-          continue;
-        }
+        if (error?.code === "ENOENT") continue; // not installed: try the next one
         throw error;
       }
       const { code, response, stderr } = outcome;
       if (!response) {
         const failure = describeStartupFailure(candidate, { code, stderr });
-        if (failure === null) { // could not start: try the next one
-          unusable += 1;
-          continue;
-        }
+        if (failure === null) continue; // could not start: try the next one
         throw failure;
       }
       python = candidate;
