@@ -1,0 +1,17 @@
+# db-ppt-master skill repository ignores.
+# Note: upstream's root .gitignore also ignores build/ and lib/ (Python-wheel
+# conventions). They are deliberately NOT ignored here: host/dsh/lib and the
+# plugin build output are tracked source.
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+*.log
+
+# Runtime output of the skill itself.
+projects/
+templates/local/
+
+# Plugin development dependencies (the built client.js is tracked).
+host/dsh/node_modules/
+host/dsh/test/client/out/
