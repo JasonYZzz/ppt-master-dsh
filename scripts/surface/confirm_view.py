@@ -67,7 +67,7 @@ STAGE1_LABEL_KEYS = (
     'template_selection_conflict', 'stage1_current_value_hint', 'error_retry',
 )
 STAGE2_LABEL_KEYS = (
-    'stage_final_plan', 'btn_confirm_final_plan', 'sec_design_directions',
+    'stage_final_plan', 'btn_confirm_final_plan', 'sec_design_directions', 'preview_big_title',
     'design_directions_hint', 'direction_apply_hint', 'recommended',
     'delivery_purpose', 'delivery_purpose_hint', 'sec_pages', 'placeholder_pages',
     'sec_images', 'image_usage_notes', 'image_usage_notes_placeholder',
