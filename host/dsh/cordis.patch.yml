@@ -1,0 +1,11 @@
+- insert:
+    - id: db-ppt-master
+      name: '@dongbi-ai/db-ppt-master-dsh'
+      # Optional. Defaults follow the skill itself: `python` is the runtime's
+      # python3 (python on Windows) and `skillDir` is looked up under the DSH
+      # skill directory, then ~/.dsh/skills/db-ppt-master.
+      # config:
+      #   python: /path/to/python
+      #   skillDir: /path/to/db-ppt-master
+      #   coverLibrary: /path/to/ppt-templates/workspaces
+      #   allowProjectsOutsideWorkspace: false
