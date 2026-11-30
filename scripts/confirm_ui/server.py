@@ -2314,6 +2314,346 @@ def _build_ai_image_comparison() -> dict:
     }
 
 
+CONFIRMATION_NAME = 'confirmation.json'
+_CONFIRMATION_VIAS = ('ui', 'host', 'chat', 'delegated')
+
+
+def _write_confirmation_receipt(
+    confirm_dir: Path,
+    result: dict,
+    via: str,
+    evidence: Optional[dict],
+) -> None:
+    """Record how one confirmation reached the server, beside the receipts.
+
+    ``result.json`` stays byte-compatible with the page path. This sidecar is
+    the only place the submission channel (page, host surface, chat
+    transcription, delegation) and its evidence are kept.
+    """
+    _write_json_atomic(confirm_dir / CONFIRMATION_NAME, {
+        'schema_version': 1,
+        'via': via,
+        'evidence': dict(evidence or {}),
+        'stage': result.get('stage'),
+        'status': result.get('status'),
+        'stage1_sha256': result.get('stage1_sha256'),
+        'selection_sha256': result.get('selection_sha256'),
+        'result_sha256': _json_sha256(result),
+        'confirmed_at': result.get('confirmed_at'),
+    })
+
+
+def build_recommendations_payload(
+    project_path: Path,
+    confirm_dir: Path,
+) -> tuple[int, dict]:
+    """Return ``(status, body)`` for the active Strategist recommendation.
+
+    The body is the recommendation payload on 200 and an ``{"error": ...}``
+    object otherwise. ``GET /api/recommendations`` and the in-process host
+    surface share this one projection, so both always render the same state.
+    """
+    result_file = confirm_dir / RESULT_NAME
+    if (
+        _result_stage(result_file) == 'final'
+        and not _fresh_template_restart(confirm_dir)
+    ):
+        return 409, {
+            'error': (
+                'the current run is complete; revise recommendations.stage1.json '
+                '(revision for a new round) before starting another'
+            ),
+        }
+    rec_file = _active_recommendations_path(confirm_dir)
+    if not rec_file.exists():
+        return 404, {'error': f'{rec_file.name} not found'}
+    try:
+        rec_file, data = _read_active_recommendations(confirm_dir)
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        return 400, {
+            'error': f'invalid current recommendation file: {exc}',
+        }
+    rec_stage_number = _recommendation_stage(data)
+    if rec_stage_number == 1:
+        stage1_error = _stage1_ready_error(confirm_dir)
+        if stage1_error:
+            return 409, {'error': f'Stage 1 is not ready: {stage1_error}'}
+        try:
+            template_options, _ = _build_template_options(confirm_dir, recommendation=data)
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            return 409, {'error': f'invalid template options: {exc}'}
+        data['template_options'] = template_options
+        template_required = False
+    else:
+        stage2_error = _stage2_ready_error(
+            project_path,
+            confirm_dir,
+            rec_file,
+        )
+        if stage2_error:
+            return 409, {
+                'error': f'Stage 2 is waiting for the confirmed installation: {stage2_error}',
+            }
+        try:
+            template_required = _template_confirmation_required(project_path)
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            return 409, {
+                'error': f'cannot determine active template mode: {exc}',
+            }
+    # Later stages render only downstream sections, so fold earlier confirmed
+    # choices from result.json back in. An in-run refresh then re-inits from
+    # the user's choices instead of catalog defaults.
+    if rec_stage_number >= 2 and result_file.exists():
+        _merge_confirmed_choices(data, result_file)
+    language_error = _canonicalize_primary_language(
+        data,
+        required=True,
+    )
+    if language_error:
+        return 409, {'error': language_error}
+    if not template_required:
+        data.pop('template_application', None)
+    if rec_stage_number == 2:
+        recommendation_error = _template_stage2_error(
+            data,
+            template_required=template_required,
+        )
+        if recommendation_error:
+            return 409, {'error': recommendation_error}
+        recommendation_error = _stage2_custom_candidates_error(data)
+        if recommendation_error:
+            return 409, {'error': recommendation_error}
+        recommendation_error = _stage2_design_directions_error(data)
+        if recommendation_error:
+            return 409, {'error': recommendation_error}
+    if rec_stage_number == 2:
+        proactive_values, proactive_error = (
+            _resolve_proactive_execution_values(data)
+        )
+        if proactive_error:
+            return 409, {'error': proactive_error}
+        for key, value in proactive_values.items():
+            data[key] = {'value': value}
+    # Template application is authored by Strategist from the installed
+    # workspace and current content. Never expose legacy mode fields as
+    # user-facing confirmation controls.
+    recommend = data.get('recommend')
+    if isinstance(recommend, dict):
+        recommend.pop('template_reuse_scope', None)
+        recommend.pop('template_adherence', None)
+    data.pop('template_reuse_scope', None)
+    data.pop('template_adherence', None)
+    return 200, data
+
+
+def apply_confirmation(
+    project_path: Path,
+    confirm_dir: Path,
+    payload: object,
+    *,
+    via: str = 'ui',
+    evidence: Optional[dict] = None,
+    server_port: Optional[int] = None,
+) -> tuple[int, dict]:
+    """Validate one confirmation payload and persist the user's receipts.
+
+    Returns ``(status, body)`` exactly as ``POST /api/confirm`` always has.
+    ``via`` only records the submission channel in ``confirmation.json`` and
+    never changes validation; the HTTP route is always ``ui``.
+    """
+    if via not in _CONFIRMATION_VIAS:
+        raise ValueError(f'unsupported confirmation via: {via!r}')
+    if not isinstance(payload, dict):
+        return 400, {'error': 'invalid payload'}
+    confirm_dir.mkdir(parents=True, exist_ok=True)
+    result = dict(payload)
+    template_selection_payload = result.pop('template_selection', None)
+    # The channel is a function argument, never payload data: no submitter can
+    # stamp its own provenance into the receipts.
+    result.pop('via', None)
+    result.pop('evidence', None)
+    result_file = confirm_dir / RESULT_NAME
+    raw_stage = result.get('stage')
+    stage = _stage_key(raw_stage)
+    if raw_stage is not None and stage is None:
+        return 400, {'error': 'invalid confirmation stage'}
+    try:
+        rec_file, current_recommendations = _read_active_recommendations(
+            confirm_dir,
+        )
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        return 409, {
+            'error': (
+                'cannot confirm without valid current recommendations: '
+                f'{exc}'
+            ),
+        }
+    rec_stage_number = _recommendation_stage(current_recommendations)
+    stage1_sha256 = (
+        _json_sha256(current_recommendations) if rec_stage_number == 1
+        else _stage1_sha256(confirm_dir)
+    )
+    selection_receipt = None
+    selection_file = confirm_dir / TEMPLATE_SELECTION_NAME
+    write_selection = False
+    if rec_stage_number == 1:
+        stage1_error = _stage1_ready_error(confirm_dir)
+        if stage1_error:
+            return 409, {
+                'error': f'Stage 1 is not ready: {stage1_error}',
+            }
+        if not isinstance(template_selection_payload, dict):
+            return 400, {
+                'error': (
+                    'Stage 1 payload must include template_selection with '
+                    'mode and selection_keys'
+                ),
+            }
+        try:
+            template_options, template_candidates = _build_template_options(
+                confirm_dir,
+                recommendation=current_recommendations,
+            )
+            if result.pop('options_sha256', None) != template_options['options_sha256']:
+                return 409, {'error': 'Stage 1 options changed; reload the page'}
+            selection_receipt = _resolve_template_confirmation(
+                template_selection_payload,
+                template_candidates,
+                template_options['options_sha256'],
+                project_path,
+            )
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            return 400, {
+                'error': f'invalid Stage 1 template selection: {exc}',
+            }
+        template_required = selection_receipt['mode'] == 'templates'
+        write_selection = True
+
+    else:
+        if template_selection_payload is not None:
+            return 400, {
+                'error': 'template_selection is accepted only in Stage 1',
+            }
+        stage2_error = _stage2_ready_error(
+            project_path,
+            confirm_dir,
+            rec_file,
+        )
+        if stage2_error:
+            return 409, {
+                'error': f'Stage 2 is waiting for the confirmed installation: {stage2_error}',
+            }
+        try:
+            template_required = _template_confirmation_required(project_path)
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            return 409, {
+                'error': f'cannot determine active template mode: {exc}',
+            }
+    stage_error = _submission_stage_error(
+        confirm_dir,
+        stage,
+        recommendations_file=rec_file,
+        recommendations=current_recommendations,
+        template_required=template_required,
+    )
+    if stage_error:
+        return 409, {'error': stage_error}
+    custom_error = _custom_selection_error(result)
+    if custom_error:
+        return 400, {'error': custom_error}
+    previous_result = {}
+    if rec_stage_number >= 2:
+        try:
+            previous_result = _read_result_object(result_file)
+        except (OSError, json.JSONDecodeError, ValueError):
+            pass
+    main_language = None
+    if rec_stage_number > 0:
+        language_source = (
+            previous_result
+            if _recommendation_language(previous_result)
+            else current_recommendations
+        )
+        if not _recommendation_language(language_source):
+            language_source = result
+        language_error = _canonicalize_primary_language(
+            language_source,
+            required=True,
+        )
+        if language_error:
+            return 409, {'error': language_error}
+        main_language = _recommendation_language(language_source)
+        if main_language:
+            result['primary_language'] = main_language
+        else:
+            result.pop('primary_language', None)
+    if rec_stage_number == 2:
+        solution_error = _stage2_solution_error(
+            result,
+            main_language=main_language,
+        )
+        if solution_error:
+            return 400, {'error': solution_error}
+    if rec_stage_number == 2:
+        proactive_defaults, proactive_recommendation_error = (
+            _resolve_proactive_execution_values(current_recommendations)
+        )
+        if proactive_recommendation_error:
+            return 409, {
+                'error': proactive_recommendation_error,
+            }
+        proactive_result_error = _normalize_proactive_execution_result(
+            result,
+            proactive_defaults,
+        )
+        if proactive_result_error:
+            return 400, {'error': proactive_result_error}
+    _normalize_custom_selections(result)
+    locked_values = _apply_locked_recommendations(
+        result,
+        rec_file,
+        result_file,
+        carry_previous=rec_stage_number > 1,
+    )
+    # Formula realization is Executor-owned. Accept the retired field from
+    # older recommendations/clients, but never persist it in a new receipt.
+    result.pop('formula_policy', None)
+    locked_values.pop('formula_policy', None)
+    if rec_stage_number == 1 or not template_required:
+        result.pop('template_application', None)
+        locked_values.pop('template_application', None)
+    result.pop('template_reuse_scope', None)
+    result.pop('template_adherence', None)
+    if stage == 'stage1':
+        result['stage'] = 'stage1'
+        result['status'] = 'stage1-confirmed'
+        if locked_values:
+            result[_LOCKED_RECOMMENDATIONS_KEY] = locked_values
+    else:
+        result.pop(_LOCKED_RECOMMENDATIONS_KEY, None)
+        result['stage'] = 'final'
+        result['status'] = 'confirmed'
+    if _stage1_sha256(confirm_dir) != stage1_sha256:
+        return 409, {'error': 'Stage 1 recommendations changed; reload the page'}
+    result['stage1_sha256'] = stage1_sha256
+    result['selection_sha256'] = (
+        selection_receipt['selection_sha256'] if selection_receipt is not None
+        else previous_result['selection_sha256']
+    )
+    result['confirmed_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
+    if write_selection and selection_receipt is not None:
+        _write_json_atomic(selection_file, selection_receipt)
+    _write_json_atomic(result_file, result)
+    _write_confirmation_receipt(confirm_dir, result, via, evidence)
+    _sync_session_state(
+        confirm_dir,
+        server_port=server_port,
+        event=f'{result["stage"]}-submitted',
+    )
+    logger.info('%s confirmation written to %s', result['stage'], result_file)
+    return 200, {'status': 'ok'}
+
+
 # --- app --------------------------------------------------------------------
 
 def create_app(
@@ -2469,294 +2809,25 @@ def create_app(
     @app.route('/api/recommendations')
     def get_recommendations():
         """Serve the Strategist-authored recommendations for this project."""
-        result_file = confirm_dir / RESULT_NAME
-        if (
-            _result_stage(result_file) == 'final'
-            and not _fresh_template_restart(confirm_dir)
-        ):
-            return jsonify({
-                'error': (
-                    'the current run is complete; revise recommendations.stage1.json '
-                    '(revision for a new round) before starting another'
-                ),
-            }), 409
-        rec_file = _active_recommendations_path(confirm_dir)
-        if not rec_file.exists():
-            return jsonify({'error': f'{rec_file.name} not found'}), 404
-        try:
-            rec_file, data = _read_active_recommendations(confirm_dir)
-        except (OSError, json.JSONDecodeError, ValueError) as exc:
-            return jsonify({
-                'error': f'invalid current recommendation file: {exc}',
-            }), 400
-        rec_stage_number = _recommendation_stage(data)
-        if rec_stage_number == 1:
-            stage1_error = _stage1_ready_error(confirm_dir)
-            if stage1_error:
-                return jsonify({
-                    'error': f'Stage 1 is not ready: {stage1_error}',
-                }), 409
-            try:
-                template_options, _ = _build_template_options(confirm_dir, recommendation=data)
-            except (OSError, json.JSONDecodeError, ValueError) as exc:
-                return jsonify({
-                    'error': f'invalid template options: {exc}',
-                }), 409
-            data['template_options'] = template_options
-            template_required = False
-        else:
-            stage2_error = _stage2_ready_error(
-                project_path,
-                confirm_dir,
-                rec_file,
-            )
-            if stage2_error:
-                return jsonify({
-                    'error': f'Stage 2 is waiting for the confirmed installation: {stage2_error}',
-                }), 409
-            try:
-                template_required = _template_confirmation_required(project_path)
-            except (OSError, json.JSONDecodeError, ValueError) as exc:
-                return jsonify({
-                    'error': f'cannot determine active template mode: {exc}',
-                }), 409
-        # Later stages render only downstream sections, so fold earlier confirmed
-        # choices from result.json back in. An in-run refresh then re-inits from
-        # the user's choices instead of catalog defaults.
-        if rec_stage_number >= 2 and result_file.exists():
-            _merge_confirmed_choices(data, result_file)
-        language_error = _canonicalize_primary_language(
-            data,
-            required=True,
-        )
-        if language_error:
-            return jsonify({'error': language_error}), 409
-        if not template_required:
-            data.pop('template_application', None)
-        if rec_stage_number == 2:
-            recommendation_error = _template_stage2_error(
-                data,
-                template_required=template_required,
-            )
-            if recommendation_error:
-                return jsonify({'error': recommendation_error}), 409
-            recommendation_error = _stage2_custom_candidates_error(data)
-            if recommendation_error:
-                return jsonify({'error': recommendation_error}), 409
-            recommendation_error = _stage2_design_directions_error(data)
-            if recommendation_error:
-                return jsonify({'error': recommendation_error}), 409
-        if rec_stage_number == 2:
-            proactive_values, proactive_error = (
-                _resolve_proactive_execution_values(data)
-            )
-            if proactive_error:
-                return jsonify({'error': proactive_error}), 409
-            for key, value in proactive_values.items():
-                data[key] = {'value': value}
-        # Template application is authored by Strategist from the installed
-        # workspace and current content. Never expose legacy mode fields as
-        # user-facing confirmation controls.
-        recommend = data.get('recommend')
-        if isinstance(recommend, dict):
-            recommend.pop('template_reuse_scope', None)
-            recommend.pop('template_adherence', None)
-        data.pop('template_reuse_scope', None)
-        data.pop('template_adherence', None)
-        # The page polls this endpoint after each confirmation until the AI
-        # creates the next stage file, so it must never be cached.
+        status, data = build_recommendations_payload(project_path, confirm_dir)
         resp = jsonify(data)
-        resp.headers['Cache-Control'] = 'no-store'
-        return resp
+        if status == 200:
+            # The page polls this endpoint after each confirmation until the AI
+            # creates the next stage file, so it must never be cached.
+            resp.headers['Cache-Control'] = 'no-store'
+        return resp, status
 
     @app.route('/api/confirm', methods=['POST'])
     def confirm():
         """Persist the user's final choices to result.json for the AI to read."""
-        payload = request.get_json(silent=True)
-        if not isinstance(payload, dict):
-            return jsonify({'error': 'invalid payload'}), 400
-        confirm_dir.mkdir(parents=True, exist_ok=True)
-        result = dict(payload)
-        template_selection_payload = result.pop('template_selection', None)
-        result_file = confirm_dir / RESULT_NAME
-        raw_stage = result.get('stage')
-        stage = _stage_key(raw_stage)
-        if raw_stage is not None and stage is None:
-            return jsonify({'error': 'invalid confirmation stage'}), 400
-        try:
-            rec_file, current_recommendations = _read_active_recommendations(
-                confirm_dir,
-            )
-        except (OSError, json.JSONDecodeError, ValueError) as exc:
-            return jsonify({
-                'error': (
-                    'cannot confirm without valid current recommendations: '
-                    f'{exc}'
-                ),
-            }), 409
-        rec_stage_number = _recommendation_stage(current_recommendations)
-        stage1_sha256 = (
-            _json_sha256(current_recommendations) if rec_stage_number == 1
-            else _stage1_sha256(confirm_dir)
-        )
-        selection_receipt = None
-        selection_file = confirm_dir / TEMPLATE_SELECTION_NAME
-        write_selection = False
-        if rec_stage_number == 1:
-            stage1_error = _stage1_ready_error(confirm_dir)
-            if stage1_error:
-                return jsonify({
-                    'error': f'Stage 1 is not ready: {stage1_error}',
-                }), 409
-            if not isinstance(template_selection_payload, dict):
-                return jsonify({
-                    'error': (
-                        'Stage 1 payload must include template_selection with '
-                        'mode and selection_keys'
-                    ),
-                }), 400
-            try:
-                template_options, template_candidates = _build_template_options(
-                    confirm_dir,
-                    recommendation=current_recommendations,
-                )
-                if result.pop('options_sha256', None) != template_options['options_sha256']:
-                    return jsonify({'error': 'Stage 1 options changed; reload the page'}), 409
-                selection_receipt = _resolve_template_confirmation(
-                    template_selection_payload,
-                    template_candidates,
-                    template_options['options_sha256'],
-                    project_path,
-                )
-            except (OSError, json.JSONDecodeError, ValueError) as exc:
-                return jsonify({
-                    'error': f'invalid Stage 1 template selection: {exc}',
-                }), 400
-            template_required = selection_receipt['mode'] == 'templates'
-            write_selection = True
-
-        else:
-            if template_selection_payload is not None:
-                return jsonify({
-                    'error': 'template_selection is accepted only in Stage 1',
-                }), 400
-            stage2_error = _stage2_ready_error(
-                project_path,
-                confirm_dir,
-                rec_file,
-            )
-            if stage2_error:
-                return jsonify({
-                    'error': f'Stage 2 is waiting for the confirmed installation: {stage2_error}',
-                }), 409
-            try:
-                template_required = _template_confirmation_required(project_path)
-            except (OSError, json.JSONDecodeError, ValueError) as exc:
-                return jsonify({
-                    'error': f'cannot determine active template mode: {exc}',
-                }), 409
-        stage_error = _submission_stage_error(
+        status, body = apply_confirmation(
+            project_path,
             confirm_dir,
-            stage,
-            recommendations_file=rec_file,
-            recommendations=current_recommendations,
-            template_required=template_required,
-        )
-        if stage_error:
-            return jsonify({'error': stage_error}), 409
-        custom_error = _custom_selection_error(result)
-        if custom_error:
-            return jsonify({'error': custom_error}), 400
-        previous_result = {}
-        if rec_stage_number >= 2:
-            try:
-                previous_result = _read_result_object(result_file)
-            except (OSError, json.JSONDecodeError, ValueError):
-                pass
-        main_language = None
-        if rec_stage_number > 0:
-            language_source = (
-                previous_result
-                if _recommendation_language(previous_result)
-                else current_recommendations
-            )
-            if not _recommendation_language(language_source):
-                language_source = result
-            language_error = _canonicalize_primary_language(
-                language_source,
-                required=True,
-            )
-            if language_error:
-                return jsonify({'error': language_error}), 409
-            main_language = _recommendation_language(language_source)
-            if main_language:
-                result['primary_language'] = main_language
-            else:
-                result.pop('primary_language', None)
-        if rec_stage_number == 2:
-            solution_error = _stage2_solution_error(
-                result,
-                main_language=main_language,
-            )
-            if solution_error:
-                return jsonify({'error': solution_error}), 400
-        if rec_stage_number == 2:
-            proactive_defaults, proactive_recommendation_error = (
-                _resolve_proactive_execution_values(current_recommendations)
-            )
-            if proactive_recommendation_error:
-                return jsonify({
-                    'error': proactive_recommendation_error,
-                }), 409
-            proactive_result_error = _normalize_proactive_execution_result(
-                result,
-                proactive_defaults,
-            )
-            if proactive_result_error:
-                return jsonify({'error': proactive_result_error}), 400
-        _normalize_custom_selections(result)
-        locked_values = _apply_locked_recommendations(
-            result,
-            rec_file,
-            result_file,
-            carry_previous=rec_stage_number > 1,
-        )
-        # Formula realization is Executor-owned. Accept the retired field from
-        # older recommendations/clients, but never persist it in a new receipt.
-        result.pop('formula_policy', None)
-        locked_values.pop('formula_policy', None)
-        if rec_stage_number == 1 or not template_required:
-            result.pop('template_application', None)
-            locked_values.pop('template_application', None)
-        result.pop('template_reuse_scope', None)
-        result.pop('template_adherence', None)
-        if stage == 'stage1':
-            result['stage'] = 'stage1'
-            result['status'] = 'stage1-confirmed'
-            if locked_values:
-                result[_LOCKED_RECOMMENDATIONS_KEY] = locked_values
-        else:
-            result.pop(_LOCKED_RECOMMENDATIONS_KEY, None)
-            result['stage'] = 'final'
-            result['status'] = 'confirmed'
-        if _stage1_sha256(confirm_dir) != stage1_sha256:
-            return jsonify({'error': 'Stage 1 recommendations changed; reload the page'}), 409
-        result['stage1_sha256'] = stage1_sha256
-        result['selection_sha256'] = (
-            selection_receipt['selection_sha256'] if selection_receipt is not None
-            else previous_result['selection_sha256']
-        )
-        result['confirmed_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
-        if write_selection and selection_receipt is not None:
-            _write_json_atomic(selection_file, selection_receipt)
-        _write_json_atomic(result_file, result)
-        _sync_session_state(
-            confirm_dir,
+            request.get_json(silent=True),
+            via='ui',
             server_port=app.config.get('SERVER_PORT'),
-            event=f'{result["stage"]}-submitted',
         )
-        logger.info('%s confirmation written to %s', result['stage'], result_file)
-        return jsonify({'status': 'ok'})
+        return jsonify(body), status
 
     return app
 

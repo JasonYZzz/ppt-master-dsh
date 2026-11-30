@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""PPT Master - Host Surface Command Tests
+
+Run the JSON-over-stdio entry exactly as the DSH plugin does: one request on
+stdin, one JSON line on stdout.
+
+Usage:
+    PYTHONPATH=skills/db-ppt-master/scripts python3 -m unittest tests.test_surface_cli
+
+Dependencies:
+    The confirm_ui server runtime.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+try:
+    import surface_fixtures
+except ImportError:  # python -m unittest tests.<module> from scripts/
+    from tests import surface_fixtures
+
+SCRIPTS = Path(__file__).resolve().parent.parent
+CLI = SCRIPTS / 'surface' / 'cli.py'
+ICON = SCRIPTS.parent / 'templates' / 'icons' / 'tabler-outline' / 'home.svg'
+
+
+class SurfaceCliTests(unittest.TestCase):
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.project = self.root / 'projects' / 'demo'
+        self.confirm = self.project / 'confirm_ui'
+        self._write(self.confirm / 'recommendations.stage1.json',
+                    surface_fixtures.stage1_recommendation())
+
+    @staticmethod
+    def _write(path: Path, data: object) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(data, str):
+            path.write_text(data, encoding='utf-8')
+        else:
+            path.write_text(json.dumps(data, ensure_ascii=False) + '\n', encoding='utf-8')
+
+    def _run(self, request: object, *, raw: str | None = None) -> tuple[int, dict, str]:
+        completed = subprocess.run(
+            [sys.executable, '-B', str(CLI)],
+            input=raw if raw is not None else json.dumps(request, ensure_ascii=False),
+            capture_output=True, text=True, encoding='utf-8', timeout=120,
+        )
+        lines = [line for line in completed.stdout.splitlines() if line.strip()]
+        self.assertEqual(len(lines), 1, completed.stdout + completed.stderr)
+        return completed.returncode, json.loads(lines[0]), completed.stderr
+
+    def _ok(self, request: dict) -> dict:
+        code, response, stderr = self._run(request)
+        self.assertEqual(code, 0, f'{response} \n{stderr}')
+        self.assertTrue(response['ok'], response)
+        return response['data']
+
+    def _refused(self, request: dict, code_name: str) -> dict:
+        code, response, _stderr = self._run(request)
+        self.assertEqual(code, 3, response)
+        self.assertFalse(response['ok'])
+        self.assertEqual(response['error']['code'], code_name)
+        return response['error']
+
+    # -- protocol -------------------------------------------------------------
+
+    def test_invalid_json_and_unknown_command_are_refused(self) -> None:
+        code, response, _ = self._run(None, raw='{not json')
+        self.assertEqual(code, 3)
+        self.assertEqual(response['error']['code'], 'bad_request')
+        self._refused({'cmd': 'nope', 'project': str(self.project)}, 'unknown_command')
+        self._refused({'cmd': 'status'}, 'bad_request')
+        self._refused({'cmd': 'status', 'project': str(self.root / 'missing')}, 'not_found')
+
+    def test_protocol_flag_is_machine_readable(self) -> None:
+        completed = subprocess.run(
+            [sys.executable, '-B', str(CLI), '--protocol'],
+            capture_output=True, text=True, encoding='utf-8', timeout=60,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertEqual(json.loads(completed.stdout)['protocol'], 1)
+
+    # -- confirmation ---------------------------------------------------------
+
+    def test_stage1_view_submit_then_stage2_view_submit(self) -> None:
+        view = self._ok({'cmd': 'confirm.view', 'project': str(self.project)})
+        self.assertEqual(view['stage'], 1)
+        self.assertTrue(view['projection_ok'])
+        model = view['model']
+        self.assertEqual([field['key'] for field in model['prose']],
+                         list(surface_fixtures.PROSE))
+        self.assertEqual(model['prose'][0]['value'], surface_fixtures.PROSE['audience'])
+        self.assertEqual(model['canvas']['value'], 'ppt169')
+        self.assertTrue(any(option['id'] == 'ppt169' for option in model['canvas']['options']))
+        self.assertEqual(model['template']['mode'], 'free_design')
+        self.assertEqual(model['template']['counts'], {'brand': 21, 'style': 14, 'layout': 7, 'deck': 2})
+        self.assertIn('btn_confirm_contract', model['labels'])
+
+        submitted = self._ok({'cmd': 'confirm.submit', 'project': str(self.project), 'stage': 1,
+                              'selection': {'prose': {'core_message': 'Pilot first'}},
+                              'via': 'host', 'evidence': {'receipt': 'dsh-answer/s/c/n'}})
+        self.assertEqual(submitted['status'], 'confirmed')
+        self.assertEqual(submitted['result']['core_message'], 'Pilot first')
+        self.assertEqual(submitted['template_selection']['mode'], 'free_design')
+        self.assertEqual(submitted['confirmation']['via'], 'host')
+        self.assertIn('Stage 2', submitted['next'])
+
+        self._write(self.confirm / 'recommendations.stage2.json',
+                    surface_fixtures.stage2_recommendation(
+                        submitted['template_selection']['selection_sha256']))
+        view = self._ok({'cmd': 'confirm.view', 'project': str(self.project), 'lang': 'zh'})
+        self.assertEqual((view['stage'], view['lang']), (2, 'zh'))
+        model = view['model']
+        self.assertEqual(len(model['directions']['candidates']), 3)
+        self.assertEqual(model['directions']['selected'], 1)
+        self.assertTrue(model['directions']['candidates'][1]['recommended'])
+        self.assertEqual(len(model['directions']['candidates'][0]['palette']), 6)
+        self.assertTrue(model['delivery_purpose']['visible'])
+        self.assertEqual(model['production']['generation_mode']['value'], 'continuous')
+        self.assertEqual(model['template_application']['visible'], False)
+        self.assertIn('btn_confirm_final_plan', model['labels'])
+
+        submitted = self._ok({'cmd': 'confirm.submit', 'project': str(self.project), 'stage': 2,
+                              'selection': {'direction': 2, 'page_count': '10'}})
+        self.assertEqual(submitted['result']['page_count'], '10')
+        self.assertEqual(submitted['result']['stage'], 'final')
+        self.assertEqual(submitted['confirmation']['via'], 'host')
+
+        refused = self._refused({'cmd': 'confirm.view', 'project': str(self.project)}, 'not_ready')
+        self.assertIn('complete', refused['message'])
+
+    def test_submission_refusals_carry_the_server_message(self) -> None:
+        # Stage 2 before Stage 1 is refused by the projection itself.
+        self._refused({'cmd': 'confirm.submit', 'project': str(self.project), 'stage': 2,
+                       'selection': {}}, 'selection')
+        error = self._refused({'cmd': 'confirm.submit', 'project': str(self.project), 'stage': 1,
+                               'selection': {'template': {'mode': 'templates',
+                                                          'selection_keys': ['library:deck:missing']}}},
+                              'rejected')
+        self.assertIn('missing', error['message'])
+        self._refused({'cmd': 'confirm.submit', 'project': str(self.project), 'stage': 1,
+                       'selection': {'bogus': True}}, 'selection')
+        self._refused({'cmd': 'confirm.submit', 'project': str(self.project), 'stage': 1,
+                       'via': 'ui'}, 'bad_request')
+        self.assertFalse((self.confirm / 'result.json').exists())
+
+    def test_an_invalid_stage2_recommendation_is_refused_for_the_model_to_fix(self) -> None:
+        """The server gate, not the card, judges a malformed recommendation."""
+        from surface import selection
+        status, _body, _ = selection.submit(self.project, 1, {}, via='host')
+        self.assertEqual(status, 200)
+        digest = json.loads((self.confirm / 'template_selection.json')
+                            .read_text(encoding='utf-8'))['selection_sha256']
+        legacy = surface_fixtures.stage2_recommendation(digest)
+        legacy['design_directions']['candidates'] = \
+            legacy['design_directions']['candidates'][:2]
+        self._write(self.confirm / 'recommendations.stage2.json', legacy)
+        error = self._refused({'cmd': 'confirm.view', 'project': str(self.project)}, 'not_ready')
+        self.assertIn('exactly 3 candidates', error['message'])
+        self._refused({'cmd': 'confirm.submit', 'project': str(self.project), 'stage': 2,
+                       'selection': {'direction': 0}}, 'selection')
+
+    # -- catalog --------------------------------------------------------------
+
+    def test_catalog_pages_the_real_library_with_or_without_covers(self) -> None:
+        decks = self._ok({'cmd': 'catalog.covers', 'project': str(self.project), 'kind': 'deck'})
+        self.assertEqual(decks['total'], 2)
+        self.assertEqual([item['id'] for item in decks['items']], ['中国电信', '中汽研'])
+        self.assertTrue(all(item['cover'] is None for item in decks['items']))
+
+        library = self.root / 'covers'
+        cover = library / 'deck' / '中国电信' / 'cover.webp'
+        self._write(cover, 'not-an-image')
+        import os
+        environment = dict(os.environ, DB_PPT_MASTER_COVER_LIBRARY=str(library))
+        completed = subprocess.run(
+            [sys.executable, '-B', str(CLI)],
+            input=json.dumps({'cmd': 'catalog.covers', 'project': str(self.project),
+                              'kind': 'deck', 'limit': 1}),
+            capture_output=True, text=True, encoding='utf-8', env=environment, timeout=120,
+        )
+        page = json.loads(completed.stdout)['data']
+        self.assertEqual((page['offset'], page['limit'], page['total']), (0, 1, 2))
+        self.assertEqual(page['items'][0]['key'], 'library:deck:中国电信')
+        # A broken cover is reported as absent, never as a crash.
+        self.assertIsNone(page['items'][0]['cover'])
+
+        search = self._ok({'cmd': 'catalog.covers', 'project': str(self.project),
+                           'kind': 'all', 'query': '中汽研'})
+        # The name matches both a brand and a deck workspace.
+        self.assertEqual(search['total'], 2)
+        self.assertEqual(sorted(item['key'] for item in search['items']),
+                         ['library:brand:中汽研', 'library:deck:中汽研'])
+        self._refused({'cmd': 'catalog.covers', 'project': str(self.project), 'kind': 'nope'},
+                      'bad_request')
+
+    def test_catalog_needs_stage1(self) -> None:
+        (self.confirm / 'recommendations.stage1.json').unlink()
+        self._refused({'cmd': 'catalog.covers', 'project': str(self.project)}, 'not_ready')
+
+    # -- preview --------------------------------------------------------------
+
+    def _slide(self) -> None:
+        icons = self.project / 'icons' / 'tabler-outline'
+        icons.mkdir(parents=True)
+        shutil.copy(ICON, icons / ICON.name)
+        images = self.project / 'images'
+        images.mkdir(parents=True)
+        try:
+            from PIL import Image
+            Image.new('RGB', (2400, 1350), '#336699').save(images / 'photo.png')
+        except ImportError:
+            (images / 'photo.png').write_bytes(b'\x89PNG\r\n\x1a\n')
+        self._write(self.project / 'svg_output' / 'P01.svg', (
+            '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+            'viewBox="0 0 1280 720" width="1280" height="720">'
+            '<rect x="0" y="0" width="1280" height="720" fill="#ffffff"/>'
+            '<text x="80" y="120" font-size="48" fill="#111">Title</text>'
+            '<use data-icon="tabler-outline/home" x="80" y="200" width="48" height="48" fill="#1A3A6B"/>'
+            '<image x="400" y="160" width="800" height="450" xlink:href="../images/photo.png"/>'
+            '</svg>'
+        ))
+        self._write(self.project / 'svg_output' / 'P02.svg', '<svg><broken')
+
+    def test_preview_lists_and_renders_self_contained_slides(self) -> None:
+        self._slide()
+        listing = self._ok({'cmd': 'preview.slides', 'project': str(self.project)})
+        self.assertEqual([slide['file'] for slide in listing['slides']], ['P01.svg', 'P02.svg'])
+        self.assertEqual([slide['ok'] for slide in listing['slides']], [True, False])
+        self.assertIn('XML parse error', listing['slides'][1]['error'])
+
+        rendered = self._ok({'cmd': 'preview.slide', 'project': str(self.project),
+                             'names': ['P01.svg', 'P02.svg', '../SKILL.md'],
+                             'max_dimension': 640, 'write': True, 'cwd': str(self.root)})
+        good, broken, outside = rendered['slides']
+        self.assertEqual(good['file'], 'P01.svg')
+        self.assertNotIn('<use', good['svg'])
+        self.assertIn('data:image/png;base64,', good['svg'])
+        self.assertNotIn('../images/photo.png', good['svg'])
+        self.assertLess(good['bytes'], 400_000)
+        self.assertEqual(good['openable'], 'projects/demo/.preview/live/P01.svg')
+        self.assertTrue((self.project / '.preview' / 'live' / 'P01.svg').is_file())
+        self.assertIn('error', broken)
+        self.assertIn('not found', outside['error'])
+        # The authored page is never rewritten.
+        self.assertIn('../images/photo.png',
+                      (self.project / 'svg_output' / 'P01.svg').read_text(encoding='utf-8'))
+
+    def test_preview_reports_missing_icons_and_images(self) -> None:
+        self._slide()
+        (self.project / 'icons' / 'tabler-outline' / 'home.svg').unlink()
+        (self.project / 'images' / 'photo.png').unlink()
+        rendered = self._ok({'cmd': 'preview.slide', 'project': str(self.project),
+                             'names': ['P01.svg']})['slides'][0]
+        reasons = ' '.join(item['reason'] for item in rendered['warnings'])
+        self.assertIn('image not found', reasons)
+        self._refused({'cmd': 'preview.slide', 'project': str(self.project), 'names': []},
+                      'bad_request')
+
+    # -- status ---------------------------------------------------------------
+
+    def test_status_summarizes_the_project(self) -> None:
+        status = self._ok({'cmd': 'status', 'project': str(self.project)})
+        self.assertEqual(status['protocol'], 1)
+        self.assertEqual(status['confirm']['result_stage'], None)
+        self.assertEqual(status['slides'], [])
+        self._ok({'cmd': 'confirm.submit', 'project': str(self.project), 'stage': 1,
+                  'selection': {}})
+        status = self._ok({'cmd': 'status', 'project': str(self.project)})
+        self.assertEqual(status['confirm']['result_stage'], 'stage1')
+        self.assertEqual(status['confirm']['template_selection']['mode'], 'free_design')
+        self.assertEqual(status['confirm']['confirmation']['via'], 'host')
+
+
+if __name__ == '__main__':
+    unittest.main()
