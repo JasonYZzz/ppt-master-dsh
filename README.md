@@ -4,11 +4,11 @@
 
 ## 安装与使用
 
-1. 在 **插件 → 添加插件** 中输入 npm 包名 `ppt-master-dsh`。注册表未同步时，粘贴 [GitHub Release 安装包地址](https://github.com/JasonYZzz/ppt-master-dsh/releases/latest/download/ppt-master-dsh-0.2.1.tgz)。
+1. 在 **插件 → 添加插件** 中粘贴 [GitHub Release 安装包地址](https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.1/ppt-master-dsh-0.2.1.tgz)，也可以通过下方 DSH 索引安装。
 2. 如果已有旧版 `@dongbi-ai/ppt-master-dsh`，先在当前 profile 停用旧版。准备好 Python 3.12，在新会话中输入 `/ppt-master-dsh` 并请它初始化，按提示授权运行安装命令。
 3. 把 [示例简报](examples/first-deck.md) 放入工作区，输入「用这份简报做三页汇报，关闭 AI 配图」，选模板并逐页审阅。批准整稿后，导出的 `.pptx` 位于项目的 `exports/`。
 
-Web CLI 使用 `dsh plugin --profile web add ppt-master-dsh`。公开安装包包含技能、通用模板和封面样张。自有品牌模板可通过现有模板注册流程使用。需要 API 生图时，按 [.env.example](.env.example) 配置相应提供方。 [安装、兼容与迁移](docs/dsh/installation.md)
+公开安装包包含技能、通用模板和封面样张。自有品牌模板可通过现有模板注册流程使用。需要 API 生图时，按 [.env.example](.env.example) 配置相应提供方。 [CLI 安装、兼容与迁移](docs/dsh/installation.md)
 
 也可以在 DSH **插件 → 发现 → 添加索引源** 中添加 `https://jasonyzzz.github.io/ppt-master-dsh/index.json`。先启用实验性的「自定义插件索引」。索引支持从 npm 或固定的 GitHub 构建安装。 [下载可编辑样稿](https://github.com/JasonYZzz/ppt-master-dsh/releases/latest/download/first-deck.pptx)
 
@@ -16,7 +16,7 @@ Web CLI 使用 `dsh plugin --profile web add ppt-master-dsh`。公开安装包�
 
 ## English quick start
 
-Add `ppt-master-dsh` in DeepSeek Harness, then run `/ppt-master-dsh` and ask it to initialize the bundled skill with Python 3.12. Choose a template, review each slide in chat, and approve the deck to export a native `.pptx`. [Installation guide](docs/dsh/installation.md) · [Issue tracker](https://github.com/JasonYZzz/ppt-master-dsh/issues)
+Add the release package from the Plugins page in DeepSeek Harness, then run `/ppt-master-dsh` and ask it to initialize the bundled skill with Python 3.12. Choose a template, review each slide in chat, and approve the deck to export a native `.pptx`. [Installation guide](docs/dsh/installation.md) · [Issue tracker](https://github.com/JasonYZzz/ppt-master-dsh/issues)
 
 ## 开发与验证
 

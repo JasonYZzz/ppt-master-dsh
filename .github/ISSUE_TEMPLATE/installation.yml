@@ -1,0 +1,32 @@
+name: 安装或初始化失败 / Installation or setup failure
+description: Report a plugin installation or Python setup problem.
+title: '[Install] '
+body:
+  - type: input
+    id: dsh
+    attributes:
+      label: DSH 版本 / DSH version
+      placeholder: 0.2.2-rc.5
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: 系统和宿主 / OS and host
+      placeholder: macOS on Apple silicon, Desktop or Web
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 插件版本和安装来源 / Plugin version and installation source
+      placeholder: v0.2.1, Release tarball or DSH Discover
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤和错误 / Steps and error message
+      description: Paste the exact error with credentials, private paths, and project content removed.
+    validations:
+      required: true

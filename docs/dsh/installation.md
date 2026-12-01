@@ -31,7 +31,7 @@ The skill owns every decision: [`docs/dsh/host-contract.md`](host-contract.md) i
 
 ### Public package
 
-In DSH, open **Plugins → Add plugin** and enter `ppt-master-dsh` or the `.tgz` from [Releases](https://github.com/JasonYZzz/ppt-master-dsh/releases). The Web CLI equivalent is `dsh plugin --profile web add ppt-master-dsh`. The tested host version is `0.2.2-rc.5`. If `@dongbi-ai/ppt-master-dsh` is already installed in the target profile, disable or remove it first. Both package names use the `ppt-master-dsh` bundle ID and the same project files.
+In DSH, open **Plugins → Add plugin** and enter the `.tgz` address from [Releases](https://github.com/JasonYZzz/ppt-master-dsh/releases). For the Web CLI, run `dsh plugin --profile web add` followed by that address. You can also enable Custom plugin indexes and add `https://jasonyzzz.github.io/ppt-master-dsh/index.json` in **Plugins → Discover**. The tested host version is `0.2.2-rc.5`. If `@dongbi-ai/ppt-master-dsh` is already installed in the target profile, disable or remove it first. Both package names use the `ppt-master-dsh` bundle ID and the same project files.
 
 Install standalone Python 3.12, then invoke `/ppt-master-dsh` in a new DSH session and ask it to initialize PPT Master DSH. Run the printed setup command or authorize the session to do so. Setup creates a private environment under `$DSH_HOME/ppt-master-dsh/runtime/<version>` (default `~/.dsh`). Retry the command after resolving a failed pip download. Custom profiles can supply a preconfigured interpreter using `python` below.
 
