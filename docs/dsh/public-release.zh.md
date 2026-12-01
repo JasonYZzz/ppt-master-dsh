@@ -1,12 +1,12 @@
 # PPT Master DSH 个人开源与发布方案
 
-JasonYZzz 独立维护个人项目 `ppt-master-dsh`，首个 GitHub 公开发行版为 `0.2.1`。GitHub 保存源代码、版本说明和下载附件，npm 提供 DSH 的包名安装入口，社区索引负责让用户在 DSH 的「发现」里找到它。 [项目仓库](https://github.com/JasonYZzz/ppt-master-dsh) · [npm 无 scope 公共包发布指南](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages/)
+JasonYZzz 独立维护个人项目 `ppt-master-dsh`，首个 GitHub 公开发行版为 `0.2.1`。GitHub 保存源代码、版本说明和下载附件，npm 首发后将提供按包名安装的入口，社区索引负责让用户在 DSH 的「发现」里找到它。 [项目仓库](https://github.com/JasonYZzz/ppt-master-dsh) · [npm 无 scope 公共包发布指南](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages/)
 
 首发应做到 **用户从 DSH 插件页安装后，按提示完成 Python 初始化，输入 `/ppt-master-dsh`，可以选模板、逐页审阅并导出可编辑的 PowerPoint**。
 
 ## 0.2.1 发布记录
 
-GitHub Release 已公开，插件安装包和五页示例《Kimi Slides 产品设计拆解》均可直接下载。首页封面来自发布附件的第一页。快速开始包含配套简报和提示词。社区索引已部署，插件名为 `ppt-master-dsh`。已在全新 macOS Desktop 配置中从 Release 地址安装并启用插件，用 Python 3.12 初始化随包环境，并在「发现」中查到 0.2.1。npm 包名仍待首次发布，当前可用安装源是 GitHub。 [安装包与样稿](https://github.com/JasonYZzz/ppt-master-dsh/releases/tag/v0.2.1) · [配套简报](../../examples/first-deck.md) · [在线插件索引](https://jasonyzzz.github.io/ppt-master-dsh/index.json)
+GitHub Release 已公开，插件安装包和五页示例《Kimi Slides 产品设计拆解》均可直接下载。首页封面来自发布附件的第一页。快速开始包含配套简报和提示词。社区索引已部署，插件名为 `ppt-master-dsh`。已在全新 macOS Desktop 配置中从 Release 地址安装并启用插件，用 Python 3.12 初始化随包环境，并从「发现」卡片安装了 0.2.1。npm 包名仍待首次发布，当前可用安装源是 GitHub。 [安装包与样稿](https://github.com/JasonYZzz/ppt-master-dsh/releases/tag/v0.2.1) · [配套简报](../../examples/first-deck.md) · [在线插件索引](https://jasonyzzz.github.io/ppt-master-dsh/index.json)
 
 ## 1. 个人账号的发布选择
 
@@ -26,28 +26,19 @@ npm 带 `@` 的 scope 既可以属于个人，也可以属于组织。个人 sco
 
 ## 2. 当前可用的 GitHub 安装方式
 
-项目已经公开。本机用 DSH `0.2.2-rc.5` 在隔离的 Web profile 验证了以下提交的 GitHub 插件安装和启用。当前版本仍需从同一提交安装技能和 Python 依赖。测试中的 `.tgz` 约 58 KB，只包含插件层。 [当前包清单](../../host/dsh/package.json) · [旧版安装说明](installation.md#install)
-
-以下命令供 macOS 上的 Web profile 试用。先准备 DSH CLI 和 Python 3.12，并确认 `~/.dsh/skills/ppt-master-dsh` 没有现有安装。如果已有旧技能，先参照第 6 节迁移。
+在 macOS Desktop 的 **插件 → 添加插件** 中粘贴 [0.2.1 安装包地址](https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.1/ppt-master-dsh-0.2.1.tgz)，安装后在插件列表启用「ppt-master-dsh · PPT 制作」。本地 Web profile 可以直接运行：
 
 ```bash
-PPT_DSH_REV=3d64d8f77bebba5c20b0cff61198be8fc2dc2334
-PPT_DSH_SKILL="$HOME/.dsh/skills/ppt-master-dsh"
-mkdir -p "$HOME/.dsh/skills"
-git clone https://github.com/JasonYZzz/ppt-master-dsh.git "$PPT_DSH_SKILL"
-git -C "$PPT_DSH_SKILL" checkout --detach "$PPT_DSH_REV"
-python3.12 -m venv "$PPT_DSH_SKILL/.venv"
-"$PPT_DSH_SKILL/.venv/bin/python" -m pip install -r "$PPT_DSH_SKILL/requirements.txt"
-dsh plugin --profile web add "github:JasonYZzz/ppt-master-dsh#${PPT_DSH_REV}&path:/host/dsh"
+dsh plugin --profile web add https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.1/ppt-master-dsh-0.2.1.tgz
 ```
 
-启动或重启 `dsh web`，并按安装文档检查当前 preset 的工具权限。Desktop 使用自己的 profile，现有版本的安装方式见 [Desktop 步骤](installation.md#install)。市场上可以使用指向固定 Git commit 和 `host/dsh` 子目录的来源。发行后也可以给用户一个 GitHub Release 的插件 `.tgz` 下载链接。Release 自动生成的 **Source code** 压缩包用于下载源码，插件 `.tgz` 是单独构建并上传的安装附件。 [DSH 插件安装来源](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/ui-plugin-manager/README.zh.md) · [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
+安装包自带插件、技能、通用模板和导出引擎。准备 Python 3.12，在新会话输入 `/ppt-master-dsh` 并请求初始化。首次安装需要联网下载 Python 依赖。 [安装、配置与兼容性](installation.md#install)
 
 ## 3. 首个公共包怎么做
 
 ### 统一公开包名
 
-- 将 `host/dsh/package.json` 的 `name`、锁文件中的根包名、`cordis.patch.yml` 的 `name`、`build.mjs` 浏览器注册 ID 和测试夹具统一为选定的公开 npm 包名。更新面向用户的安装说明与现行运行文档，保留历史记录中的旧名。重建并提交 `host/dsh/client.js`。 [插件清单](../../host/dsh/package.json) · [客户端构建](../../host/dsh/build.mjs) · [Cordis 补丁](../../host/dsh/cordis.patch.yml)
+- 将 `host/dsh/package.json` 的 `name`、锁文件中的根包名、`cordis.patch.yml` 的 `name`、`build.mjs` 浏览器注册 ID 和测试夹具统一为选定的公开 npm 包名。安装说明与运行文档统一使用公开包名。重建并提交 `host/dsh/client.js`。 [插件清单](../../host/dsh/package.json) · [客户端构建](../../host/dsh/build.mjs) · [Cordis 补丁](../../host/dsh/cordis.patch.yml)
 - Cordis 插件 ID 和技能名继续用 `ppt-master-dsh`，保留 `ppt_master_dsh_confirm`、`ppt_master_dsh_preview`、`ppt_master_dsh_surface_status` 工具名以及项目和回执格式。这样已有技能调用和项目能按原入口迁移。 [宿主协议](host-contract.md)
 - 在 npm 清单加入 `license: MIT`、`repository`（包含 `directory: host/dsh`）、`homepage`、`bugs`、`keywords`，保留 `dsh.bundle`、客户端声明、`exports` 和经实测的 `engines.dsh`。把 `0.2.1`、Git tag `v0.2.1` 和索引版本对齐。
 
@@ -145,14 +136,13 @@ dsh plugin --profile web add ppt-master-dsh@0.2.1
 
 ## 7. 发布验收清单
 
-- [ ] 确认真实 npm 账号和最终包名。GitHub 标签、npm 包版本、安装命令和索引一致。
-- [ ] CI 运行现有 Python、Node 和浏览器回归，生成的 `client.js` 与仓库提交一致，已核过发布包与素材来源。 [回归入口](../../tools/regression.sh)
-- [ ] 在全新 macOS Desktop 与本地 Web profile 安装实际 `.tgz`，无预先克隆技能库。测试 Python 已就绪和缺少依赖两种情况，能按提示完成初始化。
-- [ ] `/ppt-master-dsh` 可被发现，确认卡、模板封面和逐页审阅可用。保存并恢复一次草稿，批准后导出 `.pptx`，再用 Microsoft PowerPoint 编辑标题和一个原生形状。
-- [ ] 用一个已有项目验证旧包迁移，能恢复旧版本，未完成项目和已交付文件保留。
-- [ ] 从公网安装 npm 精确版本，从 DSH「发现」按索引安装，再核对 README、Release 资产与下载链接。
-
-已有基线是 **1,368 项 Python 测试、64 项 Node 测试、250 项浏览器检查通过**，以及旧包从 GitHub 和本地 `.tgz` 安装到干净 Web profile 成功。上面清单用于验证新的公开包，尤其是新装 Desktop、独立技能初始化和 PowerPoint 手动编辑。 [桌面验收记录](../design/DSH桌面第二期升级实施计划.md)
+- [x] 发布包、GitHub 标签和 DSH 索引的版本均为 0.2.1。Release 提供安装包与五页可编辑样稿。
+- [x] GitHub CI 通过 1,368 项 Python 测试、64 项 Node 测试与 250 项浏览器检查，并核对了提交的 `client.js`。 [回归记录](https://github.com/JasonYZzz/ppt-master-dsh/actions/runs/46609251104)
+- [x] 在隔离的 macOS Desktop 与 Web profile 安装实际发行包。Desktop 从 Release 地址安装并启用，Python 3.12 完成初始化，重复执行可以复用环境。
+- [x] 在 macOS Desktop 添加公开索引，从「发现」确认 Git 来源并安装 0.2.1。
+- [x] 指向原技能目录时，用 0.2.0、0.2.1、再用 0.2.0 读取同一个五页历史项目，确认回执、页数和导出文件名一致。
+- [ ] 用 Microsoft PowerPoint 手动修改样稿标题和一个原生形状，保存并重新打开。
+- [ ] 完成 npm 首发认证，从公开注册表核对完整性、安装精确版本，并将索引切换至 npm。
 
 ## 8. 开源首页和首发传播
 
