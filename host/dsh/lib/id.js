@@ -3,7 +3,7 @@
  */
 import { createHash, randomUUID } from "node:crypto";
 
-export const QUESTION_PREFIX = "ppt-master:";
+export const QUESTION_PREFIX = "ppt-master-dsh:";
 
 export function projectHash(project) {
   return createHash("sha256").update(String(project)).digest("hex").slice(0, 12);

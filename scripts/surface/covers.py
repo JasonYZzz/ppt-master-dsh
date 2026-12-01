@@ -8,7 +8,7 @@ visual gallery without serving files.
 
 Cover sources, in order:
     1. A cover library laid out like the team library
-       ``<root>/<kind>/<id>/cover.webp``, from ``DB_PPT_MASTER_COVER_LIBRARY``.
+       ``<root>/<kind>/<id>/cover.webp``, from ``PPT_MASTER_DSH_COVER_LIBRARY``.
     2. The workspace's own ``exports/*_cover.webp`` (review evidence that
        never takes part in any selection digest).
     3. Nothing: the card draws a placeholder tile.
@@ -38,7 +38,7 @@ if str(_SCRIPTS_DIR) not in sys.path:
 from confirm_ui import server as confirm_server  # noqa: E402
 from surface._io import CommandError  # noqa: E402
 
-COVER_LIBRARY_ENV = 'DB_PPT_MASTER_COVER_LIBRARY'
+COVER_LIBRARY_ENV = 'PPT_MASTER_DSH_COVER_LIBRARY'
 KINDS = ('brand', 'style', 'layout', 'deck')
 COVER_WIDTH = 400
 COVER_QUALITY = 78

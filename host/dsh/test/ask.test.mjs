@@ -26,7 +26,7 @@ function fakeCtx(answer) {
   };
 }
 
-const question = { id: "ppt-master:abc:confirm:nonce-1", question: "确认", detail: { nonce: "nonce-1" } };
+const question = { id: "ppt-master-dsh:abc:confirm:nonce-1", question: "确认", detail: { nonce: "nonce-1" } };
 
 test("a card answer is parsed and its detail is serialized as one JSON string", async () => {
   const ctx = fakeCtx({ answers: [{ id: question.id, selected: [], custom: '{"nonce":"nonce-1","action":"submit"}' }] });

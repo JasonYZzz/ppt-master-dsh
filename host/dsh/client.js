@@ -1,6 +1,6 @@
 
 window.__ModuleLoader__.load({
-  id: "@dongbi-ai/db-ppt-master-dsh",
+  id: "@dongbi-ai/ppt-master-dsh",
   factory(require) {
     var module = { exports: {} };
     var exports = module.exports;
@@ -46,7 +46,7 @@ module.exports = __toCommonJS(index_exports);
 var React = __toESM(require("react"), 1);
 
 // src/protocol.js
-var PREFIX = "ppt-master:";
+var PREFIX = "ppt-master-dsh:";
 function parseDetail(pendingInteraction) {
   if (!pendingInteraction || pendingInteraction.kind !== "question") return null;
   const question = pendingInteraction.questions && pendingInteraction.questions[0];
@@ -266,7 +266,7 @@ function format(template, values) {
 
 // src/styles.js
 var CSS = `
-.dbpm{--bg:var(--dsw-alias-bg-layer-1,#ffffff);--text:var(--dsw-alias-label-primary,#1b1f24);
+.ppt-master-dsh{--bg:var(--dsw-alias-bg-layer-1,#ffffff);--text:var(--dsw-alias-label-primary,#1b1f24);
 --muted:var(--dsw-alias-label-secondary,#5b6470);--line:var(--dsw-alias-border-l2,#d9dee5);
 --line-strong:var(--dsw-alias-border-l4,#b8c0cc);--accent:var(--dsw-alias-brand-primary,#242a33);
 --on-accent:var(--dsw-alias-label-primary-inverted,#ffffff);--accent-hover:var(--dsw-alias-button-primary-hover,#3c4656);
@@ -276,91 +276,91 @@ var CSS = `
 box-sizing:border-box;width:100%;max-height:min(80vh,880px);overflow:auto;padding:14px 16px 16px;margin:0;
 border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--text);
 font-size:14px;line-height:1.55;font-family:inherit;text-align:start;direction:ltr}
-.dbpm *,.dbpm *::before,.dbpm *::after{box-sizing:border-box}
-.dbpm h2,.dbpm h3,.dbpm p,.dbpm ul,.dbpm figure{margin:0}
-.dbpm-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
-.dbpm-h h2{font-size:17px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
-.dbpm-h p{color:var(--muted);font-size:12px;margin-top:2px}
-.dbpm-sec{padding:12px 0;border-top:1px solid var(--line)}
-.dbpm-sec:first-of-type{border-top:0;padding-top:4px}
-.dbpm-sec-title{font-size:13px;font-weight:600;margin-bottom:8px}
-.dbpm-hint{color:var(--muted);font-size:12px;margin:-4px 0 8px}
-.dbpm-field{display:grid;grid-template-columns:minmax(120px,32%) 1fr;gap:10px;align-items:start;margin-bottom:8px}
-.dbpm-field-label{font-size:13px;color:var(--text);padding-top:7px;overflow-wrap:anywhere}
-.dbpm-input,.dbpm-ta{width:100%;font:inherit;font-size:13px;color:var(--text);background:var(--bg);
+.ppt-master-dsh *,.ppt-master-dsh *::before,.ppt-master-dsh *::after{box-sizing:border-box}
+.ppt-master-dsh h2,.ppt-master-dsh h3,.ppt-master-dsh p,.ppt-master-dsh ul,.ppt-master-dsh figure{margin:0}
+.ppt-master-dsh-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.ppt-master-dsh-h h2{font-size:17px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.ppt-master-dsh-h p{color:var(--muted);font-size:12px;margin-top:2px}
+.ppt-master-dsh-sec{padding:12px 0;border-top:1px solid var(--line)}
+.ppt-master-dsh-sec:first-of-type{border-top:0;padding-top:4px}
+.ppt-master-dsh-sec-title{font-size:13px;font-weight:600;margin-bottom:8px}
+.ppt-master-dsh-hint{color:var(--muted);font-size:12px;margin:-4px 0 8px}
+.ppt-master-dsh-field{display:grid;grid-template-columns:minmax(120px,32%) 1fr;gap:10px;align-items:start;margin-bottom:8px}
+.ppt-master-dsh-field-label{font-size:13px;color:var(--text);padding-top:7px;overflow-wrap:anywhere}
+.ppt-master-dsh-input,.ppt-master-dsh-ta{width:100%;font:inherit;font-size:13px;color:var(--text);background:var(--bg);
 border:1px solid var(--line-strong);border-radius:8px;padding:6px 9px}
-.dbpm-ta{resize:vertical;min-height:60px}
-.dbpm-input:disabled,.dbpm-ta:disabled{color:var(--muted);background:var(--hover)}
-.dbpm-input::placeholder,.dbpm-ta::placeholder{color:var(--muted)}
-.dbpm :is(button,input,textarea,select):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.dbpm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.dbpm-row-between{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-.dbpm-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:5px 12px;
+.ppt-master-dsh-ta{resize:vertical;min-height:60px}
+.ppt-master-dsh-input:disabled,.ppt-master-dsh-ta:disabled{color:var(--muted);background:var(--hover)}
+.ppt-master-dsh-input::placeholder,.ppt-master-dsh-ta::placeholder{color:var(--muted)}
+.ppt-master-dsh :is(button,input,textarea,select):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ppt-master-dsh-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ppt-master-dsh-row-between{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ppt-master-dsh-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:5px 12px;
 font:inherit;font-size:13px;color:var(--text);background:var(--bg);border:1px solid var(--line-strong);
 border-radius:8px;cursor:pointer;white-space:nowrap}
-.dbpm-btn:hover:enabled{background:var(--hover)}
-.dbpm-btn:disabled{cursor:default;opacity:.55}
-.dbpm-btn[aria-pressed=true]{background:var(--selected);border-color:var(--accent)}
-.dbpm-btn-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
-.dbpm-btn-primary:hover:enabled{background:var(--accent-hover)}
-.dbpm-chip{border-radius:999px}
-.dbpm-choice{display:flex;flex-direction:column;align-items:flex-start;text-align:start;min-height:44px;padding:6px 12px;max-width:100%}
-.dbpm-choice small{color:var(--muted);font-size:12px;white-space:normal}
-.dbpm-choice[aria-pressed=true] small{color:var(--text)}
-.dbpm-options{display:flex;flex-direction:column;gap:6px;width:100%}
-.dbpm-option{display:flex;flex-direction:column;align-items:flex-start;text-align:start;min-height:40px;padding:7px 12px;max-width:100%;border-radius:10px}
-.dbpm-option small{color:var(--muted);font-size:12px;white-space:normal}
-.dbpm-option-label{font-weight:500}
-.dbpm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
-.dbpm-card{display:flex;flex-direction:column;gap:6px;padding:10px 12px;text-align:start;font:inherit;color:var(--text);
+.ppt-master-dsh-btn:hover:enabled{background:var(--hover)}
+.ppt-master-dsh-btn:disabled{cursor:default;opacity:.55}
+.ppt-master-dsh-btn[aria-pressed=true]{background:var(--selected);border-color:var(--accent)}
+.ppt-master-dsh-btn-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.ppt-master-dsh-btn-primary:hover:enabled{background:var(--accent-hover)}
+.ppt-master-dsh-chip{border-radius:999px}
+.ppt-master-dsh-choice{display:flex;flex-direction:column;align-items:flex-start;text-align:start;min-height:44px;padding:6px 12px;max-width:100%}
+.ppt-master-dsh-choice small{color:var(--muted);font-size:12px;white-space:normal}
+.ppt-master-dsh-choice[aria-pressed=true] small{color:var(--text)}
+.ppt-master-dsh-options{display:flex;flex-direction:column;gap:6px;width:100%}
+.ppt-master-dsh-option{display:flex;flex-direction:column;align-items:flex-start;text-align:start;min-height:40px;padding:7px 12px;max-width:100%;border-radius:10px}
+.ppt-master-dsh-option small{color:var(--muted);font-size:12px;white-space:normal}
+.ppt-master-dsh-option-label{font-weight:500}
+.ppt-master-dsh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.ppt-master-dsh-card{display:flex;flex-direction:column;gap:6px;padding:10px 12px;text-align:start;font:inherit;color:var(--text);
 background:var(--bg);border:1px solid var(--line-strong);border-radius:12px;cursor:pointer;min-width:0}
-.dbpm-card:hover:enabled{background:var(--hover)}
-.dbpm-card[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-.dbpm-card-name{font-weight:600;font-size:14px;overflow-wrap:anywhere}
-.dbpm-card-note{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
-.dbpm-badge{display:inline-block;padding:0 7px;border-radius:999px;font-size:11px;line-height:18px;
+.ppt-master-dsh-card:hover:enabled{background:var(--hover)}
+.ppt-master-dsh-card[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.ppt-master-dsh-card-name{font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.ppt-master-dsh-card-note{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.ppt-master-dsh-badge{display:inline-block;padding:0 7px;border-radius:999px;font-size:11px;line-height:18px;
 background:var(--selected);color:var(--text)}
-.dbpm-swatches{display:flex;gap:4px;flex-wrap:wrap}
-.dbpm-swatch{width:22px;height:22px;border-radius:6px;border:1px solid var(--line-strong)}
-.dbpm-sample{font-size:15px;overflow-wrap:anywhere}
-.dbpm-toggle{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
-.dbpm-toggle input{margin-top:3px;accent-color:var(--accent)}
-.dbpm-toggle div{display:flex;flex-direction:column}
-.dbpm-toggle small{color:var(--muted)}
-.dbpm-note{padding:8px 11px;border-radius:8px;font-size:13px;margin:8px 0;border:1px solid var(--line);background:var(--hover)}
-.dbpm-note-warn{color:var(--warn);border-color:currentColor;background:transparent}
-.dbpm-note-error{color:var(--error);border-color:currentColor;background:transparent}
-.dbpm-note ul{padding-left:18px}
-.dbpm-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;
+.ppt-master-dsh-swatches{display:flex;gap:4px;flex-wrap:wrap}
+.ppt-master-dsh-swatch{width:22px;height:22px;border-radius:6px;border:1px solid var(--line-strong)}
+.ppt-master-dsh-sample{font-size:15px;overflow-wrap:anywhere}
+.ppt-master-dsh-toggle{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
+.ppt-master-dsh-toggle input{margin-top:3px;accent-color:var(--accent)}
+.ppt-master-dsh-toggle div{display:flex;flex-direction:column}
+.ppt-master-dsh-toggle small{color:var(--muted)}
+.ppt-master-dsh-note{padding:8px 11px;border-radius:8px;font-size:13px;margin:8px 0;border:1px solid var(--line);background:var(--hover)}
+.ppt-master-dsh-note-warn{color:var(--warn);border-color:currentColor;background:transparent}
+.ppt-master-dsh-note-error{color:var(--error);border-color:currentColor;background:transparent}
+.ppt-master-dsh-note ul{padding-left:18px}
+.ppt-master-dsh-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;
 padding-top:12px;margin-top:4px;border-top:1px solid var(--line)}
-.dbpm-foot .dbpm-spacer{flex:1 1 auto}
-.dbpm-film{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
-.dbpm-thumb{padding:4px;border:1px solid var(--line-strong);border-radius:8px;background:var(--hover);cursor:pointer;min-width:0}
-.dbpm-thumb[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.dbpm-thumb img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:contain;background:#fff;border-radius:4px}
-.dbpm-thumb span{display:block;font-size:11px;color:var(--muted);margin-top:3px}
-.dbpm-stage{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:10px 0}
-.dbpm-stage img{display:block;width:100%;height:auto;max-height:46vh;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px}
-.dbpm-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.dbpm-tile{display:flex;flex-direction:column;gap:6px;padding:8px;min-width:0;font:inherit;color:var(--text);text-align:start;
+.ppt-master-dsh-foot .ppt-master-dsh-spacer{flex:1 1 auto}
+.ppt-master-dsh-film{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.ppt-master-dsh-thumb{padding:4px;border:1px solid var(--line-strong);border-radius:8px;background:var(--hover);cursor:pointer;min-width:0}
+.ppt-master-dsh-thumb[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.ppt-master-dsh-thumb img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:contain;background:#fff;border-radius:4px}
+.ppt-master-dsh-thumb span{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.ppt-master-dsh-stage{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:10px 0}
+.ppt-master-dsh-stage img{display:block;width:100%;height:auto;max-height:46vh;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px}
+.ppt-master-dsh-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ppt-master-dsh-tile{display:flex;flex-direction:column;gap:6px;padding:8px;min-width:0;font:inherit;color:var(--text);text-align:start;
 background:var(--bg);border:1px solid var(--line-strong);border-radius:12px;cursor:pointer}
-.dbpm-tile:hover:enabled{background:var(--hover)}
-.dbpm-tile[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-.dbpm-tile img,.dbpm-tile .dbpm-ph{display:block;width:100%;aspect-ratio:800/567;object-fit:cover;border-radius:6px;background:#fff}
-.dbpm-tile .dbpm-ph{background:var(--hover);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:20px;font-weight:600}
-.dbpm-tile strong,.dbpm-tile span{font-size:12px;overflow-wrap:anywhere}
-.dbpm-tile span{color:var(--muted)}
-.dbpm-req{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;margin-bottom:6px}
-.dbpm-req select{font:inherit;font-size:13px;color:var(--text);background:var(--bg);border:1px solid var(--line-strong);border-radius:8px;padding:6px}
-.dbpm-mono{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
-@media (max-width:520px){.dbpm-field{grid-template-columns:1fr}.dbpm-field-label{padding-top:0}}
+.ppt-master-dsh-tile:hover:enabled{background:var(--hover)}
+.ppt-master-dsh-tile[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.ppt-master-dsh-tile img,.ppt-master-dsh-tile .ppt-master-dsh-ph{display:block;width:100%;aspect-ratio:800/567;object-fit:cover;border-radius:6px;background:#fff}
+.ppt-master-dsh-tile .ppt-master-dsh-ph{background:var(--hover);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:20px;font-weight:600}
+.ppt-master-dsh-tile strong,.ppt-master-dsh-tile span{font-size:12px;overflow-wrap:anywhere}
+.ppt-master-dsh-tile span{color:var(--muted)}
+.ppt-master-dsh-req{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;margin-bottom:6px}
+.ppt-master-dsh-req select{font:inherit;font-size:13px;color:var(--text);background:var(--bg);border:1px solid var(--line-strong);border-radius:8px;padding:6px}
+.ppt-master-dsh-mono{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+@media (max-width:520px){.ppt-master-dsh-field{grid-template-columns:1fr}.ppt-master-dsh-field-label{padding-top:0}}
 `;
 
 // src/ui.jsx
 var import_jsx_runtime = require("react/jsx-runtime");
 function Button({ primary, pressed, onClick, disabled, children, title, className, ...rest }) {
-  const classes = ["dbpm-btn"];
-  if (primary) classes.push("dbpm-btn-primary");
+  const classes = ["ppt-master-dsh-btn"];
+  if (primary) classes.push("ppt-master-dsh-btn-primary");
   if (className) classes.push(className);
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
     "button",
@@ -377,9 +377,9 @@ function Button({ primary, pressed, onClick, disabled, children, title, classNam
   );
 }
 function Section({ title, hint, children }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "dbpm-sec", children: [
-    title ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { className: "dbpm-sec-title", children: title }) : null,
-    hint ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "dbpm-hint", children: hint }) : null,
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "ppt-master-dsh-sec", children: [
+    title ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { className: "ppt-master-dsh-sec-title", children: title }) : null,
+    hint ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "ppt-master-dsh-hint", children: hint }) : null,
     children
   ] });
 }
@@ -389,7 +389,7 @@ function TextField({ label, value, onChange, placeholder, rows, locked, hint, in
     "textarea",
     {
       id: inputId,
-      className: "dbpm-ta",
+      className: "ppt-master-dsh-ta",
       rows,
       value: value ?? "",
       placeholder,
@@ -400,18 +400,18 @@ function TextField({ label, value, onChange, placeholder, rows, locked, hint, in
     "input",
     {
       id: inputId,
-      className: "dbpm-input",
+      className: "ppt-master-dsh-input",
       value: value ?? "",
       placeholder,
       disabled: locked,
       onChange: (event) => onChange?.(event.target.value)
     }
   );
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "dbpm-field", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { className: "dbpm-field-label", htmlFor: inputId, children: label }),
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ppt-master-dsh-field", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { className: "ppt-master-dsh-field-label", htmlFor: inputId, children: label }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
       control,
-      hint ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "dbpm-hint", children: hint }) : null
+      hint ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "ppt-master-dsh-hint", children: hint }) : null
     ] })
   ] });
 }
@@ -430,20 +430,20 @@ function Choices({ options, value, onChange, multiple, disabled, stacked }) {
     {
       pressed: selected.includes(option.id),
       disabled,
-      className: stacked ? "dbpm-option" : "dbpm-chip dbpm-choice",
+      className: stacked ? "ppt-master-dsh-option" : "ppt-master-dsh-chip ppt-master-dsh-choice",
       title: option.desc || void 0,
       onClick: () => toggle(option.id),
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "dbpm-option-label", children: option.label }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ppt-master-dsh-option-label", children: option.label }),
         option.desc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: option.desc }) : null
       ]
     },
     option.id
   ));
-  return stacked ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "dbpm-options", role: multiple ? "group" : "radiogroup", children: items }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "dbpm-row", role: multiple ? "group" : "radiogroup", children: items });
+  return stacked ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ppt-master-dsh-options", role: multiple ? "group" : "radiogroup", children: items }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ppt-master-dsh-row", role: multiple ? "group" : "radiogroup", children: items });
 }
 function Toggle({ label, desc, checked, onChange, disabled }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "dbpm-toggle", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "ppt-master-dsh-toggle", children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
       "input",
       {
@@ -461,12 +461,12 @@ function Toggle({ label, desc, checked, onChange, disabled }) {
 }
 function Swatches({ palette }) {
   const entries = Object.entries(palette || {}).filter(([, hex]) => typeof hex === "string" && hex);
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "dbpm-swatches", "aria-label": "palette", children: entries.map(([role, hex]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "dbpm-swatch", style: { backgroundColor: hex }, title: `${role} ${hex}` }, role)) });
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ppt-master-dsh-swatches", "aria-label": "palette", children: entries.map(([role, hex]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ppt-master-dsh-swatch", style: { backgroundColor: hex }, title: `${role} ${hex}` }, role)) });
 }
 function Notice({ tone, children }) {
-  const classes = ["dbpm-note"];
-  if (tone === "warn") classes.push("dbpm-note-warn");
-  if (tone === "error") classes.push("dbpm-note-error");
+  const classes = ["ppt-master-dsh-note"];
+  if (tone === "warn") classes.push("ppt-master-dsh-note-warn");
+  if (tone === "error") classes.push("ppt-master-dsh-note-error");
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: classes.join(" "), role: tone === "error" ? "alert" : void 0, children });
 }
 
@@ -486,9 +486,9 @@ function Gallery({ detail, t, labels, draft, busy, onSelect, onNavigate }) {
   const kindName = (kind) => labels[`template_kind_${kind}`] || kind;
   const go = (kind, nextQuery, offset) => onNavigate({ action: "catalog", kind, query: nextQuery, offset });
   const back = () => onNavigate({ action: "back" });
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { "data-dbpm-view": "gallery", "data-dbpm-kind": panel.kind, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dbpm-row-between", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dbpm-row", role: "tablist", "aria-label": labels.sec_template_choice, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { "data-ppt-master-dsh-view": "gallery", "data-ppt-master-dsh-kind": panel.kind, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ppt-master-dsh-row-between", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ppt-master-dsh-row", role: "tablist", "aria-label": labels.sec_template_choice, children: [
         /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Button, { pressed: panel.kind === "all", disabled: busy, onClick: () => go("all", "", 0), children: t.allKinds }),
         KINDS.map((kind) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
           Button,
@@ -496,7 +496,7 @@ function Gallery({ detail, t, labels, draft, busy, onSelect, onNavigate }) {
             pressed: panel.kind === kind,
             disabled: busy,
             onClick: () => go(kind, "", 0),
-            "data-dbpm-kind-tab": kind,
+            "data-ppt-master-dsh-kind-tab": kind,
             children: kindName(kind)
           },
           kind
@@ -504,14 +504,14 @@ function Gallery({ detail, t, labels, draft, busy, onSelect, onNavigate }) {
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Button, { disabled: busy, onClick: back, children: t.back })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("form", { className: "dbpm-row", "data-dbpm-search": true, onSubmit: (event) => {
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("form", { className: "ppt-master-dsh-row", "data-ppt-master-dsh-search": true, onSubmit: (event) => {
       event.preventDefault();
       go(panel.kind, query, 0);
     }, children: [
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
         "input",
         {
-          className: "dbpm-input",
+          className: "ppt-master-dsh-input",
           "aria-label": t.search,
           placeholder: t.search,
           value: query,
@@ -519,33 +519,33 @@ function Gallery({ detail, t, labels, draft, busy, onSelect, onNavigate }) {
           onChange: (event) => setQuery(event.target.value)
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "submit", className: "dbpm-btn", disabled: busy, children: t.search })
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "submit", className: "ppt-master-dsh-btn", disabled: busy, children: t.search })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("p", { className: "dbpm-mono", "data-dbpm-range": true, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("p", { className: "ppt-master-dsh-mono", "data-ppt-master-dsh-range": true, children: [
       items.length ? `${panel.offset + 1}\u2013${panel.offset + items.length}` : "0",
       " / ",
       panel.total,
       selectedKeys.length ? ` \xB7 ${t.selected} ${selectedKeys.length}` : ""
     ] }),
-    items.length ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dbpm-gallery", children: items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+    items.length ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ppt-master-dsh-gallery", children: items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
       "button",
       {
         type: "button",
-        className: "dbpm-tile",
+        className: "ppt-master-dsh-tile",
         "aria-pressed": selectedKeys.includes(item.key),
         disabled: busy,
-        "data-dbpm-template": item.key,
+        "data-ppt-master-dsh-template": item.key,
         onClick: () => onSelect(item),
         children: [
-          item.cover ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("img", { src: item.cover, alt: format(t.coverAlt, { label: item.label }), loading: "lazy" }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dbpm-ph", "aria-hidden": "true", children: (item.label || "?").slice(0, 1) }),
+          item.cover ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("img", { src: item.cover, alt: format(t.coverAlt, { label: item.label }), loading: "lazy" }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ppt-master-dsh-ph", "aria-hidden": "true", children: (item.label || "?").slice(0, 1) }),
           /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("strong", { children: item.label }),
           /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: kindName(item.kind) })
         ]
       },
       item.key
     )) }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Notice, { children: t.empty }),
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dbpm-row-between", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "dbpm-row", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ppt-master-dsh-row-between", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ppt-master-dsh-row", children: [
         /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Button, { disabled: busy || !panel.offset, onClick: () => go(panel.kind, panel.query, Math.max(0, panel.offset - panel.limit)), children: t.prev }),
         /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
           Button,
@@ -689,9 +689,9 @@ function ConfirmCard({ detail, pending, question }) {
   const submitLabel = isStage1 ? labels.btn_confirm_contract : labels.btn_confirm_final_plan;
   const blocked = busy || detail.projectionOk === false;
   const later = /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Button, { onClick: () => send({ action: "later" }), disabled: busy, children: t.later });
-  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dbpm", lang: detail.lang, "data-dbpm-view": "confirm", "data-dbpm-stage": detail.stage, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "ppt-master-dsh", lang: detail.lang, "data-ppt-master-dsh-view": "confirm", "data-ppt-master-dsh-stage": detail.stage, children: [
     /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("style", { children: CSS }),
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("header", { className: "dbpm-h", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("header", { className: "ppt-master-dsh-h", children: [
       /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { children: [
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h2", { children: isStage1 ? labels.stage_anchors : labels.stage_final_plan }),
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { children: detail.projectName })
@@ -700,7 +700,7 @@ function ConfirmCard({ detail, pending, question }) {
     ] }),
     detail.projectionOk === false ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Notice, { tone: "warn", children: [
       /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { children: t.projectionBroken }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dbpm-mono", children: detail.projectionError })
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "ppt-master-dsh-mono", children: detail.projectionError })
     ] }) : null,
     detail.error ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Notice, { tone: "error", children: detail.error }) : null,
     invalid ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Notice, { tone: "error", children: invalid }) : null,
@@ -730,8 +730,8 @@ function ConfirmCard({ detail, pending, question }) {
         onClearKind: clearTemplateKind
       }
     ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Stage2, { model, labels, t, draft, busy, update }),
-    detail.panel ? null : /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("footer", { className: "dbpm-foot", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dbpm-spacer" }),
+    detail.panel ? null : /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("footer", { className: "ppt-master-dsh-foot", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "ppt-master-dsh-spacer" }),
       later,
       /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Button, { primary: true, onClick: isStage1 ? submitStage1 : submitStage2, disabled: blocked, children: busy ? t.sending : submitLabel })
     ] })
@@ -750,7 +750,7 @@ function Stage1({ model, labels, t, draft, busy, update, onSelectKind, onSelectT
     (model.prose || []).map((field) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Section, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
       TextField,
       {
-        inputId: `dbpm-prose-${field.key}`,
+        inputId: `ppt-master-dsh-prose-${field.key}`,
         label: field.label,
         value: draft.prose?.[field.key] ?? "",
         placeholder: field.placeholder,
@@ -769,18 +769,18 @@ function Stage1({ model, labels, t, draft, busy, update, onSelectKind, onSelectT
       }
     ) }),
     /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: labels.sec_template_choice, hint: labels.template_choice_hint, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dbpm-grid", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "ppt-master-dsh-grid", children: [
         /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           "button",
           {
             type: "button",
-            className: "dbpm-card",
+            className: "ppt-master-dsh-card",
             "aria-pressed": !usesTemplates,
             disabled: busy,
             onClick: () => setMode("free_design"),
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dbpm-card-name", children: labels.template_free_title }),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dbpm-card-note", children: labels.template_free_desc })
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "ppt-master-dsh-card-name", children: labels.template_free_title }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "ppt-master-dsh-card-note", children: labels.template_free_desc })
             ]
           }
         ),
@@ -788,39 +788,39 @@ function Stage1({ model, labels, t, draft, busy, update, onSelectKind, onSelectT
           "button",
           {
             type: "button",
-            className: "dbpm-card",
+            className: "ppt-master-dsh-card",
             "aria-pressed": usesTemplates,
             disabled: busy,
             onClick: () => setMode("templates"),
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dbpm-card-name", children: labels.template_use_title }),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dbpm-card-note", children: labels.template_use_desc })
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "ppt-master-dsh-card-name", children: labels.template_use_title }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "ppt-master-dsh-card-note", children: labels.template_use_desc })
             ]
           }
         )
       ] }),
-      usesTemplates ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dbpm-stage", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dbpm-hint", children: labels.template_library_hint }),
+      usesTemplates ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "ppt-master-dsh-stage", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "ppt-master-dsh-hint", children: labels.template_library_hint }),
         KINDS2.map((kind) => {
           const key = selectedKeys.find((item) => kindOfKey(item) === kind);
           const name = kindName(kind);
-          return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dbpm-row-between", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { "data-dbpm-selected-kind": kind, children: [
+          return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "ppt-master-dsh-row-between", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { "data-ppt-master-dsh-selected-kind": kind, children: [
               name,
-              key ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "dbpm-badge", children: [
+              key ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "ppt-master-dsh-badge", children: [
                 t.selected,
                 " \xB7 ",
                 template.labels?.[key] || key.split(":").at(-1)
               ] }) : null
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "dbpm-row", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "ppt-master-dsh-row", children: [
               key ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Button, { small: true, disabled: busy, onClick: () => onClearKind(kind), children: labels.template_select_none }) : null,
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Button, { small: true, disabled: busy, onClick: () => onSelectKind(kind), "data-dbpm-pick": kind, children: format(key ? t.changeKind : t.selectKind, { kind: name }) })
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Button, { small: true, disabled: busy, onClick: () => onSelectKind(kind), "data-ppt-master-dsh-pick": kind, children: format(key ? t.changeKind : t.selectKind, { kind: name }) })
             ] })
           ] }, kind);
         }),
         explicit.length ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dbpm-hint", children: labels.template_explicit_hint }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "ppt-master-dsh-hint", children: labels.template_explicit_hint }),
           explicit.map((item) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
             Toggle,
             {
@@ -846,35 +846,35 @@ function Stage2({ model, labels, t, draft, busy, update }) {
     update({ image_usage: usage });
   }
   return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Section, { title: labels.sec_design_directions, hint: labels.design_directions_hint, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "dbpm-grid", children: (model.directions?.candidates || []).map((candidate) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Section, { title: labels.sec_design_directions, hint: labels.design_directions_hint, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "ppt-master-dsh-grid", children: (model.directions?.candidates || []).map((candidate) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
       "button",
       {
         type: "button",
-        className: "dbpm-card",
+        className: "ppt-master-dsh-card",
         "aria-pressed": draft.direction === candidate.index,
         disabled: busy,
         title: labels.direction_apply_hint,
-        "data-dbpm-direction": candidate.index,
+        "data-ppt-master-dsh-direction": candidate.index,
         onClick: () => update({ direction: candidate.index }),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "dbpm-row-between", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dbpm-card-name", children: candidate.name }),
-            candidate.recommended ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dbpm-badge", children: labels.recommended }) : null
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "ppt-master-dsh-row-between", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "ppt-master-dsh-card-name", children: candidate.name }),
+            candidate.recommended ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "ppt-master-dsh-badge", children: labels.recommended }) : null
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Swatches, { palette: candidate.palette }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dbpm-sample", style: {
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "ppt-master-dsh-sample", style: {
             fontFamily: candidate.typography?.heading_css || "sans-serif",
             fontSize: "17px",
             fontWeight: "600"
           }, children: labels.preview_big_title || candidate.typography?.heading || "" }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dbpm-card-note", children: candidate.note })
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "ppt-master-dsh-card-note", children: candidate.note })
         ]
       },
       candidate.index
     )) }) }),
     /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { children: [
-      model.delivery_purpose?.visible ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dbpm-field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dbpm-field-label", children: labels.delivery_purpose }),
+      model.delivery_purpose?.visible ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "ppt-master-dsh-field", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "ppt-master-dsh-field-label", children: labels.delivery_purpose }),
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
           Choices,
           {
@@ -889,7 +889,7 @@ function Stage2({ model, labels, t, draft, busy, update }) {
       /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
         TextField,
         {
-          inputId: "dbpm-page-count",
+          inputId: "ppt-master-dsh-page-count",
           label: labels.sec_pages,
           value: draft.page_count ?? "",
           placeholder: labels.placeholder_pages,
@@ -908,8 +908,8 @@ function Stage2({ model, labels, t, draft, busy, update }) {
           disabled: busy
         }
       ),
-      usesAi ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dbpm-field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dbpm-field-label", children: labels.image_ai_path }),
+      usesAi ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "ppt-master-dsh-field", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "ppt-master-dsh-field-label", children: labels.image_ai_path }),
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
           Choices,
           {
@@ -924,7 +924,7 @@ function Stage2({ model, labels, t, draft, busy, update }) {
       /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
         TextField,
         {
-          inputId: "dbpm-image-notes",
+          inputId: "ppt-master-dsh-image-notes",
           label: labels.image_usage_notes,
           value: draft.image_notes ?? "",
           placeholder: labels.image_usage_notes_placeholder,
@@ -934,8 +934,8 @@ function Stage2({ model, labels, t, draft, busy, update }) {
       )
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { title: labels.sec_mode, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dbpm-field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dbpm-field-label", children: labels.sec_mode }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "ppt-master-dsh-field", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "ppt-master-dsh-field-label", children: labels.sec_mode }),
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
           Choices,
           {
@@ -947,8 +947,8 @@ function Stage2({ model, labels, t, draft, busy, update }) {
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dbpm-field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dbpm-field-label", children: labels.sec_refine }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "ppt-master-dsh-field", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "ppt-master-dsh-field-label", children: labels.sec_refine }),
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
           Toggle,
           {
@@ -959,8 +959,8 @@ function Stage2({ model, labels, t, draft, busy, update }) {
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dbpm-field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dbpm-field-label", children: labels.sec_design_spec_depth }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "ppt-master-dsh-field", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "ppt-master-dsh-field-label", children: labels.sec_design_spec_depth }),
         /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { children: [
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
             Choices,
@@ -972,7 +972,7 @@ function Stage2({ model, labels, t, draft, busy, update }) {
               disabled: busy || lockedDepth
             }
           ),
-          lockedDepth ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dbpm-hint", children: labels.design_spec_depth_locked }) : null
+          lockedDepth ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "ppt-master-dsh-hint", children: labels.design_spec_depth_locked }) : null
         ] })
       ] })
     ] }),
@@ -1011,8 +1011,8 @@ function Stage2({ model, labels, t, draft, busy, update }) {
     model.template_application?.visible ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Section, { title: labels.sec_template_application, hint: labels.template_application_hint, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
       "textarea",
       {
-        id: "dbpm-template-application",
-        className: "dbpm-ta",
+        id: "ppt-master-dsh-template-application",
+        className: "ppt-master-dsh-ta",
         rows: 3,
         value: draft.template_application ?? "",
         placeholder: labels.placeholder_template_application,
@@ -1085,9 +1085,9 @@ function PreviewCard({ detail, pending, question }) {
     position,
     text: [warning.icon ? `icon ${warning.icon}` : "", warning.image ? `image ${warning.image}` : "", warning.reason].filter(Boolean).join(": ")
   })));
-  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dbpm", lang: detail.lang, "data-dbpm-view": "preview", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh", lang: detail.lang, "data-ppt-master-dsh-view": "preview", children: [
     /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("style", { children: CSS }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("header", { className: "dbpm-h", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("header", { className: "ppt-master-dsh-h", children: [
       /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { children: [
         /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h2", { children: t.title }),
         /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { children: [
@@ -1097,7 +1097,7 @@ function PreviewCard({ detail, pending, question }) {
           countdown !== void 0 ? ` \xB7 ${held ? t.pausedHint : format(t.countdownHint, { seconds: Math.ceil(countdown.remainingMs / 1e3) })}` : preview.budget_s ? ` \xB7 ${format(t.budgetHint, { seconds: preview.budget_s })}` : ""
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dbpm-row", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh-row", children: [
         countdown !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { small: true, disabled: busy, onClick: takeTime, children: t.takeTime }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { onClick: () => send({ action: "later" }), disabled: busy, children: t.later })
       ] })
@@ -1113,15 +1113,15 @@ function PreviewCard({ detail, pending, question }) {
       ] }, slide.file)) })
     ] }) : null,
     slides.length ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dbpm-film", role: "list", children: slides.map((slide, position) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "ppt-master-dsh-film", role: "list", children: slides.map((slide, position) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
         "button",
         {
           type: "button",
           role: "listitem",
-          className: "dbpm-thumb",
+          className: "ppt-master-dsh-thumb",
           "aria-pressed": position === Math.min(selected, slides.length - 1),
           "aria-label": format(t.page, { index: slide.index ?? position + 1 }),
-          "data-dbpm-slide": slide.file,
+          "data-ppt-master-dsh-slide": slide.file,
           onClick: () => setSelected(position),
           children: [
             /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(SlideImage, { svg: slide.svg }),
@@ -1130,10 +1130,10 @@ function PreviewCard({ detail, pending, question }) {
         },
         slide.file
       )) }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dbpm-stage", "data-dbpm-stage-current": current.file, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh-stage", "data-ppt-master-dsh-stage-current": current.file, children: [
         current.omitted ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Notice, { tone: "warn", children: t.omittedNote }) : null,
-        url ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { src: url, alt: format(t.page, { index: current.index ?? selected + 1 }) }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "dbpm-mono", children: t.loading }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dbpm-row", children: [
+        url ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { src: url, alt: format(t.page, { index: current.index ?? selected + 1 }) }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "ppt-master-dsh-mono", children: t.loading }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh-row", children: [
           current.openable ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { disabled: busy, onClick: () => open(current.openable), children: t.openSidebar }) : null,
           preview.delivered?.openable ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { primary: true, disabled: busy, onClick: () => open(preview.delivered.openable), children: t.openDelivered }) : null
         ] })
@@ -1147,8 +1147,8 @@ function PreviewCard({ detail, pending, question }) {
         warning.text
       ] }, `${warning.position}-${position}`)) })
     ] }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: "dbpm-sec", "data-dbpm-requests": true, children: [
-      requests.map((request, index) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dbpm-req", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: "ppt-master-dsh-sec", "data-ppt-master-dsh-requests": true, children: [
+      requests.map((request, index) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh-req", children: [
         /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "select",
           {
@@ -1168,7 +1168,7 @@ function PreviewCard({ detail, pending, question }) {
         /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
           "textarea",
           {
-            className: "dbpm-ta",
+            className: "ppt-master-dsh-ta",
             rows: 2,
             placeholder: t.requestPlaceholder,
             value: request.text,
@@ -1180,8 +1180,8 @@ function PreviewCard({ detail, pending, question }) {
       ] }, index)),
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { small: true, disabled: busy, onClick: () => setRequests((previous) => [...previous, { index: null, text: "" }]), children: t.addRequest })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("footer", { className: "dbpm-foot", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "dbpm-spacer" }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("footer", { className: "ppt-master-dsh-foot", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "ppt-master-dsh-spacer" }),
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { onClick: () => send({ action: "later" }), disabled: busy, children: t.later }),
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
         Button,
@@ -1198,13 +1198,13 @@ function PreviewCard({ detail, pending, question }) {
           children: busy ? t.sending : t.revise
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { primary: true, disabled: busy || (preview.more ? requests.some((item) => item.text.trim()) : !slides.length || failed.length > 0), onClick: () => send({ action: preview.more ? "next" : "approve" }), "data-dbpm-approve": true, children: busy ? t.sending : preview.more ? t.next : t.approve })
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { primary: true, disabled: busy || (preview.more ? requests.some((item) => item.text.trim()) : !slides.length || failed.length > 0), onClick: () => send({ action: preview.more ? "next" : "approve" }), "data-ppt-master-dsh-approve": true, children: busy ? t.sending : preview.more ? t.next : t.approve })
     ] })
   ] });
 }
 function SlideImage({ svg }) {
   const url = useSvgUrl(svg);
-  return url ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { src: url, alt: "", loading: "lazy" }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "dbpm-ph", style: { aspectRatio: "16/10" } });
+  return url ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { src: url, alt: "", loading: "lazy" }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "ppt-master-dsh-ph", style: { aspectRatio: "16/10" } });
 }
 
 // src/index.js

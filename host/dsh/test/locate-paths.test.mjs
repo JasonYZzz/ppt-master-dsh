@@ -38,11 +38,11 @@ test("resolveProject requires a project argument", () => {
 test("pythonCandidates follows the skill's own rule", () => {
   assert.deepEqual(pythonCandidates({}, {}), ["python3", "python"]);
   assert.deepEqual(pythonCandidates({ python: "/venv/bin/python" }, {}), ["/venv/bin/python", "python3", "python"]);
-  assert.deepEqual(pythonCandidates({}, { DB_PPT_MASTER_PYTHON: "/env/python" }), ["/env/python", "python3", "python"]);
+  assert.deepEqual(pythonCandidates({}, { PPT_MASTER_DSH_PYTHON: "/env/python" }), ["/env/python", "python3", "python"]);
 });
 
 test("pythonCandidates prefers the skill's .venv and the bundled runtime", (t) => {
-  const root = mkdtempSync(path.join(tmpdir(), "dbpm-locate-"));
+  const root = mkdtempSync(path.join(tmpdir(), "ppt-master-dsh-locate-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const venv = path.join(root, "skill", ".venv", "bin");
   mkdirSync(venv, { recursive: true });
@@ -67,8 +67,8 @@ test("pythonCandidates prefers the skill's .venv and the bundled runtime", (t) =
 });
 
 test("skillCandidates puts configuration first and keeps the repository layout", () => {
-  const list = skillCandidates({ skillDir: "/skills/db-ppt-master" }, {});
-  assert.equal(list[0], "/skills/db-ppt-master");
+  const list = skillCandidates({ skillDir: "/skills/ppt-master-dsh" }, {});
+  assert.equal(list[0], "/skills/ppt-master-dsh");
   // The plugin lives at <skill>/host/dsh/lib, so the skill is three levels up.
   const here = path.resolve(fileURLToPath(new URL(".", import.meta.url)));
   assert.equal(list.at(-1), path.resolve(here, "..", "..", ".."));
@@ -82,7 +82,7 @@ test("resolveRuntime finds the skill this plugin ships with", () => {
   const venv = path.join(runtime.skillDir, ".venv", "bin", "python");
   const expected = existsSync(venv) ? [venv, "python3", "python"] : ["python3", "python"];
   assert.deepEqual(runtime.python, expected);
-  assert.equal(runtime.coverLibrary, null);
+  assert.equal(runtime.coverLibrary, path.join(runtime.skillDir, "assets", "template-covers"));
   assert.equal(runtime.allowProjectsOutsideWorkspace, false);
 });
 

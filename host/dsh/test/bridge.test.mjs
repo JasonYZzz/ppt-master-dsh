@@ -43,7 +43,7 @@ test("a served command returns data and pins the working interpreter", async () 
   assert.equal(bridge.selectedPython(), "py-a");
   assert.equal(seen[0].args[0], "-B");
   assert.equal(seen[0].input.cmd, "confirm.view");
-  assert.equal(seen[0].env.DB_PPT_MASTER_COVER_LIBRARY, "/covers");
+  assert.equal(seen[0].env.PPT_MASTER_DSH_COVER_LIBRARY, "/covers");
   assert.equal(seen[0].env.PATH, "/bin");
 });
 

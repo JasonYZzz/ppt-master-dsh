@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Browser regression for the @dongbi-ai/db-ppt-master-dsh cards.
+Browser regression for the @dongbi-ai/ppt-master-dsh cards.
 
 Builds the harness page, loads the built client.js in Chrome through
 Playwright, mounts the three cards with real view models from the skill's
@@ -169,7 +169,7 @@ def confirm_detail(view: dict, nonce: str, **extra) -> dict:
 
 
 def button(page, text: str):
-    return page.locator(".dbpm-btn", has_text=text).first
+    return page.locator(".ppt-master-dsh-btn", has_text=text).first
 
 
 def run(page) -> int:
@@ -187,22 +187,22 @@ def run(page) -> int:
         h = Harness(page)
         ok(h.page.evaluate("window.__harness.select({kind:'question', questions:[{id:'db-ppt:1', detail:'{\"view\":'}]})") is False,
            "the chain declines another plugin's question")
-        foreign = {"kind": "question", "questions": [{"id": "ppt-master:x:c:n", "detail": "plain markdown"}]}
+        foreign = {"kind": "question", "questions": [{"id": "ppt-master-dsh:x:c:n", "detail": "plain markdown"}]}
         ok(h.page.evaluate("p => window.__harness.select(p)", foreign) is False, "declines a non-envelope detail")
-        ours = {"kind": "question", "questions": [{"id": "ppt-master:x:c:n", "detail": '{"v":1,"nonce":"n"}'}]}
+        ours = {"kind": "question", "questions": [{"id": "ppt-master-dsh:x:c:n", "detail": '{"v":1,"nonce":"n"}'}]}
         ok(h.page.evaluate("p => window.__harness.select(p)", ours) is True, "selects its own envelope")
         ok(h.page.evaluate("window.__harness.inject()") == ["slots", "sidebarRight"], "client inject list")
 
         # ---- Stage 1 -------------------------------------------------------
         labels = stage1["model"]["labels"]
         h.mount(confirm_detail(stage1, "s1a"))
-        page.wait_for_selector("[data-dbpm-stage='1']")
+        page.wait_for_selector("[data-ppt-master-dsh-stage='1']")
         core = stage1["model"]["prose"][3]
-        ok(page.input_value(f"#dbpm-prose-{core['key']}") == core["value"], "prose is prefilled")
-        ok(page.locator(".dbpm .dbpm-h h2").inner_text() == labels["stage_anchors"], "page label reused")
-        page.fill(f"#dbpm-prose-{core['key']}", "先做试点再推广")
-        page.click(f".dbpm-card:has-text('{labels['template_use_title']}')")
-        page.click("[data-dbpm-pick='deck']")
+        ok(page.input_value(f"#ppt-master-dsh-prose-{core['key']}") == core["value"], "prose is prefilled")
+        ok(page.locator(".ppt-master-dsh .ppt-master-dsh-h h2").inner_text() == labels["stage_anchors"], "page label reused")
+        page.fill(f"#ppt-master-dsh-prose-{core['key']}", "先做试点再推广")
+        page.click(f".ppt-master-dsh-card:has-text('{labels['template_use_title']}')")
+        page.click("[data-ppt-master-dsh-pick='deck']")
         sent = h.answers()
         ok(sent[0]["action"] == "catalog" and sent[0]["kind"] == "deck" and sent[0]["offset"] == 0, "asks for a gallery page")
         ok(sent[0]["draft"]["prose"][core["key"]] == "先做试点再推广", "the draft travels with the request")
@@ -212,19 +212,19 @@ def run(page) -> int:
             "key": key, "kind": "deck", "id": "中国电信", "label": "中国电信",
             "summary": "政企数字化方案", "source": "library", "cover": cover_data_url()}]}
         h.mount(confirm_detail(stage1, "s1b", panel=panel, draft=sent[0]["draft"]))
-        page.wait_for_selector("[data-dbpm-template]")
-        page.wait_for_function("document.querySelector('.dbpm-gallery img').naturalWidth > 0")
-        ok(page.locator(".dbpm-gallery img").first.evaluate("img => img.naturalWidth") == 800, "a cover renders")
-        page.click(f"[data-dbpm-template='{key}']")
-        ok(page.get_attribute(f"[data-dbpm-template='{key}']", "aria-pressed") == "true", "the tile is selected")
-        page.click(".dbpm .dbpm-btn-primary")
+        page.wait_for_selector("[data-ppt-master-dsh-template]")
+        page.wait_for_function("document.querySelector('.ppt-master-dsh-gallery img').naturalWidth > 0")
+        ok(page.locator(".ppt-master-dsh-gallery img").first.evaluate("img => img.naturalWidth") == 800, "a cover renders")
+        page.click(f"[data-ppt-master-dsh-template='{key}']")
+        ok(page.get_attribute(f"[data-ppt-master-dsh-template='{key}']", "aria-pressed") == "true", "the tile is selected")
+        page.click(".ppt-master-dsh .ppt-master-dsh-btn-primary")
         sent = h.answers()
         ok(sent[0]["action"] == "back", "back closes the gallery")
         ok(sent[0]["draft"]["template"]["selection_keys"] == [key], "and carries the choice")
 
         h.mount(confirm_detail(stage1, "s1c", draft=sent[0]["draft"]))
-        page.wait_for_selector("[data-dbpm-selected-kind='deck'] .dbpm-badge")
-        page.click(".dbpm-foot .dbpm-btn-primary")
+        page.wait_for_selector("[data-ppt-master-dsh-selected-kind='deck'] .ppt-master-dsh-badge")
+        page.click(".ppt-master-dsh-foot .ppt-master-dsh-btn-primary")
         sent = h.answers()
         selection = sent[0]["selection"]
         ok(sent[0]["nonce"] == "s1c" and sent[0]["action"] == "submit", "submits on the card's nonce")
@@ -233,31 +233,31 @@ def run(page) -> int:
         ok(selection["canvas"] == "ppt169", "canvas default")
 
         h.mount(confirm_detail(stage1, "s1d"))
-        page.click(".dbpm-h .dbpm-btn")
+        page.click(".ppt-master-dsh-h .ppt-master-dsh-btn")
         ok(h.answers() == [{"nonce": "s1d", "action": "later"}], "later releases the turn")
 
         h.mount(confirm_detail(stage1, "s1e", error="Choose at most one workspace per kind."))
-        ok("at most one workspace" in page.locator(".dbpm-note-error").inner_text(), "a server refusal is shown")
+        ok("at most one workspace" in page.locator(".ppt-master-dsh-note-error").inner_text(), "a server refusal is shown")
         h.mount(confirm_detail(stage1, "s1f", projectionOk=False, projectionError="legacy"))
-        ok(page.locator(".dbpm-foot .dbpm-btn-primary").is_disabled(), "a legacy recommendation cannot submit")
+        ok(page.locator(".ppt-master-dsh-foot .ppt-master-dsh-btn-primary").is_disabled(), "a legacy recommendation cannot submit")
 
         # ---- Stage 2 -------------------------------------------------------
         model = stage2_view["model"]
         labels = model["labels"]
         h.mount(confirm_detail(stage2_view, "s2a"))
-        page.wait_for_selector("[data-dbpm-direction]")
-        ok(page.get_attribute("[data-dbpm-direction='1']", "aria-pressed") == "true", "recommended direction is applied first")
-        ok("推荐" in page.locator("[data-dbpm-direction='1']").inner_text(), "with the page's badge")
-        page.click("[data-dbpm-direction='2']")
-        page.fill("#dbpm-page-count", "10")
+        page.wait_for_selector("[data-ppt-master-dsh-direction]")
+        ok(page.get_attribute("[data-ppt-master-dsh-direction='1']", "aria-pressed") == "true", "recommended direction is applied first")
+        ok("推荐" in page.locator("[data-ppt-master-dsh-direction='1']").inner_text(), "with the page's badge")
+        page.click("[data-ppt-master-dsh-direction='2']")
+        page.fill("#ppt-master-dsh-page-count", "10")
         split = next(o["label"] for o in model["production"]["generation_mode"]["options"] if o["id"] == "split")
         depths = {o["id"]: o["label"] for o in model["production"]["design_spec_depth"]["options"]}
         brief, complete = depths["brief"], depths["complete"]
-        page.click(f".dbpm-option:has-text('{split}')")
-        ok(page.locator(".dbpm .dbpm-hint:has-text('" + labels["design_spec_depth_locked"][:6] + "')").count() == 1,
+        page.click(f".ppt-master-dsh-option:has-text('{split}')")
+        ok(page.locator(".ppt-master-dsh .ppt-master-dsh-hint:has-text('" + labels["design_spec_depth_locked"][:6] + "')").count() == 1,
            "split mode explains the locked depth")
-        ok(page.locator(f".dbpm-option:has-text('{brief}')").is_disabled(), "brief is locked out under split")
-        page.click(".dbpm-foot .dbpm-btn-primary")
+        ok(page.locator(f".ppt-master-dsh-option:has-text('{brief}')").is_disabled(), "brief is locked out under split")
+        page.click(".ppt-master-dsh-foot .ppt-master-dsh-btn-primary")
         sent = h.answers()
         selection = sent[0]["selection"]
         ok(sent[0]["nonce"] == "s2a" and selection["direction"] == 2, "chosen direction")
@@ -267,8 +267,8 @@ def run(page) -> int:
 
         none = next(o["label"] for o in model["image"]["options"] if o["id"] == "none")
         h.mount(confirm_detail(stage2_view, "s2b"))
-        page.click(f".dbpm-chip:has-text('{none}')")
-        page.click(".dbpm-foot .dbpm-btn-primary")
+        page.click(f".ppt-master-dsh-chip:has-text('{none}')")
+        page.click(".ppt-master-dsh-foot .ppt-master-dsh-btn-primary")
         selection = h.answers()[0]["selection"]
         ok(selection["image_usage"] == ["none"] and "image_ai_path" not in selection, "no images is exclusive")
 
@@ -282,39 +282,39 @@ def run(page) -> int:
                                       "openable": "projects/demo/exports/deck.pptx"}},
         }
         h.mount(preview)
-        page.wait_for_selector(".dbpm-thumb img")
-        ok(page.locator(".dbpm-thumb").count() == 3, "one thumbnail per rendered page")
-        page.wait_for_function("document.querySelector('.dbpm-thumb img').naturalWidth > 0")
-        ok(page.locator(".dbpm-thumb img").first.evaluate("img => img.naturalWidth") == 1280,
+        page.wait_for_selector(".ppt-master-dsh-thumb img")
+        ok(page.locator(".ppt-master-dsh-thumb").count() == 3, "one thumbnail per rendered page")
+        page.wait_for_function("document.querySelector('.ppt-master-dsh-thumb img').naturalWidth > 0")
+        ok(page.locator(".ppt-master-dsh-thumb img").first.evaluate("img => img.naturalWidth") == 1280,
            "a self-contained SVG renders through a Blob URL")
-        ok("P04.svg" in page.locator(".dbpm-note-warn").first.inner_text(), "broken pages are listed")
-        page.click(".dbpm-thumb >> nth=1")
-        ok(page.get_attribute(".dbpm-thumb >> nth=1", "aria-pressed") == "true", "a thumbnail can be enlarged")
-        page.click(".dbpm-stage .dbpm-btn")
-        page.click(".dbpm-stage .dbpm-btn-primary")
+        ok("P04.svg" in page.locator(".ppt-master-dsh-note-warn").first.inner_text(), "broken pages are listed")
+        page.click(".ppt-master-dsh-thumb >> nth=1")
+        ok(page.get_attribute(".ppt-master-dsh-thumb >> nth=1", "aria-pressed") == "true", "a thumbnail can be enlarged")
+        page.click(".ppt-master-dsh-stage .ppt-master-dsh-btn")
+        page.click(".ppt-master-dsh-stage .ppt-master-dsh-btn-primary")
         opened = h.opened()
         ok(opened == ["dsh-resource://file/session/s1/projects/demo/.preview/live/P02.svg",
                       "dsh-resource://file/session/s1/projects/demo/exports/deck.pptx"], opened)
 
         page.click("button:has-text('添加一条修改')")
-        page.select_option(".dbpm-req select", "3")
-        page.fill(".dbpm-req textarea", "标题再大一点")
-        page.click(".dbpm-foot button:has-text('提交修改要求')")
+        page.select_option(".ppt-master-dsh-req select", "3")
+        page.fill(".ppt-master-dsh-req textarea", "标题再大一点")
+        page.click(".ppt-master-dsh-foot button:has-text('提交修改要求')")
         sent = h.answers()
         ok(sent[0]["action"] == "revise" and sent[0]["nonce"] == "p1", "sends change requests")
         ok(sent[0]["requests"] == [{"index": 3, "file": "P03.svg", "text": "标题再大一点"}], sent)
 
-        ok(page.locator("[data-dbpm-approve]").is_disabled(), "broken pages block approval")
+        ok(page.locator("[data-ppt-master-dsh-approve]").is_disabled(), "broken pages block approval")
         h.mount({**preview, "nonce": "p2", "preview": {**preview["preview"], "failed": []}})
-        ok(page.locator(".dbpm-foot button:has-text('提交修改要求')").is_disabled(), "no empty revision")
-        page.click("[data-dbpm-approve]")
+        ok(page.locator(".ppt-master-dsh-foot button:has-text('提交修改要求')").is_disabled(), "no empty revision")
+        page.click("[data-ppt-master-dsh-approve]")
         ok(h.answers() == [{"nonce": "p2", "action": "approve"}], "approve")
 
         h.mount({**preview, "nonce": "p3", "preview": {**preview["preview"], "budget_s": 90}})
         # A remount commits asynchronously; wait for the new card's own text.
-        page.locator(".dbpm-h p", has_text="90").wait_for()
-        ok("90 秒内没有回应会自动继续" in page.locator(".dbpm-h p").inner_text(), "the budget is stated")
-        page.click(".dbpm-h .dbpm-btn")
+        page.locator(".ppt-master-dsh-h p", has_text="90").wait_for()
+        ok("90 秒内没有回应会自动继续" in page.locator(".ppt-master-dsh-h p").inner_text(), "the budget is stated")
+        page.click(".ppt-master-dsh-h .ppt-master-dsh-btn")
         ok(h.answers() == [{"nonce": "p3", "action": "later"}], "preview later")
 
     return checks

@@ -60,7 +60,7 @@ function pendingFor(detail, questionId) {
   return {
     kind: "question",
     questions: [{
-      id: questionId || `ppt-master:harness:${detail.view}:${detail.nonce}`,
+      id: questionId || `ppt-master-dsh:harness:${detail.view}:${detail.nonce}`,
       question: "harness",
       detail: JSON.stringify(detail),
     }],

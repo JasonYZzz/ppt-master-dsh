@@ -1,11 +1,11 @@
 /**
  * The question envelope shared with lib/confirm.js and lib/preview.js.
  *
- * A question is ours when its id starts with `ppt-master:` and its detail is
+ * A question is ours when its id starts with `ppt-master-dsh:` and its detail is
  * the JSON object the host half wrote. Every answer echoes the nonce of the
  * card it was written on, so a stale card can never act for a newer one.
  */
-export const PREFIX = "ppt-master:";
+export const PREFIX = "ppt-master-dsh:";
 
 export function parseDetail(pendingInteraction) {
   if (!pendingInteraction || pendingInteraction.kind !== "question") return null;

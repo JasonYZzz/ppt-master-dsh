@@ -148,9 +148,9 @@ export function ConfirmCard({ detail, pending, question }) {
   const later = <Button onClick={() => send({ action: "later" })} disabled={busy}>{t.later}</Button>;
 
   return (
-    <div className="dbpm" lang={detail.lang} data-dbpm-view="confirm" data-dbpm-stage={detail.stage}>
+    <div className="ppt-master-dsh" lang={detail.lang} data-ppt-master-dsh-view="confirm" data-ppt-master-dsh-stage={detail.stage}>
       <style>{CSS}</style>
-      <header className="dbpm-h">
+      <header className="ppt-master-dsh-h">
         <div>
           <h2>{isStage1 ? labels.stage_anchors : labels.stage_final_plan}</h2>
           <p>{detail.projectName}</p>
@@ -161,7 +161,7 @@ export function ConfirmCard({ detail, pending, question }) {
       {detail.projectionOk === false ? (
         <Notice tone="warn">
           <p>{t.projectionBroken}</p>
-          <p className="dbpm-mono">{detail.projectionError}</p>
+          <p className="ppt-master-dsh-mono">{detail.projectionError}</p>
         </Notice>
       ) : null}
       {detail.error ? <Notice tone="error">{detail.error}</Notice> : null}
@@ -190,8 +190,8 @@ export function ConfirmCard({ detail, pending, question }) {
       )}
 
       {detail.panel ? null : (
-        <footer className="dbpm-foot">
-          <span className="dbpm-spacer" />
+        <footer className="ppt-master-dsh-foot">
+          <span className="ppt-master-dsh-spacer" />
           {later}
           <Button primary onClick={isStage1 ? submitStage1 : submitStage2} disabled={blocked}>
             {busy ? t.sending : submitLabel}
@@ -217,7 +217,7 @@ function Stage1({ model, labels, t, draft, busy, update, onSelectKind, onSelectT
       {(model.prose || []).map((field) => (
         <Section key={field.key}>
           <TextField
-            inputId={`dbpm-prose-${field.key}`}
+            inputId={`ppt-master-dsh-prose-${field.key}`}
             label={field.label}
             value={draft.prose?.[field.key] ?? ""}
             placeholder={field.placeholder}
@@ -238,41 +238,41 @@ function Stage1({ model, labels, t, draft, busy, update, onSelectKind, onSelectT
       </Section>
 
       <Section title={labels.sec_template_choice} hint={labels.template_choice_hint}>
-        <div className="dbpm-grid">
-          <button type="button" className="dbpm-card" aria-pressed={!usesTemplates} disabled={busy}
+        <div className="ppt-master-dsh-grid">
+          <button type="button" className="ppt-master-dsh-card" aria-pressed={!usesTemplates} disabled={busy}
             onClick={() => setMode("free_design")}>
-            <span className="dbpm-card-name">{labels.template_free_title}</span>
-            <span className="dbpm-card-note">{labels.template_free_desc}</span>
+            <span className="ppt-master-dsh-card-name">{labels.template_free_title}</span>
+            <span className="ppt-master-dsh-card-note">{labels.template_free_desc}</span>
           </button>
-          <button type="button" className="dbpm-card" aria-pressed={usesTemplates} disabled={busy}
+          <button type="button" className="ppt-master-dsh-card" aria-pressed={usesTemplates} disabled={busy}
             onClick={() => setMode("templates")}>
-            <span className="dbpm-card-name">{labels.template_use_title}</span>
-            <span className="dbpm-card-note">{labels.template_use_desc}</span>
+            <span className="ppt-master-dsh-card-name">{labels.template_use_title}</span>
+            <span className="ppt-master-dsh-card-note">{labels.template_use_desc}</span>
           </button>
         </div>
         {usesTemplates ? (
-          <div className="dbpm-stage">
-            <p className="dbpm-hint">{labels.template_library_hint}</p>
+          <div className="ppt-master-dsh-stage">
+            <p className="ppt-master-dsh-hint">{labels.template_library_hint}</p>
             {KINDS.map((kind) => {
               const key = selectedKeys.find((item) => kindOfKey(item) === kind);
               const name = kindName(kind);
               return (
-                <div className="dbpm-row-between" key={kind}>
-                  <span data-dbpm-selected-kind={kind}>
+                <div className="ppt-master-dsh-row-between" key={kind}>
+                  <span data-ppt-master-dsh-selected-kind={kind}>
                     {name}
                     {key ? (
-                      <span className="dbpm-badge">
+                      <span className="ppt-master-dsh-badge">
                         {t.selected} · {template.labels?.[key] || key.split(":").at(-1)}
                       </span>
                     ) : null}
                   </span>
-                  <span className="dbpm-row">
+                  <span className="ppt-master-dsh-row">
                     {key ? (
                       <Button small disabled={busy} onClick={() => onClearKind(kind)}>
                         {labels.template_select_none}
                       </Button>
                     ) : null}
-                    <Button small disabled={busy} onClick={() => onSelectKind(kind)} data-dbpm-pick={kind}>
+                    <Button small disabled={busy} onClick={() => onSelectKind(kind)} data-ppt-master-dsh-pick={kind}>
                       {format(key ? t.changeKind : t.selectKind, { kind: name })}
                     </Button>
                   </span>
@@ -281,7 +281,7 @@ function Stage1({ model, labels, t, draft, busy, update, onSelectKind, onSelectT
             })}
             {explicit.length ? (
               <>
-                <p className="dbpm-hint">{labels.template_explicit_hint}</p>
+                <p className="ppt-master-dsh-hint">{labels.template_explicit_hint}</p>
                 {explicit.map((item) => (
                   <Toggle
                     key={item.key}
@@ -318,31 +318,31 @@ function Stage2({ model, labels, t, draft, busy, update }) {
   return (
     <>
       <Section title={labels.sec_design_directions} hint={labels.design_directions_hint}>
-        <div className="dbpm-grid">
+        <div className="ppt-master-dsh-grid">
           {(model.directions?.candidates || []).map((candidate) => (
             <button
               type="button"
               key={candidate.index}
-              className="dbpm-card"
+              className="ppt-master-dsh-card"
               aria-pressed={draft.direction === candidate.index}
               disabled={busy}
               title={labels.direction_apply_hint}
-              data-dbpm-direction={candidate.index}
+              data-ppt-master-dsh-direction={candidate.index}
               onClick={() => update({ direction: candidate.index })}
             >
-              <span className="dbpm-row-between">
-                <span className="dbpm-card-name">{candidate.name}</span>
-                {candidate.recommended ? <span className="dbpm-badge">{labels.recommended}</span> : null}
+              <span className="ppt-master-dsh-row-between">
+                <span className="ppt-master-dsh-card-name">{candidate.name}</span>
+                {candidate.recommended ? <span className="ppt-master-dsh-badge">{labels.recommended}</span> : null}
               </span>
               <Swatches palette={candidate.palette} />
-              <span className="dbpm-sample" style={{
+              <span className="ppt-master-dsh-sample" style={{
                 fontFamily: candidate.typography?.heading_css || "sans-serif",
                 fontSize: "17px",
                 fontWeight: "600",
               }}>
                 {labels.preview_big_title || candidate.typography?.heading || ""}
               </span>
-              <span className="dbpm-card-note">{candidate.note}</span>
+              <span className="ppt-master-dsh-card-note">{candidate.note}</span>
             </button>
           ))}
         </div>
@@ -350,8 +350,8 @@ function Stage2({ model, labels, t, draft, busy, update }) {
 
       <Section>
         {model.delivery_purpose?.visible ? (
-          <div className="dbpm-field">
-            <span className="dbpm-field-label">{labels.delivery_purpose}</span>
+          <div className="ppt-master-dsh-field">
+            <span className="ppt-master-dsh-field-label">{labels.delivery_purpose}</span>
             <Choices
               options={model.delivery_purpose.options || []}
               value={draft.delivery_purpose}
@@ -362,7 +362,7 @@ function Stage2({ model, labels, t, draft, busy, update }) {
           </div>
         ) : null}
         <TextField
-          inputId="dbpm-page-count"
+          inputId="ppt-master-dsh-page-count"
           label={labels.sec_pages}
           value={draft.page_count ?? ""}
           placeholder={labels.placeholder_pages}
@@ -379,8 +379,8 @@ function Stage2({ model, labels, t, draft, busy, update }) {
           disabled={busy}
         />
         {usesAi ? (
-          <div className="dbpm-field">
-            <span className="dbpm-field-label">{labels.image_ai_path}</span>
+          <div className="ppt-master-dsh-field">
+            <span className="ppt-master-dsh-field-label">{labels.image_ai_path}</span>
             <Choices
               options={model.image?.ai_path?.options || []}
               value={draft.image_ai_path}
@@ -391,7 +391,7 @@ function Stage2({ model, labels, t, draft, busy, update }) {
           </div>
         ) : null}
         <TextField
-          inputId="dbpm-image-notes"
+          inputId="ppt-master-dsh-image-notes"
           label={labels.image_usage_notes}
           value={draft.image_notes ?? ""}
           placeholder={labels.image_usage_notes_placeholder}
@@ -401,8 +401,8 @@ function Stage2({ model, labels, t, draft, busy, update }) {
       </Section>
 
       <Section title={labels.sec_mode}>
-        <div className="dbpm-field">
-          <span className="dbpm-field-label">{labels.sec_mode}</span>
+        <div className="ppt-master-dsh-field">
+          <span className="ppt-master-dsh-field-label">{labels.sec_mode}</span>
           <Choices
             stacked
             options={model.production?.generation_mode?.options || []}
@@ -411,8 +411,8 @@ function Stage2({ model, labels, t, draft, busy, update }) {
             disabled={busy}
           />
         </div>
-        <div className="dbpm-field">
-          <span className="dbpm-field-label">{labels.sec_refine}</span>
+        <div className="ppt-master-dsh-field">
+          <span className="ppt-master-dsh-field-label">{labels.sec_refine}</span>
           <Toggle
             label={draft.refine_spec ? labels.refine_on_desc : labels.refine_off_desc}
             checked={Boolean(draft.refine_spec)}
@@ -420,8 +420,8 @@ function Stage2({ model, labels, t, draft, busy, update }) {
             onChange={(value) => update({ refine_spec: value })}
           />
         </div>
-        <div className="dbpm-field">
-          <span className="dbpm-field-label">{labels.sec_design_spec_depth}</span>
+        <div className="ppt-master-dsh-field">
+          <span className="ppt-master-dsh-field-label">{labels.sec_design_spec_depth}</span>
           <div>
             <Choices
               stacked
@@ -430,7 +430,7 @@ function Stage2({ model, labels, t, draft, busy, update }) {
               onChange={(value) => update({ design_spec_depth: value })}
               disabled={busy || lockedDepth}
             />
-            {lockedDepth ? <p className="dbpm-hint">{labels.design_spec_depth_locked}</p> : null}
+            {lockedDepth ? <p className="ppt-master-dsh-hint">{labels.design_spec_depth_locked}</p> : null}
           </div>
         </div>
       </Section>
@@ -450,8 +450,8 @@ function Stage2({ model, labels, t, draft, busy, update }) {
       {model.template_application?.visible ? (
         <Section title={labels.sec_template_application} hint={labels.template_application_hint}>
           <textarea
-            id="dbpm-template-application"
-            className="dbpm-ta"
+            id="ppt-master-dsh-template-application"
+            className="ppt-master-dsh-ta"
             rows={3}
             value={draft.template_application ?? ""}
             placeholder={labels.placeholder_template_application}

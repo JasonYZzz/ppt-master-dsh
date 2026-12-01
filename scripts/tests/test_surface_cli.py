@@ -5,7 +5,7 @@ Run the JSON-over-stdio entry exactly as the DSH plugin does: one request on
 stdin, one JSON line on stdout.
 
 Usage:
-    PYTHONPATH=skills/db-ppt-master/scripts python3 -m unittest tests.test_surface_cli
+    PYTHONPATH=skills/ppt-master-dsh/scripts python3 -m unittest tests.test_surface_cli
 
 Dependencies:
     The confirm_ui server runtime.
@@ -205,7 +205,7 @@ class SurfaceCliTests(unittest.TestCase):
         cover = library / 'deck' / '中国电信' / 'cover.webp'
         self._write(cover, 'not-an-image')
         import os
-        environment = dict(os.environ, DB_PPT_MASTER_COVER_LIBRARY=str(library))
+        environment = dict(os.environ, PPT_MASTER_DSH_COVER_LIBRARY=str(library))
         completed = subprocess.run(
             [sys.executable, '-B', str(CLI)],
             input=json.dumps({'cmd': 'catalog.covers', 'project': str(self.project),

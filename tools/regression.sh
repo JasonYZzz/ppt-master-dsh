@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# db-ppt-master regression gate.
+# ppt-master-dsh regression gate.
 #
 #   tools/regression.sh
 #
@@ -7,7 +7,7 @@
 #
 # Environment:
 #   PYTHON                      interpreter with the skill's requirements (default python3)
-#   DB_PPT_MASTER_TEST_PYTHON   enables the Node <-> Python contract test
+#   PPT_MASTER_DSH_TEST_PYTHON   enables the Node <-> Python contract test
 #   CARDS_TEST=1                enables the browser regression of the cards
 #                               (needs that interpreter to have Playwright and Chrome)
 #   PLUGIN=0                    skip the plugin build and tests
@@ -27,14 +27,14 @@ if [ -z "${PYTHON:-}" ] && [ -x "$ROOT/.venv/bin/python" ]; then
   PYTHON="$ROOT/.venv/bin/python"
 fi
 PYTHON="${PYTHON:-python3}"
-export DB_PPT_MASTER_TEST_PYTHON="${DB_PPT_MASTER_TEST_PYTHON:-$PYTHON}"
+export PPT_MASTER_DSH_TEST_PYTHON="${PPT_MASTER_DSH_TEST_PYTHON:-$PYTHON}"
 PATTERN="${PATTERN:-test_*.py}"
 STATUS=0
 
 # macOS's /var is a symlink to /private/var and several upstream tests compare
 # paths, so tests run under a resolved temporary directory.
 TEST_TMP_ROOT="$("$PYTHON" -c 'import os, tempfile; print(os.path.realpath(tempfile.gettempdir()))')"
-export TMPDIR="$(mktemp -d "$TEST_TMP_ROOT/db-ppt-master-tests.XXXXXX")"
+export TMPDIR="$(mktemp -d "$TEST_TMP_ROOT/ppt-master-dsh-tests.XXXXXX")"
 trap 'rm -rf "$TMPDIR"' EXIT
 LOG="$TMPDIR/unittest.log"
 
@@ -79,9 +79,9 @@ if [ "${PLUGIN:-1}" != "0" ]; then
       echo "FAIL  plugin build and tests (log: $TMPDIR/node.log)"
       STATUS=1
     fi
-    if [ "${CARDS_TEST:-0}" = "1" ] && [ -n "${DB_PPT_MASTER_TEST_PYTHON:-}" ]; then
+    if [ "${CARDS_TEST:-0}" = "1" ] && [ -n "${PPT_MASTER_DSH_TEST_PYTHON:-}" ]; then
       echo "== card browser regression"
-      if (cd "$ROOT/host/dsh" && "$DB_PPT_MASTER_TEST_PYTHON" -B test/client/cards_test.py); then
+      if (cd "$ROOT/host/dsh" && "$PPT_MASTER_DSH_TEST_PYTHON" -B test/client/cards_test.py); then
         echo "ok    card browser regression"
       else
         echo "FAIL  card browser regression"

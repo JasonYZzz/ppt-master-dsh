@@ -5,7 +5,7 @@ The projection must persist, through the unchanged server validation, exactly
 what the Confirm UI page persists for an untouched form with the same choice.
 
 Usage:
-    PYTHONPATH=skills/db-ppt-master/scripts python3 -m unittest tests.test_selection_projection
+    PYTHONPATH=skills/ppt-master-dsh/scripts python3 -m unittest tests.test_selection_projection
 
 Dependencies:
     The confirm_ui server runtime. Playwright with a Chromium or Chrome install

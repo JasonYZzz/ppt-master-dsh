@@ -5,7 +5,7 @@ The two in-process functions extracted for host surfaces must behave exactly
 like the HTTP routes, and every confirmation must record how it arrived.
 
 Usage:
-    PYTHONPATH=skills/db-ppt-master/scripts python3 -m unittest tests.test_confirmation_provenance
+    PYTHONPATH=skills/ppt-master-dsh/scripts python3 -m unittest tests.test_confirmation_provenance
 
 Dependencies:
     The confirm_ui server runtime.

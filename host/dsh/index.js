@@ -1,5 +1,5 @@
 /**
- * @dongbi-ai/db-ppt-master-dsh — host half.
+ * @dongbi-ai/ppt-master-dsh — host half.
  *
  * Registers three model tools. Each one runs a skill command in-process,
  * shows a card through `ctx.userQuestions`, and returns a structured result.
@@ -9,7 +9,7 @@
  *
  * Configuration (profile patch):
  *   python                        interpreter with the skill's requirements
- *   skillDir                      the db-ppt-master skill directory
+ *   skillDir                      the ppt-master-dsh skill directory
  *   coverLibrary                  cover library root for template covers
  *   allowProjectsOutsideWorkspace allow projects outside the session workspace
  */
@@ -63,7 +63,7 @@ export function apply(ctx, config = {}) {
   async function guarded(args, exec, run) {
     const cwd = await ctx.workingDirectory.ensure(exec.agent, exec.signal);
     if (!bridge) {
-      throw new LocateError("skill_not_found", "db-ppt-master 技能目录没有找到，请在插件配置里设置 skillDir。");
+      throw new LocateError("skill_not_found", "ppt-master-dsh 技能目录没有找到，请在插件配置里设置 skillDir。");
     }
     const { project } = resolveProject(args?.project, cwd, { allowOutside: runtime.allowProjectsOutsideWorkspace });
     const deps = {
@@ -75,7 +75,7 @@ export function apply(ctx, config = {}) {
   }
 
   ctx.tools.register({
-    name: "ppt_confirm",
+    name: "ppt_master_dsh_confirm",
     description:
       "确认演示方案。读取当前项目已写好的推荐文件，在对话里显示确认卡：Stage 1 是沟通契约和模板选择，"
       + "Stage 2 是设计方向与制作选项。用户提交后由技能的服务端校验并写出回执，返回 status=confirmed、"
@@ -92,7 +92,7 @@ export function apply(ctx, config = {}) {
   });
 
   ctx.tools.register({
-    name: "ppt_preview",
+    name: "ppt_master_dsh_preview",
     description:
       "预览演示页面。把 svg_output/ 里的页面渲染成图片在对话里显示，返回用户的决定：approve、"
       + "revise（带逐页修改清单 requests）或 none。budget_s 大于 0 时到期自动返回 none 并继续，"
@@ -124,9 +124,9 @@ export function apply(ctx, config = {}) {
   });
 
   ctx.tools.register({
-    name: "ppt_surface_status",
+    name: "ppt_master_dsh_surface_status",
     description:
-      "查询项目的确认阶段、回执、模板安装、页面和导出状态。恢复中断的任务时先调用它，再决定调用 ppt_confirm 还是 ppt_preview。",
+      "查询项目的确认阶段、回执、模板安装、页面和导出状态。恢复中断的任务时先调用它，再决定调用 ppt_master_dsh_confirm 还是 ppt_master_dsh_preview。",
     parameters: {
       type: "object",
       properties: { project: PROJECT },

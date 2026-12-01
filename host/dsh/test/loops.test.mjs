@@ -58,7 +58,7 @@ const HANDLERS = {
 
 const answer = (detail, fields) => ({ nonce: detail.nonce, ...fields });
 
-test("ppt_confirm returns the receipt and binds it to this card round", async () => {
+test("ppt_master_dsh_confirm returns the receipt and binds it to this card round", async () => {
   const b = bridge(HANDLERS);
   const { ask } = scripted([(detail) => answer(detail, {
     action: "submit",
@@ -103,7 +103,7 @@ test("gallery pages and a rejected submit stay inside one tool call", async () =
   assert.equal(asked[2].detail.panel, null, "back closes the gallery");
   assert.equal(asked[2].detail.error, null);
   assert.equal(asked[3].detail.error, "Choose at most one workspace per kind.", "the server's words come back on the card");
-  assert.ok(asked.every((item) => item.id.startsWith(`ppt-master:${asked[0].id.split(":")[1]}:confirm:`)));
+  assert.ok(asked.every((item) => item.id.startsWith(`ppt-master-dsh:${asked[0].id.split(":")[1]}:confirm:`)));
   assert.equal(new Set(asked.map((item) => item.detail.nonce)).size, 4, "every round has its own nonce");
   assert.equal(asked[0].detail.projectionOk, true);
 });
@@ -168,7 +168,7 @@ const SLIDES = {
   }),
 };
 
-test("ppt_preview renders the requested pages, skips broken ones and reports a verdict", async () => {
+test("ppt_master_dsh_preview renders the requested pages, skips broken ones and reports a verdict", async () => {
   const b = bridge(SLIDES);
   const { ask, asked } = scripted([(detail) => answer(detail, {
     action: "revise",

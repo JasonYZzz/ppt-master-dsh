@@ -85,9 +85,9 @@ export function PreviewCard({ detail, pending, question }) {
   })));
 
   return (
-    <div className="dbpm" lang={detail.lang} data-dbpm-view="preview">
+    <div className="ppt-master-dsh" lang={detail.lang} data-ppt-master-dsh-view="preview">
       <style>{CSS}</style>
-      <header className="dbpm-h">
+      <header className="ppt-master-dsh-h">
         <div>
           <h2>{t.title}</h2>
           <p>
@@ -97,7 +97,7 @@ export function PreviewCard({ detail, pending, question }) {
               : preview.budget_s ? ` · ${format(t.budgetHint, { seconds: preview.budget_s })}` : ""}
           </p>
         </div>
-        <div className="dbpm-row">
+        <div className="ppt-master-dsh-row">
           {countdown !== undefined ? (
             <Button small disabled={busy} onClick={takeTime}>{t.takeTime}</Button>
           ) : null}
@@ -116,16 +116,16 @@ export function PreviewCard({ detail, pending, question }) {
 
       {slides.length ? (
         <>
-          <div className="dbpm-film" role="list">
+          <div className="ppt-master-dsh-film" role="list">
             {slides.map((slide, position) => (
               <button
                 type="button"
                 key={slide.file}
                 role="listitem"
-                className="dbpm-thumb"
+                className="ppt-master-dsh-thumb"
                 aria-pressed={position === Math.min(selected, slides.length - 1)}
                 aria-label={format(t.page, { index: slide.index ?? position + 1 })}
-                data-dbpm-slide={slide.file}
+                data-ppt-master-dsh-slide={slide.file}
                 onClick={() => setSelected(position)}
               >
                 <SlideImage svg={slide.svg} />
@@ -134,10 +134,10 @@ export function PreviewCard({ detail, pending, question }) {
             ))}
           </div>
 
-          <div className="dbpm-stage" data-dbpm-stage-current={current.file}>
+          <div className="ppt-master-dsh-stage" data-ppt-master-dsh-stage-current={current.file}>
             {current.omitted ? <Notice tone="warn">{t.omittedNote}</Notice> : null}
-            {url ? <img src={url} alt={format(t.page, { index: current.index ?? selected + 1 })} /> : <p className="dbpm-mono">{t.loading}</p>}
-            <div className="dbpm-row">
+            {url ? <img src={url} alt={format(t.page, { index: current.index ?? selected + 1 })} /> : <p className="ppt-master-dsh-mono">{t.loading}</p>}
+            <div className="ppt-master-dsh-row">
               {current.openable ? (
                 <Button disabled={busy} onClick={() => open(current.openable)}>{t.openSidebar}</Button>
               ) : null}
@@ -164,9 +164,9 @@ export function PreviewCard({ detail, pending, question }) {
         </Notice>
       ) : null}
 
-      <section className="dbpm-sec" data-dbpm-requests>
+      <section className="ppt-master-dsh-sec" data-ppt-master-dsh-requests>
         {requests.map((request, index) => (
-          <div className="dbpm-req" key={index}>
+          <div className="ppt-master-dsh-req" key={index}>
             <select
               aria-label={t.requestTarget}
               value={request.index ?? ""}
@@ -184,7 +184,7 @@ export function PreviewCard({ detail, pending, question }) {
               ))}
             </select>
             <textarea
-              className="dbpm-ta"
+              className="ppt-master-dsh-ta"
               rows={2}
               placeholder={t.requestPlaceholder}
               value={request.text}
@@ -199,8 +199,8 @@ export function PreviewCard({ detail, pending, question }) {
         </Button>
       </section>
 
-      <footer className="dbpm-foot">
-        <span className="dbpm-spacer" />
+      <footer className="ppt-master-dsh-foot">
+        <span className="ppt-master-dsh-spacer" />
         <Button onClick={() => send({ action: "later" })} disabled={busy}>{t.later}</Button>
         <Button
           disabled={busy || !requests.some((request) => request.text.trim())}
@@ -217,7 +217,7 @@ export function PreviewCard({ detail, pending, question }) {
         >
           {busy ? t.sending : t.revise}
         </Button>
-        <Button primary disabled={busy || (preview.more ? requests.some((item) => item.text.trim()) : !slides.length || failed.length > 0)} onClick={() => send({ action: preview.more ? "next" : "approve" })} data-dbpm-approve>
+        <Button primary disabled={busy || (preview.more ? requests.some((item) => item.text.trim()) : !slides.length || failed.length > 0)} onClick={() => send({ action: preview.more ? "next" : "approve" })} data-ppt-master-dsh-approve>
           {busy ? t.sending : preview.more ? t.next : t.approve}
         </Button>
       </footer>
@@ -228,5 +228,5 @@ export function PreviewCard({ detail, pending, question }) {
 /** One thumbnail; each keeps its own Blob URL. */
 function SlideImage({ svg }) {
   const url = useSvgUrl(svg);
-  return url ? <img src={url} alt="" loading="lazy" /> : <span className="dbpm-ph" style={{ aspectRatio: "16/10" }} />;
+  return url ? <img src={url} alt="" loading="lazy" /> : <span className="ppt-master-dsh-ph" style={{ aspectRatio: "16/10" }} />;
 }

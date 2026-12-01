@@ -1,9 +1,9 @@
 /**
  * Contract test: the host half against the real skill command entry.
  *
- * Skipped unless DB_PPT_MASTER_TEST_PYTHON points at an interpreter that has
+ * Skipped unless PPT_MASTER_DSH_TEST_PYTHON points at an interpreter that has
  * the skill's requirements installed, for example:
- *   DB_PPT_MASTER_TEST_PYTHON=/path/to/venv/bin/python node --test test/
+ *   PPT_MASTER_DSH_TEST_PYTHON=/path/to/venv/bin/python node --test test/
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -17,9 +17,9 @@ import { createBridge } from "../lib/bridge.js";
 import { runConfirm } from "../lib/confirm.js";
 import { runPreview } from "../lib/preview.js";
 
-const PYTHON = process.env.DB_PPT_MASTER_TEST_PYTHON;
+const PYTHON = process.env.PPT_MASTER_DSH_TEST_PYTHON;
 const SKILL = path.resolve(fileURLToPath(new URL(".", import.meta.url)), "..", "..", "..");
-const skip = PYTHON ? false : "set DB_PPT_MASTER_TEST_PYTHON to run the contract test";
+const skip = PYTHON ? false : "set PPT_MASTER_DSH_TEST_PYTHON to run the contract test";
 
 const DIRECTIONS = ["steady", "forceful", "minimal"].map((name, index) => ({
   id: `direction-${index + 1}`,
@@ -54,13 +54,13 @@ function writeJson(file, data) {
   writeFileSync(file, JSON.stringify(data, null, 2));
 }
 
-test("ppt_confirm, ppt_preview and status run against the real skill", { skip }, async (t) => {
+test("ppt_master_dsh_confirm, ppt_master_dsh_preview and status run against the real skill", { skip }, async (t) => {
   const started = spawnSync(PYTHON, ["-c", "import flask"], { encoding: "utf8" });
   if (started.status !== 0) {
     t.skip("the interpreter lacks the skill's requirements");
     return;
   }
-  const cwd = mkdtempSync(path.join(tmpdir(), "dbpm-contract-"));
+  const cwd = mkdtempSync(path.join(tmpdir(), "ppt-master-dsh-contract-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const project = path.join(cwd, "projects", "demo");
   writeJson(path.join(project, "confirm_ui", "recommendations.stage1.json"), {

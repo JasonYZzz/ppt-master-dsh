@@ -1,5 +1,5 @@
 /**
- * `ppt_confirm`: show the active confirmation stage as a card and return the
+ * `ppt_master_dsh_confirm`: show the active confirmation stage as a card and return the
  * receipt once the user submits. One tool call drives every card round
  * (gallery pages, a rejected submit). Each round is a blocking ask without a
  * call id, so DSH's card registry creates a fresh card for every round —
@@ -27,8 +27,8 @@ const TITLES = {
   },
 };
 const RESUME = {
-  1: "用户选择了稍后继续。用户回来说“继续”时，再次调用 ppt_confirm(project)；卡片会从当前阶段接着显示。",
-  2: "用户选择了稍后继续。用户回来说“继续”时，再次调用 ppt_confirm(project)；卡片会从当前阶段接着显示。",
+  1: "用户选择了稍后继续。用户回来说“继续”时，再次调用 ppt_master_dsh_confirm(project)；卡片会从当前阶段接着显示。",
+  2: "用户选择了稍后继续。用户回来说“继续”时，再次调用 ppt_master_dsh_confirm(project)；卡片会从当前阶段接着显示。",
 };
 const STALE = {
   zh: "这张卡片已过期，请在最新一张卡片上操作。",

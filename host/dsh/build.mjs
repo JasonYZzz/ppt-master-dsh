@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const ID = "@dongbi-ai/db-ppt-master-dsh";
+const ID = "@dongbi-ai/ppt-master-dsh";
 
 await build({
   entryPoints: [path.join(root, "src", "index.js")],

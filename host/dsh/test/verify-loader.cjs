@@ -53,7 +53,7 @@ const isElement = (value) => value && String(value.$$typeof) === "Symbol(react.t
 const detail = { v: 1, view: "confirm", nonce: "n1", lang: "zh", stage: 2, model: {}, draft: {}, panel: null };
 const ours = {
   kind: "question",
-  questions: [{ id: "ppt-master:p:c:n1", question: "q", detail: JSON.stringify(detail) }],
+  questions: [{ id: "ppt-master-dsh:p:c:n1", question: "q", detail: JSON.stringify(detail) }],
   answer: async () => {},
   subscribe: () => () => {},
   getSnapshot: () => ({ countdown: undefined, waitState: "counting", closed: false }),

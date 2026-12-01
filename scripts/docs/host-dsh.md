@@ -1,6 +1,6 @@
 # Host Surfaces — the DSH plugin contract
 
-`@dongbi-ai/db-ppt-master-dsh` shows the Strategist confirmation and the Executor preview as cards inside a DSH conversation. The skill side is one command entry, `scripts/surface/cli.py`; the plugin is a thin adapter around it. Nothing here starts a server.
+`@dongbi-ai/ppt-master-dsh` shows the Strategist confirmation and the Executor preview as cards inside a DSH conversation. The skill side is one command entry, `scripts/surface/cli.py`; the plugin is a thin adapter around it. Nothing here starts a server.
 
 Three invariants hold on every host:
 
@@ -115,7 +115,7 @@ Unknown fields are refused. `generation_mode: "split"` or `refine_spec: true` fo
 
 ## Covers
 
-`catalog.covers` serves one page of the Stage-1 catalog. A cover is resolved from `DB_PPT_MASTER_COVER_LIBRARY` (a root laid out `<kind>/<id>/cover.webp`), then from the workspace's own `exports/*_cover.webp`; otherwise the item carries `cover: null` and the card draws a placeholder. Covers are downscaled to 400 px wide JPEG data URLs. They never enter `options_sha256`.
+`catalog.covers` serves one page of the Stage-1 catalog. A cover is resolved from `PPT_MASTER_DSH_COVER_LIBRARY` (a root laid out `<kind>/<id>/cover.webp`), then from the workspace's own `exports/*_cover.webp`; otherwise the item carries `cover: null` and the card draws a placeholder. Covers are downscaled to 400 px wide JPEG data URLs. They never enter `options_sha256`.
 
 ## Preview
 
@@ -129,30 +129,30 @@ Source: [`host/dsh`](../../host/dsh). `index.js` is the Node half; `src/` is bun
 
 | Tool | Returns |
 |---|---|
-| `ppt_confirm({ project })` | `confirmed` with `result` (and `template_selection` for Stage 1), `pending`, or `error` |
-| `ppt_preview({ project, pages?, budget_s?, delivered? })` | `approve`, `revise` with `requests`, `none` with a reason, or `empty` |
-| `ppt_surface_status({ project })` | The project's confirmation, installation, pages, and exports |
+| `ppt_master_dsh_confirm({ project })` | `confirmed` with `result` (and `template_selection` for Stage 1), `pending`, or `error` |
+| `ppt_master_dsh_preview({ project, pages?, budget_s?, delivered? })` | `approve`, `revise` with `requests`, `none` with a reason, or `empty` |
+| `ppt_master_dsh_surface_status({ project })` | The project's confirmation, installation, pages, and exports |
 
 Configuration, in the profile patch:
 
 | Key | Default |
 |---|---|
-| `python` | `DB_PPT_MASTER_PYTHON`, then the skill’s `.venv` interpreter when present, then the DSH primary runtime's Python (`DSH_PRIMARY_RUNTIME`), then the runtime's `python3` (`python` on Windows); the WindowsApps stub is skipped |
-| `skillDir` | `DB_PPT_MASTER_SKILL_DIR`, then `<DSH_SKILL_DIR>/db-ppt-master`, then `~/.dsh/skills/db-ppt-master` |
-| `coverLibrary` | `DB_PPT_MASTER_COVER_LIBRARY`, otherwise none |
+| `python` | `PPT_MASTER_DSH_PYTHON`, then the skill’s `.venv` interpreter when present, then the DSH primary runtime's Python (`DSH_PRIMARY_RUNTIME`), then the runtime's `python3` (`python` on Windows); the WindowsApps stub is skipped |
+| `skillDir` | `PPT_MASTER_DSH_SKILL_DIR`, then `<DSH_SKILL_DIR>/ppt-master-dsh`, then `~/.dsh/skills/ppt-master-dsh` |
+| `coverLibrary` | `PPT_MASTER_DSH_COVER_LIBRARY`, then the bundled `assets/template-covers` directory |
 | `allowProjectsOutsideWorkspace` | `false` |
 
 One tool call drives every card round through `ctx.userQuestions`: gallery pages, a rejected submit. Each round is a blocking question without a call id, so DSH's card registry creates a fresh card per round; an answer must echo its card's nonce, so a stale card can never act for a newer one. The user's “稍后继续”, a closed card, or a cancelled turn ends the call with a `pending` result.
 
-`ppt_preview` is the one timed surface: `budget_s` asks through `askTimed` under the tool call's own id, so the wait can end by itself. Editing a change request freezes the countdown (the card calls the carrier's `engage`), like the stock question card. Pages whose combined payload exceeds the card's budget keep their sidebar address and drop only their inline SVG.
+`ppt_master_dsh_preview` is the one timed surface: `budget_s` asks through `askTimed` under the tool call's own id, so the wait can end by itself. Editing a change request freezes the countdown (the card calls the carrier's `engage`), like the stock question card. Pages whose combined payload exceeds the card's budget keep their sidebar address and drop only their inline SVG.
 
-The card is registered on `conversation.composer` at priority -90 and selects only questions whose id starts with `ppt-master:` and whose `detail` is the host half's JSON envelope.
+The card is registered on `conversation.composer` at priority -90 and selects only questions whose id starts with `ppt-master-dsh:` and whose `detail` is the host half's JSON envelope.
 
 ## Tests
 
 ```bash
 tools/regression.sh                                   # integrity gate, skill tests, plugin tests
-DB_PPT_MASTER_TEST_PYTHON=<venv>/bin/python tools/regression.sh   # adds the Node ↔ Python contract test
+PPT_MASTER_DSH_TEST_PYTHON=<venv>/bin/python tools/regression.sh   # adds the Node ↔ Python contract test
 CARDS_TEST=1 tools/regression.sh                      # adds the browser regression of the cards
 ```
 

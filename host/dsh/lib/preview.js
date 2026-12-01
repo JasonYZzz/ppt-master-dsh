@@ -1,5 +1,5 @@
 /**
- * `ppt_preview`: render pages as self-contained SVGs, show them in a card,
+ * `ppt_master_dsh_preview`: render pages as self-contained SVGs, show them in a card,
  * and return the user's verdict. With a time budget the wait ends by itself,
  * which is how the early gate stays non-blocking.
  */
@@ -69,7 +69,7 @@ export async function runPreview(deps, args) {
       decision: "none",
       shown: 0,
       total: 0,
-      note: "svg_output/ 里还没有页面。先完成至少一页再调用 ppt_preview。",
+      note: "svg_output/ 里还没有页面。先完成至少一页再调用 ppt_master_dsh_preview。",
     };
   }
   const requested = parsePages(pages, slides.length);

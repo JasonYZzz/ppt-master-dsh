@@ -1,5 +1,5 @@
 /**
- * Locate the Python interpreter and the db-ppt-master skill directory.
+ * Locate the Python interpreter and the ppt-master-dsh skill directory.
  *
  * The lookup follows the skill's own conventions: the runtime's `python3`
  * (`python` on Windows, where the WindowsApps stub must be skipped) unless
@@ -11,7 +11,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-const SKILL_NAME = "db-ppt-master";
+const SKILL_NAME = "ppt-master-dsh";
 
 export class LocateError extends Error {
   constructor(code, message) {
@@ -49,7 +49,7 @@ export function pythonCandidates(config = {}, env = process.env, { skillDir } = 
     if (typeof value === "string" && value.trim()) out.push(value.trim());
   };
   push(config.python);
-  push(env.DB_PPT_MASTER_PYTHON);
+  push(env.PPT_MASTER_DSH_PYTHON);
   // The skill's own environment beside SKILL.md — the same interpreter the
   // skill's Mandatory Load Order tells the model to run commands with.
   const venvPython = path.join(
@@ -76,8 +76,8 @@ export function skillCandidates(config = {}, env = process.env, { includeSelf = 
     if (typeof value === "string" && value.trim()) out.push(path.resolve(value.trim()));
   };
   push(config.skillDir);
-  push(env.DB_PPT_MASTER_SKILL_DIR);
-  push(env.DB_PPT_MASTER_HOME);
+  push(env.PPT_MASTER_DSH_SKILL_DIR);
+  push(env.PPT_MASTER_DSH_HOME);
   if (env.DSH_SKILL_DIR) {
     push(path.join(env.DSH_SKILL_DIR, SKILL_NAME));
     push(env.DSH_SKILL_DIR);
@@ -103,11 +103,13 @@ export function resolveRuntime(config = {}, env = process.env, options = {}) {
       `找不到 ${SKILL_NAME} 技能目录。请把技能安装到 DSH 技能目录，或在插件配置里设置 skillDir。`,
     );
   }
+  const bundledCovers = path.join(skillDir, "assets", "template-covers");
   return {
     skillDir,
     cli: path.join(skillDir, "scripts", "surface", "cli.py"),
     python: pythonCandidates(config, env, { skillDir }),
-    coverLibrary: config.coverLibrary || env.DB_PPT_MASTER_COVER_LIBRARY || null,
+    coverLibrary: config.coverLibrary || env.PPT_MASTER_DSH_COVER_LIBRARY
+      || (isDirectory(bundledCovers) ? bundledCovers : null),
     allowProjectsOutsideWorkspace: config.allowProjectsOutsideWorkspace === true,
   };
 }

@@ -1,8 +1,8 @@
 import { React } from "./host.js";
 
 export function Button({ primary, pressed, onClick, disabled, children, title, className, ...rest }) {
-  const classes = ["dbpm-btn"];
-  if (primary) classes.push("dbpm-btn-primary");
+  const classes = ["ppt-master-dsh-btn"];
+  if (primary) classes.push("ppt-master-dsh-btn-primary");
   if (className) classes.push(className);
   return (
     <button
@@ -21,9 +21,9 @@ export function Button({ primary, pressed, onClick, disabled, children, title, c
 
 export function Section({ title, hint, children }) {
   return (
-    <section className="dbpm-sec">
-      {title ? <h3 className="dbpm-sec-title">{title}</h3> : null}
-      {hint ? <p className="dbpm-hint">{hint}</p> : null}
+    <section className="ppt-master-dsh-sec">
+      {title ? <h3 className="ppt-master-dsh-sec-title">{title}</h3> : null}
+      {hint ? <p className="ppt-master-dsh-hint">{hint}</p> : null}
       {children}
     </section>
   );
@@ -35,7 +35,7 @@ export function TextField({ label, value, onChange, placeholder, rows, locked, h
     ? (
       <textarea
         id={inputId}
-        className="dbpm-ta"
+        className="ppt-master-dsh-ta"
         rows={rows}
         value={value ?? ""}
         placeholder={placeholder}
@@ -46,7 +46,7 @@ export function TextField({ label, value, onChange, placeholder, rows, locked, h
     : (
       <input
         id={inputId}
-        className="dbpm-input"
+        className="ppt-master-dsh-input"
         value={value ?? ""}
         placeholder={placeholder}
         disabled={locked}
@@ -54,11 +54,11 @@ export function TextField({ label, value, onChange, placeholder, rows, locked, h
       />
     );
   return (
-    <div className="dbpm-field">
-      <label className="dbpm-field-label" htmlFor={inputId}>{label}</label>
+    <div className="ppt-master-dsh-field">
+      <label className="ppt-master-dsh-field-label" htmlFor={inputId}>{label}</label>
       <div>
         {control}
-        {hint ? <p className="dbpm-hint">{hint}</p> : null}
+        {hint ? <p className="ppt-master-dsh-hint">{hint}</p> : null}
       </div>
     </div>
   );
@@ -84,22 +84,22 @@ export function Choices({ options, value, onChange, multiple, disabled, stacked 
       key={option.id}
       pressed={selected.includes(option.id)}
       disabled={disabled}
-      className={stacked ? "dbpm-option" : "dbpm-chip dbpm-choice"}
+      className={stacked ? "ppt-master-dsh-option" : "ppt-master-dsh-chip ppt-master-dsh-choice"}
       title={option.desc || undefined}
       onClick={() => toggle(option.id)}
     >
-      <span className="dbpm-option-label">{option.label}</span>
+      <span className="ppt-master-dsh-option-label">{option.label}</span>
       {option.desc ? <small>{option.desc}</small> : null}
     </Button>
   ));
   return stacked
-    ? <div className="dbpm-options" role={multiple ? "group" : "radiogroup"}>{items}</div>
-    : <div className="dbpm-row" role={multiple ? "group" : "radiogroup"}>{items}</div>;
+    ? <div className="ppt-master-dsh-options" role={multiple ? "group" : "radiogroup"}>{items}</div>
+    : <div className="ppt-master-dsh-row" role={multiple ? "group" : "radiogroup"}>{items}</div>;
 }
 
 export function Toggle({ label, desc, checked, onChange, disabled }) {
   return (
-    <label className="dbpm-toggle">
+    <label className="ppt-master-dsh-toggle">
       <input
         type="checkbox"
         checked={Boolean(checked)}
@@ -117,17 +117,17 @@ export function Toggle({ label, desc, checked, onChange, disabled }) {
 export function Swatches({ palette }) {
   const entries = Object.entries(palette || {}).filter(([, hex]) => typeof hex === "string" && hex);
   return (
-    <div className="dbpm-swatches" aria-label="palette">
+    <div className="ppt-master-dsh-swatches" aria-label="palette">
       {entries.map(([role, hex]) => (
-        <span key={role} className="dbpm-swatch" style={{ backgroundColor: hex }} title={`${role} ${hex}`} />
+        <span key={role} className="ppt-master-dsh-swatch" style={{ backgroundColor: hex }} title={`${role} ${hex}`} />
       ))}
     </div>
   );
 }
 
 export function Notice({ tone, children }) {
-  const classes = ["dbpm-note"];
-  if (tone === "warn") classes.push("dbpm-note-warn");
-  if (tone === "error") classes.push("dbpm-note-error");
+  const classes = ["ppt-master-dsh-note"];
+  if (tone === "warn") classes.push("ppt-master-dsh-note-warn");
+  if (tone === "error") classes.push("ppt-master-dsh-note-error");
   return <div className={classes.join(" ")} role={tone === "error" ? "alert" : undefined}>{children}</div>;
 }

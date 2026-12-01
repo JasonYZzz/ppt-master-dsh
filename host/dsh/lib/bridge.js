@@ -79,7 +79,7 @@ export function createBridge(runtime, { spawnImpl = spawn, env = process.env } =
 
   async function invoke(request, { signal, timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
     const extraEnv = {};
-    if (runtime.coverLibrary) extraEnv.DB_PPT_MASTER_COVER_LIBRARY = runtime.coverLibrary;
+    if (runtime.coverLibrary) extraEnv.PPT_MASTER_DSH_COVER_LIBRARY = runtime.coverLibrary;
     const candidates = python ? [python] : runtime.python;
     for (const candidate of candidates) {
       let outcome;

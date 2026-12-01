@@ -375,7 +375,7 @@ def _read_template_options_input(
     return data, roots
 
 
-def _build_template_library() -> tuple[dict, dict[str, dict], dict[str, dict], dict]:
+def _build_template_library(identity_root: Path | None = None) -> tuple[dict, dict[str, dict], dict[str, dict], dict]:
     """Build indexed library groups without scanning template directories."""
     from register_template import get_library_paths
 
@@ -449,7 +449,8 @@ def _build_template_library() -> tuple[dict, dict[str, dict], dict[str, dict], d
                     'id': template_id,
                     'label': label,
                     'summary': summary,
-                    'workspace_root': str(workspace_root),
+                    'workspace_root': str(workspace_root if identity_root is None else
+                                          identity_root / workspace_root.relative_to(_TEMPLATES_DIR.resolve())),
                 }
                 canonical_root = candidate['workspace_root']
                 if canonical_root in registered_roots:
@@ -465,13 +466,13 @@ def _build_template_library() -> tuple[dict, dict[str, dict], dict[str, dict], d
 
 def _build_template_options(
     confirm_dir: Path, root_snapshots: list[dict] | None = None,
-    *, recommendation: dict | None = None,
+    *, recommendation: dict | None = None, identity_root: Path | None = None,
 ) -> tuple[dict, dict[str, dict]]:
     """Return the browser contract and its server-owned candidate whitelist."""
     if recommendation is None:
         recommendation = _read_json_object(confirm_dir / RECOMMENDATION_STAGE_NAMES[1])
     source, explicit_roots = _read_template_options_input(confirm_dir, recommendation)
-    library, candidates, registered_roots, index_contracts = _build_template_library()
+    library, candidates, registered_roots, index_contracts = _build_template_library(identity_root)
     explicit = []
     suggested_keys = []
     snapshots = {item['workspace_root']: item for item in root_snapshots or []}
@@ -730,14 +731,33 @@ def _read_template_selection(selection_file: Path) -> dict:
 
     data = _read_json_object(selection_file)
     _validate_template_selection(data)
-    validate_template_snapshot_sources(
-        selection_file.parent.parent, data['root_snapshots'], data['selection_sha256'],
-    )
-    options, candidates = _build_template_options(selection_file.parent, data['root_snapshots'])
+    snapshots = data['root_snapshots']
+    options, candidates = _build_template_options(selection_file.parent, snapshots)
+    if data['options_sha256'] != options['options_sha256']:
+        # Older receipts signed absolute paths. Replay their identity against
+        # the current catalog, then verify selected bytes at their new location.
+        marker = _SKILL_DIR / '.runtime' / 'previous-template-root.txt'
+        if marker.is_file():
+            previous = Path(marker.read_text(encoding='utf-8').strip())
+            if previous.is_absolute():
+                options, candidates = _build_template_options(
+                    selection_file.parent, snapshots, identity_root=previous,
+                )
+                relocated = {
+                    c['workspace_root']: str(_TEMPLATES_DIR / Path(c['workspace_root']).relative_to(previous))
+                    for c in candidates.values() if c['source'] == 'library'
+                }
+                snapshots = [
+                    {**item, 'workspace_root': relocated.get(item['workspace_root'], item['workspace_root'])}
+                    for item in snapshots
+                ]
     if data['options_sha256'] != options['options_sha256']:
         raise ValueError(
             f'{TEMPLATE_SELECTION_NAME} options_sha256 no longer matches current options'
         )
+    validate_template_snapshot_sources(
+        selection_file.parent.parent, snapshots, data['selection_sha256'],
+    )
     available_selections = {
         _json_sha256(_template_selection_from_candidate(candidate))
         for candidate in candidates.values()

@@ -127,6 +127,32 @@ class LocalTemplateConfirmationTests(unittest.TestCase):
         })
         self.assertEqual(response.status_code, 200, response.get_json())
 
+    def test_moved_library_replays_receipt_with_current_files_and_index(self) -> None:
+        self._add('deck', 'personal', 'builtin')
+        options = self._options()
+        response = self.client.post('/api/confirm', json={
+            'stage': 'stage1', 'options_sha256': options['options_sha256'],
+            'template_selection': {'mode': 'templates', 'selection_keys': ['library:deck:personal']},
+        })
+        self.assertEqual(response.status_code, 200)
+        receipt = self.confirm / 'template_selection.json'
+        before = receipt.read_bytes()
+        previous = self.library.resolve()
+        moved = self.root / 'moved'
+        self.library.rename(moved)
+        marker = self.root / '.runtime' / 'previous-template-root.txt'
+        marker.parent.mkdir()
+        marker.write_text(str(previous))
+        with patch.object(server, '_SKILL_DIR', self.root), patch.object(server, '_TEMPLATES_DIR', moved):
+            self.assertEqual(server._read_template_selection(receipt), json.loads(before))
+            index = moved / 'decks' / register_template.KIND_CONFIG['deck']['index'].name
+            catalog = json.loads(index.read_text())
+            catalog['personal']['page_count'] += 1
+            _write_json(index, catalog)
+            with self.assertRaisesRegex(ValueError, 'options_sha256'):
+                server._read_template_selection(receipt)
+        self.assertEqual(receipt.read_bytes(), before)
+
     def test_options_digest_tracks_local_index_metadata_and_empty_layers_are_stable(self) -> None:
         empty_digest = self._options()['options_sha256']
         for kind in register_template.KIND_CONFIG:

@@ -1,4 +1,4 @@
-# db-ppt-master skill repository ignores.
+# ppt-master-dsh skill repository ignores.
 # Note: upstream's root .gitignore also ignores build/ and lib/ (Python-wheel
 # conventions). They are deliberately NOT ignored here: host/dsh/lib and the
 # plugin build output are tracked source.
@@ -14,6 +14,7 @@ templates/local/
 
 # The skill's own Python environment, laid down beside SKILL.md.
 /.venv
+/.runtime/
 
 # Plugin development dependencies (the built client.js is tracked).
 host/dsh/node_modules/

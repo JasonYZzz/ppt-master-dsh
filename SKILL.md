@@ -1,5 +1,5 @@
 ---
-name: db-ppt-master
+name: ppt-master-dsh
 description: >
   AI-driven presentation workflow for generating editable PPTX decks and slides,
   creating reusable Brand/Style/Layout/Deck workspaces, filling native PPTX
@@ -7,7 +7,7 @@ description: >
   create, generate, reconstruct, beautify, redesign, template, fill, or enhance
   a presentation, PPT, PPTX, slides, or courseware — including narration or
   animation — or requests a narrated presentation video, or mentions
-  ppt-master or db-ppt-master.
+  ppt-master or ppt-master-dsh.
 metadata:
   version: "6.10.0"
   copyright: "Copyright (c) 2025-2026 Hugo He"
@@ -18,9 +18,9 @@ metadata:
     - "SPONSORS_CN.md"
 ---
 
-# PPT Master Skill
+# ppt-master-dsh
 
-PPT Master is a routed presentation workflow. This entry owns global execution discipline and route selection only; each selected route owns its procedure.
+ppt-master-dsh brings the PPT Master presentation workflow to DSH. This entry owns global execution discipline and route selection only; each selected route owns its procedure.
 
 ## Mandatory Load Order
 
@@ -142,7 +142,7 @@ ends at export. Step numbers stay as written.
 
 ## Host Surfaces
 
-When the tool list contains `ppt_confirm` (DSH with the `@dongbi-ai/db-ppt-master-dsh` plugin), the confirmation and preview steps run as cards inside the conversation: read [`references/host-playbooks.md`](references/host-playbooks.md) §1 before Step 4 and follow it instead of starting the Confirm UI or live-preview servers. On every other host the workflows' page and chat branches apply unchanged.
+When the tool list contains `ppt_master_dsh_confirm` (DSH with the `@dongbi-ai/ppt-master-dsh` plugin), the confirmation and preview steps run as cards inside the conversation: read [`references/host-playbooks.md`](references/host-playbooks.md) §1 before Step 4 and follow it instead of starting the Confirm UI or live-preview servers. On every other host the workflows' page and chat branches apply unchanged.
 
 ---
 
