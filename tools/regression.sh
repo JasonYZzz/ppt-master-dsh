@@ -23,7 +23,11 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+if [ -z "${PYTHON:-}" ] && [ -x "$ROOT/.venv/bin/python" ]; then
+  PYTHON="$ROOT/.venv/bin/python"
+fi
 PYTHON="${PYTHON:-python3}"
+export DB_PPT_MASTER_TEST_PYTHON="${DB_PPT_MASTER_TEST_PYTHON:-$PYTHON}"
 PATTERN="${PATTERN:-test_*.py}"
 STATUS=0
 
@@ -67,7 +71,7 @@ fi
 if [ "${PLUGIN:-1}" != "0" ]; then
   if [ -d "$ROOT/host/dsh/node_modules" ]; then
     echo "== plugin build and tests"
-    if (cd "$ROOT/host/dsh" && node build.mjs && node --test test/*.test.mjs >"$TMPDIR/node.log" 2>&1); then
+    if (cd "$ROOT/host/dsh" && node build.mjs && npm test >"$TMPDIR/node.log" 2>&1); then
       grep -E "^ℹ (tests|pass|fail|skipped)" "$TMPDIR/node.log"
       echo "ok    plugin build and tests"
     else
@@ -85,7 +89,8 @@ if [ "${PLUGIN:-1}" != "0" ]; then
       fi
     fi
   else
-    echo "== plugin skipped (host/dsh/node_modules is missing; run npm install there)"
+    echo "FAIL  plugin dependencies missing; run npm ci in host/dsh, or set PLUGIN=0 for skill-only tests"
+    STATUS=1
   fi
 fi
 

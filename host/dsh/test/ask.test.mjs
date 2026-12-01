@@ -62,6 +62,29 @@ test("an unanswered or skipped question becomes later", async () => {
   }
 });
 
+test("a closed card or a cancelled turn becomes later; other errors propagate", async () => {
+  const closed = fakeCtx(null);
+  closed.userQuestions.ask = async () => {
+    throw Object.assign(new Error("the user cancelled ask_user_question"), { code: "ASK_CANCELLED", name: "UserQuestionError" });
+  };
+  assert.deepEqual(await createAsker(closed, exec, "session-1")(question), { action: "later" });
+
+  const aborted = fakeCtx(null);
+  aborted.userQuestions.askTimed = async () => {
+    throw Object.assign(new Error("aborted"), { code: "ASK_ABORTED", name: "UserQuestionError" });
+  };
+  assert.deepEqual(await createAsker(aborted, exec, "session-1")(question, { timeoutMs: 1_000 }), { action: "later" });
+
+  const noUi = fakeCtx(null);
+  noUi.userQuestions.ask = async () => {
+    throw Object.assign(new Error("no provider"), { code: "NO_PROVIDER", name: "UserQuestionError" });
+  };
+  await assert.rejects(
+    () => createAsker(noUi, exec, "session-1")(question),
+    (error) => error.code === "NO_PROVIDER",
+  );
+});
+
 test("metaFor carries the session, call and workspace", () => {
   assert.deepEqual(metaFor("/p", "/work", exec), {
     session: { id: "session-1", cwd: "/work" },

@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { resolveProject, ToolError } from "../lib/paths.js";
 import { LocateError, pythonCandidates, resolveRuntime, skillCandidates } from "../lib/locate.js";
@@ -33,22 +37,51 @@ test("resolveProject requires a project argument", () => {
 
 test("pythonCandidates follows the skill's own rule", () => {
   assert.deepEqual(pythonCandidates({}, {}), ["python3", "python"]);
-  assert.deepEqual(pythonCandidates({ python: "/venv/bin/python" }, {}), ["/venv/bin/python"]);
-  assert.deepEqual(pythonCandidates({}, { DB_PPT_MASTER_PYTHON: "/env/python" }), ["/env/python"]);
+  assert.deepEqual(pythonCandidates({ python: "/venv/bin/python" }, {}), ["/venv/bin/python", "python3", "python"]);
+  assert.deepEqual(pythonCandidates({}, { DB_PPT_MASTER_PYTHON: "/env/python" }), ["/env/python", "python3", "python"]);
+});
+
+test("pythonCandidates prefers the skill's .venv and the bundled runtime", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "dbpm-locate-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const venv = path.join(root, "skill", ".venv", "bin");
+  mkdirSync(venv, { recursive: true });
+  writeFileSync(path.join(venv, "python"), "", { mode: 0o755 });
+  const runtime = path.join(root, "runtime", "dependencies", "python", "bin");
+  mkdirSync(runtime, { recursive: true });
+  writeFileSync(path.join(runtime, "python3"), "", { mode: 0o755 });
+  const env = { DSH_PRIMARY_RUNTIME: path.join(root, "runtime") };
+  assert.deepEqual(
+    pythonCandidates({}, env, { skillDir: path.join(root, "skill") }),
+    [
+      path.join(root, "skill", ".venv", "bin", "python"),
+      path.join(runtime, "python3"),
+      "python3",
+      "python",
+    ],
+  );
+  // A configured interpreter still wins over everything discovered.
+  assert.equal(pythonCandidates({ python: "/opt/py" }, env, { skillDir: path.join(root, "skill") })[0], "/opt/py");
+  // A skill without .venv contributes no candidate.
+  assert.deepEqual(pythonCandidates({}, {}, { skillDir: root }), ["python3", "python"]);
 });
 
 test("skillCandidates puts configuration first and keeps the repository layout", () => {
   const list = skillCandidates({ skillDir: "/skills/db-ppt-master" }, {});
   assert.equal(list[0], "/skills/db-ppt-master");
   // The plugin lives at <skill>/host/dsh/lib, so the skill is three levels up.
-  assert.ok(list.at(-1).endsWith("db-ppt-master"));
+  const here = path.resolve(fileURLToPath(new URL(".", import.meta.url)));
+  assert.equal(list.at(-1), path.resolve(here, "..", "..", ".."));
   assert.equal(new Set(list).size, list.length);
 });
 
 test("resolveRuntime finds the skill this plugin ships with", () => {
   const runtime = resolveRuntime({}, {});
   assert.ok(runtime.cli.endsWith("scripts/surface/cli.py"));
-  assert.deepEqual(runtime.python, ["python3", "python"]);
+  // The skill's own .venv leads when it exists; PATH interpreters back it up.
+  const venv = path.join(runtime.skillDir, ".venv", "bin", "python");
+  const expected = existsSync(venv) ? [venv, "python3", "python"] : ["python3", "python"];
+  assert.deepEqual(runtime.python, expected);
   assert.equal(runtime.coverLibrary, null);
   assert.equal(runtime.allowProjectsOutsideWorkspace, false);
 });

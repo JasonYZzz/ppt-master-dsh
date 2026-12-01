@@ -209,7 +209,7 @@ test("approve, free text, later and an empty revision", async () => {
     { project: PROJECT, delivered: "projects/demo/exports/deck.pptx" },
   );
   let result = await run((d) => answer(d, { action: "approve" }));
-  assert.equal(result.decision, "approve");
+  assert.equal(result.status, "incomplete");
 
   result = await run({ action: "note", text: "第 4 页换成柱状图" });
   assert.deepEqual(result.requests, [{ index: null, file: null, text: "第 4 页换成柱状图" }]);
@@ -235,4 +235,47 @@ test("an empty deck never asks", async () => {
   const { ask } = scripted([() => assert.fail("must not ask")]);
   const result = await runPreview({ bridge: b, ask, meta: META }, { project: PROJECT });
   assert.equal(result.status, "empty");
+});
+
+test("pages past the payload budget keep their address and drop their svg", async () => {
+  const big = "<svg>".padEnd(1_600_000, "x") + "</svg>";
+  const b = bridge({
+    "preview.slides": SLIDES["preview.slides"],
+    "preview.slide": async (request) => ({
+      slides: request.names.map((file) => ({
+        file,
+        svg: big,
+        bytes: Buffer.byteLength(big, "utf8"),
+        openable: `projects/demo/.preview/live/${file}`,
+      })),
+    }),
+  });
+  const { ask, asked } = scripted([(d) => answer(d, { action: "approve" })]);
+  const result = await runPreview({ bridge: b, ask, meta: META }, { project: PROJECT, pages: "1,3,4" });
+  assert.equal(result.decision, "approve");
+  const slides = asked[0].detail.preview.slides;
+  assert.equal(slides[0].omitted, undefined, "the first page still embeds");
+  assert.equal(slides[1].omitted, true, "the second page is over budget");
+  assert.equal(slides[1].svg, null);
+  assert.equal(slides[2].omitted, true);
+  assert.equal(slides[1].openable, "projects/demo/.preview/live/P03.svg", "the sidebar address survives");
+});
+
+test("all 25 pages require a second card and preserve roster positions", async () => {
+  const roster = Array.from({ length: 25 }, (_, i) => ({ file: "P" + (i + 1) + ".svg", index: i + 1, ok: true }));
+  const b = bridge({ ...SLIDES, "preview.slides": async () => ({ total: roster.length, slides: roster }) });
+  const { ask, asked } = scripted([
+    (d) => answer(d, { action: "next" }),
+    (d) => answer(d, { action: "approve" }),
+  ]);
+  const result = await runPreview({ bridge: b, ask, meta: META }, { project: PROJECT, pages: "all" });
+  assert.equal(asked[0].detail.preview.more, true);
+  assert.equal(asked[1].detail.preview.slides[0].index, 25);
+  assert.equal(result.scope, "all");
+  assert.equal(result.shown, 25);
+  assert.deepEqual(result.reviewed_pages, roster.map((s) => s.index));
+  const subset = scripted([(d) => answer(d, { action: "approve" })]);
+  const part = await runPreview({ bridge: b, ask: subset.ask, meta: META }, { project: PROJECT, pages: "3,7" });
+  assert.deepEqual(subset.asked[0].detail.preview.slides.map((s) => s.index), [3, 7]);
+  assert.equal(part.scope, "selected");
 });

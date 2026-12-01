@@ -1,6 +1,6 @@
 {
   "name": "@dongbi-ai/db-ppt-master-dsh",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "db-ppt-master 的 DSH 插件。在对话里确认演示方案、浏览模板封面、预览页面并提交修改要求；回执由技能的服务端校验写出。",
   "type": "module",
   "exports": {
@@ -31,7 +31,10 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node test/verify-loader.cjs && node --test test/*.test.mjs"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.0 <0.3.0"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

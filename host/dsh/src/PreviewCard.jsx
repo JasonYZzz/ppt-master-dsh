@@ -20,6 +20,16 @@ function useSvgUrl(svg) {
   return url;
 }
 
+const IDLE_SNAPSHOT = { countdown: undefined, waitState: "counting", closed: false };
+const subscribeNoop = () => () => {};
+
+/** Live card state (the carrier owns the countdown, even while hidden). */
+function useCardSnapshot(pending) {
+  const subscribe = pending?.subscribe ?? subscribeNoop;
+  const getSnapshot = pending?.getSnapshot ?? (() => IDLE_SNAPSHOT);
+  return React.useSyncExternalStore(subscribe, getSnapshot, () => IDLE_SNAPSHOT);
+}
+
 export function PreviewCard({ detail, pending, question }) {
   const t = strings(detail.lang);
   const preview = detail.preview || {};
@@ -32,6 +42,11 @@ export function PreviewCard({ detail, pending, question }) {
   const current = slides[Math.min(selected, slides.length - 1)];
   const url = useSvgUrl(current?.svg);
   const sessionId = detail.session?.id;
+  const snapshot = useCardSnapshot(pending);
+  const countdown = snapshot?.countdown;
+  const held = countdown !== undefined
+    && snapshot.waitState !== "counting"
+    && snapshot.waitState !== "continued";
 
   async function send(fields) {
     setBusy(true);
@@ -55,6 +70,11 @@ export function PreviewCard({ detail, pending, question }) {
     )));
   }
 
+  // Editing freezes the budget, like the stock card: the tool keeps waiting
+  // while the user writes, instead of timing out under their hands.
+  const engage = () => pending?.engage?.();
+  const takeTime = () => pending?.takeTime?.();
+
   // The skill names pages by file; the 1-based index is the roster position.
   const fileOf = (index) => slides.find((slide, position) => (slide.index ?? position + 1) === index)?.file ?? null;
 
@@ -72,10 +92,17 @@ export function PreviewCard({ detail, pending, question }) {
           <h2>{t.title}</h2>
           <p>
             {detail.projectName} · {format(t.pageOf, { total: preview.total ?? slides.length })}
-            {preview.budget_s ? ` · ${format(t.budgetHint, { seconds: preview.budget_s })}` : ""}
+            {countdown !== undefined
+              ? ` · ${held ? t.pausedHint : format(t.countdownHint, { seconds: Math.ceil(countdown.remainingMs / 1000) })}`
+              : preview.budget_s ? ` · ${format(t.budgetHint, { seconds: preview.budget_s })}` : ""}
           </p>
         </div>
-        <Button onClick={() => send({ action: "later" })} disabled={busy}>{t.later}</Button>
+        <div className="dbpm-row">
+          {countdown !== undefined ? (
+            <Button small disabled={busy} onClick={takeTime}>{t.takeTime}</Button>
+          ) : null}
+          <Button onClick={() => send({ action: "later" })} disabled={busy}>{t.later}</Button>
+        </div>
       </header>
 
       {failure ? <Notice tone="error">{failure}</Notice> : null}
@@ -108,6 +135,7 @@ export function PreviewCard({ detail, pending, question }) {
           </div>
 
           <div className="dbpm-stage" data-dbpm-stage-current={current.file}>
+            {current.omitted ? <Notice tone="warn">{t.omittedNote}</Notice> : null}
             {url ? <img src={url} alt={format(t.page, { index: current.index ?? selected + 1 })} /> : <p className="dbpm-mono">{t.loading}</p>}
             <div className="dbpm-row">
               {current.openable ? (
@@ -143,6 +171,7 @@ export function PreviewCard({ detail, pending, question }) {
               aria-label={t.requestTarget}
               value={request.index ?? ""}
               disabled={busy}
+              onFocus={engage}
               onChange={(event) => updateRequest(index, {
                 index: event.target.value === "" ? null : Number(event.target.value),
               })}
@@ -160,6 +189,7 @@ export function PreviewCard({ detail, pending, question }) {
               placeholder={t.requestPlaceholder}
               value={request.text}
               disabled={busy}
+              onFocus={engage}
               onChange={(event) => updateRequest(index, { text: event.target.value })}
             />
           </div>
@@ -187,8 +217,8 @@ export function PreviewCard({ detail, pending, question }) {
         >
           {busy ? t.sending : t.revise}
         </Button>
-        <Button primary disabled={busy} onClick={() => send({ action: "approve" })} data-dbpm-approve>
-          {busy ? t.sending : t.approve}
+        <Button primary disabled={busy || (preview.more ? requests.some((item) => item.text.trim()) : !slides.length || failed.length > 0)} onClick={() => send({ action: preview.more ? "next" : "approve" })} data-dbpm-approve>
+          {busy ? t.sending : preview.more ? t.next : t.approve}
         </Button>
       </footer>
     </div>

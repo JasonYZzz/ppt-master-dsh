@@ -79,6 +79,12 @@ def cmd_confirm_view(request: dict) -> dict:
 def cmd_confirm_submit(request: dict) -> dict:
     from surface import selection
     project, confirm_dir, confirm_server = _confirm(request)
+    from spec_review.store import file_mutex
+    with file_mutex(confirm_dir / '.submission.lock'):
+        return _submit_locked(request, project, confirm_dir, confirm_server, selection)
+
+
+def _submit_locked(request, project, confirm_dir, confirm_server, selection):
     stage = request.get('stage')
     if isinstance(stage, bool) or stage not in (1, 2):
         raise CommandError('bad_request', 'stage must be 1 or 2')
@@ -99,12 +105,13 @@ def cmd_confirm_submit(request: dict) -> dict:
     try:
         status, body, _payload = selection.submit(
             project, stage, selection_value, via=via, evidence=evidence,
+            expected_revision=_opt_str(request, 'revision'),
         )
     except selection.SelectionError as exc:
         raise CommandError('selection', str(exc)) from exc
     if status != 200:
         raise CommandError(
-            'rejected', str(body.get('error') or 'the confirmation was rejected'), status,
+            body.get('code', 'rejected'), str(body.get('error') or 'the confirmation was rejected'), status,
         )
     result = confirm_server._read_result_object(confirm_dir / confirm_server.RESULT_NAME)
     selection_receipt = None

@@ -1,13 +1,15 @@
 /**
  * `ppt_confirm`: show the active confirmation stage as a card and return the
  * receipt once the user submits. One tool call drives every card round
- * (gallery pages, a rejected submit) by asking again with the same nonce
- * discipline, so the model only calls this once per stage.
+ * (gallery pages, a rejected submit). Each round is a blocking ask without a
+ * call id, so DSH's card registry creates a fresh card for every round —
+ * a card keyed by one call id would keep its first-round questions and trap
+ * the loop on stale nonces. "稍后继续" is the user's own click, or a closed
+ * card, and ends the tool call with a pending result.
  */
 import { newNonce, questionId, receiptId } from "./id.js";
 
 const CATALOG_LIMIT = 12;
-const CONFIRM_WAIT_MS = 45 * 60_000; // then the tool returns pending
 const MAX_ROUNDS = 80;
 
 const TITLES = {
@@ -41,7 +43,7 @@ function title(stage, lang) {
 
 export async function runConfirm(deps, { project }) {
   const { bridge, ask, meta } = deps;
-  const view = await bridge.invoke({ cmd: "confirm.view", project });
+  let view = await bridge.invoke({ cmd: "confirm.view", project });
   const stage = view.stage;
   const pending = (extra = {}) => ({ status: "pending", stage, resume: RESUME[stage], ...extra });
 
@@ -60,18 +62,16 @@ export async function runConfirm(deps, { project }) {
       projectName: view.project_name,
       stage,
       model: view.model,
+      revision: view.revision,
       draft,
       panel,
       error: notice,
       projectionOk: view.projection_ok,
       projectionError: view.projection_error,
     };
-    // Every round has the same budget: the user may step away at any page of
-    // the gallery, and askTimed accepts the owning call id again once a wait
-    // has ended.
+    // A blocking ask: the card stands until the user answers or closes it.
     const reply = await ask(
       { id: questionId(project, "confirm", nonce), question: title(stage, view.lang), detail },
-      { timeoutMs: CONFIRM_WAIT_MS },
     );
     notice = null;
     if (!reply || reply.action === "later") return pending();
@@ -111,6 +111,7 @@ export async function runConfirm(deps, { project }) {
           cmd: "confirm.submit",
           project,
           stage,
+          revision: view.revision,
           selection: reply.selection && typeof reply.selection === "object" ? reply.selection : {},
           via: "host",
           cwd: meta.cwd,
@@ -130,6 +131,14 @@ export async function runConfirm(deps, { project }) {
           next: out.next,
         };
       } catch (error) {
+        if (error.code === "stale_view") {
+          view = await bridge.invoke({ cmd: "confirm.view", project });
+          if (view.stage !== stage) throw error;
+          panel = null;
+          draft = {};
+          notice = STALE[view.lang] || STALE.en;
+          continue;
+        }
         if (!error.refused) throw error;
         notice = error.message; // the server's own words, shown on the card
         continue;

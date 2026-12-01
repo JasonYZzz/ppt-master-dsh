@@ -298,13 +298,14 @@ def view(project_path: Path, lang: Optional[str] = None) -> dict:
         'lang': lang,
         'project': str(project_path),
         'project_name': project_path.name,
+        'revision': confirm_server._json_sha256(rec),
         'projection_ok': True,
         'projection_error': None,
     }
     try:
         defaults = (
-            stage1_payload(project_path, confirm_dir, {}) if stage == 1
-            else stage2_payload(project_path, confirm_dir, {})
+            stage1_payload(project_path, confirm_dir, {}, rec) if stage == 1
+            else stage2_payload(project_path, confirm_dir, {}, rec)
         )
     except SelectionError as exc:
         # A legacy-shaped recommendation still renders; the card then only

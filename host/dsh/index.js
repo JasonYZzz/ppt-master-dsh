@@ -40,7 +40,7 @@ function failure(error) {
   const message = error?.message ? String(error.message) : String(error);
   const environmental = [
     "skill_not_found", "python_not_found", "python_missing_deps", "python_failed",
-    "bad_project", "project_outside_workspace",
+    "bad_project", "project_outside_workspace", "NO_PROVIDER",
   ].includes(code);
   return {
     status: "error",
@@ -65,7 +65,7 @@ export function apply(ctx, config = {}) {
     if (!bridge) {
       throw new LocateError("skill_not_found", "db-ppt-master 技能目录没有找到，请在插件配置里设置 skillDir。");
     }
-    const { project } = resolveProject(args?.project, cwd, runtime);
+    const { project } = resolveProject(args?.project, cwd, { allowOutside: runtime.allowProjectsOutsideWorkspace });
     const deps = {
       bridge,
       ask: createAsker(ctx, exec, String(exec.agent.session.id)),

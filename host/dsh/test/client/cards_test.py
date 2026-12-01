@@ -304,7 +304,8 @@ def run(page) -> int:
         ok(sent[0]["action"] == "revise" and sent[0]["nonce"] == "p1", "sends change requests")
         ok(sent[0]["requests"] == [{"index": 3, "file": "P03.svg", "text": "标题再大一点"}], sent)
 
-        h.mount({**preview, "nonce": "p2"})
+        ok(page.locator("[data-dbpm-approve]").is_disabled(), "broken pages block approval")
+        h.mount({**preview, "nonce": "p2", "preview": {**preview["preview"], "failed": []}})
         ok(page.locator(".dbpm-foot button:has-text('提交修改要求')").is_disabled(), "no empty revision")
         page.click("[data-dbpm-approve]")
         ok(h.answers() == [{"nonce": "p2", "action": "approve"}], "approve")

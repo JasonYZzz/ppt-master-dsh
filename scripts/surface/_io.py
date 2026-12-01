@@ -121,6 +121,19 @@ def run(handlers: dict[str, Callable[[dict], dict]], argv: Optional[list[str]] =
             'code': exc.code, 'message': exc.message, 'status': exc.status,
         }})
         return EXIT_ERROR
+    except ModuleNotFoundError as exc:
+        # A host adapter branches on this code: it tells the user to install
+        # requirements.txt (or point the adapter at another interpreter).
+        message = (
+            f"Python 环境缺少依赖 {exc.name}。"
+            "请在技能环境执行 pip install -r requirements.txt，或改用已装好依赖的解释器。"
+        )
+        print(f'{name} failed: {type(exc).__name__}: {exc}', file=sys.stderr)
+        traceback.print_exc(file=sys.stderr)
+        _write({'ok': False, 'error': {
+            'code': 'python_missing_deps', 'message': message, 'status': 500,
+        }})
+        return EXIT_CRASH
     except Exception as exc:  # unexpected: report, never emit a partial line
         print(f'{name} failed: {type(exc).__name__}: {exc}', file=sys.stderr)
         traceback.print_exc(file=sys.stderr)

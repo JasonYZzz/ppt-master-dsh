@@ -12,6 +12,9 @@ __pycache__/
 projects/
 templates/local/
 
+# The skill's own Python environment, laid down beside SKILL.md.
+/.venv
+
 # Plugin development dependencies (the built client.js is tracked).
 host/dsh/node_modules/
 host/dsh/test/client/out/

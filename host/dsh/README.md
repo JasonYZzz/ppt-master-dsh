@@ -28,15 +28,27 @@ The skill owns every decision: [`scripts/docs/host-dsh.md`](../../scripts/docs/h
 
 ## Install
 
-1. Install the skill where DSH discovers it: `~/.dsh/skills/db-ppt-master` (or `$DSH_SKILL_DIR/db-ppt-master`).
-2. Give the runtime a Python with the skill's requirements: `pip install -r requirements.txt`. The plugin uses the runtime's `python3` (`python` on Windows) unless `python` is configured.
+1. Install the skill where DSH discovers it: `~/.dsh/skills/db-ppt-master` (or `$DSH_SKILL_DIR/db-ppt-master`). A symlink to a checkout works.
+2. Lay the skill's own environment beside `SKILL.md` — the plugin and the skill's commands both pick it up automatically:
+
+   ```bash
+   cd /path/to/db-ppt-master
+   python3 -m venv .venv
+   .venv/bin/pip install -r requirements.txt   # Windows: .venv\Scripts\pip
+   ```
+
+   Without a `.venv`, the plugin falls back to `DB_PPT_MASTER_PYTHON`, the DSH primary runtime's Python, then PATH `python3`; set `python` in the profile patch to pin one.
 3. Install the plugin into the profile. From a checkout:
 
    ```bash
-   dsh plugin add /path/to/db-ppt-master/host/dsh
+   dsh plugin --profile web add /path/to/db-ppt-master/host/dsh
    ```
 
    or add it as a dependency and enable it in `cordis.patch.yml`. The bundle's own patch inserts the entry `db-ppt-master`.
+
+   For macOS Desktop, package the plugin with `npm pack` from `host/dsh`, keep the tarball at a persistent path, and install it into the initialized `~/.dsh/profiles/desktop` using the pnpm bundled with DeepSeek Harness. Add the package name to that profile’s existing `dsh.profile.bundles` array and reopen Desktop. The CLI example above targets the Web profile.
+
+   On macOS verify native extension imports with `.venv/bin/python -c "import lxml.etree, PIL.Image, pymupdf, pptx"`. If macOS reports a signing Team ID mismatch, create the skill environment with a standalone CPython installation. Document conversion and narrated exports also need Pandoc and ffprobe respectively on the skill process PATH.
 
 4. Allow the three tools for the preset. In DBMind, add `ppt_confirm`, `ppt_preview`, and `ppt_surface_status` to the Gateway `allowedTools` and include the plugin's `./client` module in the web build (`examples/web/scripts/build.mjs`), as the existing `db-ppt` extension does.
 
@@ -73,4 +85,5 @@ DB_PPT_MASTER_TEST_PYTHON=/path/to/venv/bin/python npm test   # adds the contrac
 | The host half drives every round and never submits a stale card | `test/loops.test.mjs` |
 | The tools work against the real skill | `test/contract.test.mjs` |
 | A self-contained SVG renders in the card | The same browser test |
-| The same inside DSH Desktop, DBMind Web, and the document viewer | Not verified here; see the first-week list in the implementation plan |
+| Local macOS Desktop 0.2.2-rc.5 | The installed 0.1.1 bundle was exercised in Electron with db-ppt 2.4.0 present. The smoke run covered a rejected stale card, template selection, final confirmation, page-specific revision, editable export, and both pages opening in the Office sidebar. |
+| DBMind Web and other operating systems | Run the same acceptance flow on each target deployment. |

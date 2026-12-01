@@ -29,17 +29,45 @@ function isDirectory(candidate) {
   }
 }
 
+function isFile(candidate) {
+  try {
+    return Boolean(candidate) && statSync(candidate).isFile();
+  } catch {
+    return false;
+  }
+}
+
 function hasSkill(candidate) {
   return isDirectory(candidate)
     && existsSync(path.join(candidate, "SKILL.md"))
     && existsSync(path.join(candidate, "scripts", "surface", "cli.py"));
 }
 
-export function pythonCandidates(config = {}, env = process.env) {
-  if (config.python) return [config.python];
-  if (env.DB_PPT_MASTER_PYTHON) return [env.DB_PPT_MASTER_PYTHON];
+export function pythonCandidates(config = {}, env = process.env, { skillDir } = {}) {
+  const out = [];
+  const push = (value) => {
+    if (typeof value === "string" && value.trim()) out.push(value.trim());
+  };
+  push(config.python);
+  push(env.DB_PPT_MASTER_PYTHON);
+  // The skill's own environment beside SKILL.md — the same interpreter the
+  // skill's Mandatory Load Order tells the model to run commands with.
+  const venvPython = path.join(
+    ".venv", process.platform === "win32" ? "Scripts" : "bin",
+    process.platform === "win32" ? "python.exe" : "python",
+  );
+  if (skillDir && isFile(path.join(skillDir, venvPython))) push(path.join(skillDir, venvPython));
+  // Desktop's bundled authoring runtime, when this process knows one.
+  if (env.DSH_PRIMARY_RUNTIME) {
+    push(path.join(
+      env.DSH_PRIMARY_RUNTIME, "dependencies", "python", "bin",
+      process.platform === "win32" ? "python.exe" : "python3",
+    ));
+  }
   // Same order the skill documents for its own commands.
-  return process.platform === "win32" ? ["python", "python3"] : ["python3", "python"];
+  push(process.platform === "win32" ? "python" : "python3");
+  push(process.platform === "win32" ? "python3" : "python");
+  return [...new Set(out)];
 }
 
 export function skillCandidates(config = {}, env = process.env, { includeSelf = true } = {}) {
@@ -78,7 +106,7 @@ export function resolveRuntime(config = {}, env = process.env, options = {}) {
   return {
     skillDir,
     cli: path.join(skillDir, "scripts", "surface", "cli.py"),
-    python: pythonCandidates(config, env),
+    python: pythonCandidates(config, env, { skillDir }),
     coverLibrary: config.coverLibrary || env.DB_PPT_MASTER_COVER_LIBRARY || null,
     allowProjectsOutsideWorkspace: config.allowProjectsOutsideWorkspace === true,
   };

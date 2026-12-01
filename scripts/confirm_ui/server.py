@@ -45,9 +45,13 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
-from flask import Flask, jsonify, request, send_from_directory
+# flask is imported inside create_app: host surfaces (the DSH plugin, chat
+# fallback, status checks) reuse this module's validation without serving a
+# page, and must not require flask to be installed.
+if TYPE_CHECKING:
+    from flask import Flask
 
 # Local — sys.path injection for sibling module (code-style.md §3)
 _SCRIPTS_DIR = Path(__file__).resolve().parent.parent
@@ -2454,6 +2458,7 @@ def apply_confirmation(
     via: str = 'ui',
     evidence: Optional[dict] = None,
     server_port: Optional[int] = None,
+    expected_revision: Optional[str] = None,
 ) -> tuple[int, dict]:
     """Validate one confirmation payload and persist the user's receipts.
 
@@ -2633,6 +2638,10 @@ def apply_confirmation(
         result.pop(_LOCKED_RECOMMENDATIONS_KEY, None)
         result['stage'] = 'final'
         result['status'] = 'confirmed'
+    if expected_revision:
+        status, active = build_recommendations_payload(project_path, confirm_dir)
+        if status != 200 or _json_sha256(active) != expected_revision:
+            return 409, {'code': 'stale_view', 'error': 'The recommendation changed.'}
     if _stage1_sha256(confirm_dir) != stage1_sha256:
         return 409, {'error': 'Stage 1 recommendations changed; reload the page'}
     result['stage1_sha256'] = stage1_sha256
@@ -2661,8 +2670,10 @@ def create_app(
     idle_timeout: int = 900,
     lock_file: Optional[Path] = None,
     server_port: Optional[int] = None,
-) -> Flask:
+) -> "Flask":
     """Create and configure the Flask app for a given project directory."""
+    from flask import Flask, jsonify, request, send_from_directory
+
     project_path = Path(project_dir).resolve()
     confirm_dir = project_path / CONFIRM_DIR_NAME
 
@@ -2820,13 +2831,15 @@ def create_app(
     @app.route('/api/confirm', methods=['POST'])
     def confirm():
         """Persist the user's final choices to result.json for the AI to read."""
-        status, body = apply_confirmation(
-            project_path,
-            confirm_dir,
-            request.get_json(silent=True),
-            via='ui',
-            server_port=app.config.get('SERVER_PORT'),
-        )
+        from spec_review.store import file_mutex
+        with file_mutex(confirm_dir / '.submission.lock'):
+            status, body = apply_confirmation(
+                project_path,
+                confirm_dir,
+                request.get_json(silent=True),
+                via='ui',
+                server_port=app.config.get('SERVER_PORT'),
+            )
         return jsonify(body), status
 
     return app

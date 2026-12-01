@@ -1,13 +1,15 @@
 /**
  * Test harness for the built client module.
  *
- * It stands in for the DSH client loader (`window.__ModuleLoader.load`),
- * supplies React from node_modules, registers the slot with a fake `ctx`, and
- * exposes `window.__harness` so a browser test can mount cards with a detail
- * object and read back the answers they send.
+ * It stands in for the DSH client loader facade (`window.__ModuleLoader__`,
+ * the queue shape bootInjections injects), supplies React from node_modules,
+ * registers the slot with a fake `ctx`, and exposes `window.__harness` so a
+ * browser test can mount cards with a detail object and read back the
+ * answers they send.
  */
 import React from "react";
 import { createRoot } from "react-dom/client";
+import jsxRuntime from "react/jsx-runtime";
 
 const answers = [];
 const opened = [];
@@ -35,18 +37,19 @@ const ctx = {
 
 const load = (name) => {
   if (name === "react") return React;
+  if (name === "react/jsx-runtime") return jsxRuntime;
   throw new Error(`the harness has no module named ${name}`);
 };
 
 const script = document.createElement("script");
 script.src = "../../client.js";
 script.onload = () => {
-  module = window.__ModuleLoader.last.factory(load);
+  module = window.__ModuleLoader__.last.factory(load);
   module.apply(ctx);
   root = createRoot(document.getElementById("root"));
   window.__harness.ready = true;
 };
-window.__ModuleLoader = {
+window.__ModuleLoader__ = {
   last: null,
   load(definition) {
     this.last = definition;

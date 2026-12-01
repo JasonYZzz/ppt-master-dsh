@@ -30,8 +30,8 @@ Never confirm for the user, never assemble a confirmation payload, and never wri
 
 - Do not start the live-preview editor.
 - After the early gate, or whenever the user asks to see pages, call `ppt_preview({ project, pages: "1-5", budget_s: 90 })`. `decision: "none"` means nobody responded within the budget: continue without waiting. `revise` carries per-page `requests`: apply them to the named pages, then preview again. `approve` continues.
-- After the final quality gate call `ppt_preview({ project, pages: "all" })`; it waits for the user.
-- After export call `ppt_preview({ project, pages: "all", delivered: "<exported .pptx>" })`. The card can open the deck.
+- After the final quality gate call `ppt_preview({ project, pages: "all" })`; it waits for the user. Long decks span multiple cards. Continue to export after whole-deck approval (`scope: "all"`); for an incomplete preview repair the reported pages, then request all pages again.
+- After export call `ppt_preview({ project, pages: "all", delivered: "<exported .pptx>" })`. The card can open the deck. Its in-card thumbnails come from SVG. To inspect the exported PowerPoint layout, use **Open delivered deck** in the Office sidebar. If the user reports a wrapping or spacing difference there, revise the owning page and re-export.
 
 ### Revisions and recovery
 

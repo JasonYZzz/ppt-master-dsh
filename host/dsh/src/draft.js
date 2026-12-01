@@ -6,7 +6,7 @@
  */
 const drafts = new Map();
 
-export const draftKey = (detail) => `${detail.project}|${detail.view}|${detail.stage ?? ""}`;
+export const draftKey = (detail) => `${detail.session?.id}|${detail.project}|${detail.view}|${detail.stage ?? ""}|${detail.revision ?? ""}`;
 
 export function readDraft(key) {
   return drafts.get(key) || null;

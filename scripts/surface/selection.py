@@ -365,14 +365,16 @@ def stage1_payload(
     project_path: Path,
     confirm_dir: Path,
     selection: dict,
+    rec: Optional[dict] = None,
 ) -> dict:
     """Return the Stage-1 payload the page submits, projected from ``selection``."""
     _check_keys(selection, STAGE1_KEYS, 'Stage 1')
-    status, rec = confirm_server.build_recommendations_payload(
-        project_path, confirm_dir,
-    )
-    if status != 200:
-        raise SelectionError(str(rec.get('error') or 'Stage 1 is not ready'))
+    if rec is None:
+        status, rec = confirm_server.build_recommendations_payload(
+            project_path, confirm_dir,
+        )
+        if status != 200:
+            raise SelectionError(str(rec.get('error') or 'Stage 1 is not ready'))
 
     prose = selection.get('prose') or {}
     if not isinstance(prose, dict):
@@ -471,6 +473,7 @@ def stage2_payload(
     project_path: Path,
     confirm_dir: Path,
     selection: dict,
+    rec: Optional[dict] = None,
 ) -> dict:
     """Return the final payload the page submits, projected from ``selection``.
 
@@ -478,11 +481,12 @@ def stage2_payload(
     recommendation for an untouched form with ``direction`` selected.
     """
     _check_keys(selection, STAGE2_KEYS, 'Stage 2')
-    status, rec = confirm_server.build_recommendations_payload(
-        project_path, confirm_dir,
-    )
-    if status != 200:
-        raise SelectionError(str(rec.get('error') or 'Stage 2 is not ready'))
+    if rec is None:
+        status, rec = confirm_server.build_recommendations_payload(
+            project_path, confirm_dir,
+        )
+        if status != 200:
+            raise SelectionError(str(rec.get('error') or 'Stage 2 is not ready'))
     catalogs = confirm_server._build_catalogs()
     lang = _ui_language(rec)
     stage1 = _stage1_result(confirm_dir)
@@ -653,11 +657,12 @@ def build_payload(
     confirm_dir: Path,
     stage: int,
     selection: dict,
+    rec: Optional[dict] = None,
 ) -> dict:
     if stage == 1:
-        return stage1_payload(project_path, confirm_dir, selection)
+        return stage1_payload(project_path, confirm_dir, selection, rec)
     if stage == 2:
-        return stage2_payload(project_path, confirm_dir, selection)
+        return stage2_payload(project_path, confirm_dir, selection, rec)
     raise SelectionError('stage must be 1 or 2')
 
 
@@ -668,6 +673,7 @@ def submit(
     *,
     via: str,
     evidence: Optional[dict] = None,
+    expected_revision: Optional[str] = None,
 ) -> tuple[int, dict, Optional[dict]]:
     """Project ``selection`` and persist it through the unchanged validation.
 
@@ -676,12 +682,18 @@ def submit(
     """
     project_path = Path(project_path).resolve()
     confirm_dir = project_path / confirm_server.CONFIRM_DIR_NAME
-    payload = build_payload(project_path, confirm_dir, stage, selection)
+    status, rec = confirm_server.build_recommendations_payload(project_path, confirm_dir)
+    if status != 200:
+        raise SelectionError(str(rec.get('error') or 'no active recommendation'))
+    if expected_revision and confirm_server._json_sha256(rec) != expected_revision:
+        return 409, {'code': 'stale_view', 'error': 'The recommendation changed.'}, None
+    payload = build_payload(project_path, confirm_dir, stage, selection, rec)
     status, body = confirm_server.apply_confirmation(
         project_path,
         confirm_dir,
         payload,
         via=via,
         evidence=evidence,
+        expected_revision=expected_revision,
     )
     return status, body, payload

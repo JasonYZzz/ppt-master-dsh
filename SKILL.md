@@ -2,13 +2,12 @@
 name: db-ppt-master
 description: >
   AI-driven presentation workflow for generating editable PPTX decks and slides,
-  reconstructing page visuals, creating reusable Brand/Style/Layout/Deck
-  workspaces, filling native PPTX templates, and enhancing finished PPTX files.
-  Use when the user asks to create, generate, reconstruct, regenerate, beautify,
-  redesign, template, fill, or enhance a presentation, PPT, PPTX, slide deck, or
-  courseware — including adding narration or animation to one — requests a
-  presentation-authored narrated/self-running video, or mentions ppt-master or
-  db-ppt-master.
+  creating reusable Brand/Style/Layout/Deck workspaces, filling native PPTX
+  templates, and enhancing finished PPTX files. Use when the user asks to
+  create, generate, reconstruct, beautify, redesign, template, fill, or enhance
+  a presentation, PPT, PPTX, slides, or courseware — including narration or
+  animation — or requests a narrated presentation video, or mentions
+  ppt-master or db-ppt-master.
 metadata:
   version: "6.10.0"
   copyright: "Copyright (c) 2025-2026 Hugo He"
@@ -29,6 +28,12 @@ PPT Master is a routed presentation workflow. This entry owns global execution d
 directory containing this file as `SKILL_DIR`. Per tool call, expand
 `${SKILL_DIR}` and replace any `skills/ppt-master/` prefix with it. Never `cd`,
 use CWD, or assume a repo checkout. If unavailable, ask; never search or guess.
+
+**Interpreter**: when `${SKILL_DIR}/.venv/bin/python` exists (Windows:
+`${SKILL_DIR}\.venv\Scripts\python.exe`), run every `python3` command below
+with that interpreter; otherwise keep `python3` (`python` on Windows). It is
+preinstalled with `requirements.txt`. Do not install packages into it from
+inside a route; report the missing dependency and stop that command.
 
 1. Read this file.
 2. Run `python3 "${SKILL_DIR}/scripts/attribution_guard.py"`. Any non-zero result

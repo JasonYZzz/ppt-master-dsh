@@ -4,7 +4,9 @@
  * `ask` is injected so the loops can be tested without DSH. It returns
  * `null` when the wait expired or nobody answered, our parsed envelope when
  * the card answered, and `{ action: "note", text }` for free text a user
- * typed into the stock composer.
+ * typed into the stock composer. A closed card or a cancelled turn becomes
+ * `{ action: "later" }`; NO_PROVIDER and other failures propagate so the
+ * tool wrapper can offer the page fallback.
  */
 export function createAsker(ctx, exec, sessionId) {
   return async function ask({ id, question, detail }, { timeoutMs = 0 } = {}) {
@@ -13,9 +15,17 @@ export function createAsker(ctx, exec, sessionId) {
       signal: exec.signal,
       questions: [{ id, question, detail: JSON.stringify(detail) }],
     };
-    const result = timeoutMs > 0
-      ? await ctx.userQuestions.askTimed(request, exec.callId, timeoutMs)
-      : await ctx.userQuestions.ask(request);
+    let result;
+    try {
+      result = timeoutMs > 0
+        ? await ctx.userQuestions.askTimed(request, exec.callId, timeoutMs)
+        : await ctx.userQuestions.ask(request);
+    } catch (error) {
+      if (error?.code === "ASK_CANCELLED" || error?.code === "ASK_ABORTED") {
+        return { action: "later" }; // the card was closed or the turn cancelled
+      }
+      throw error;
+    }
     if (!result || result.pending) return null;
     const item = (result.answers || []).find((answer) => answer.id === id);
     const custom = item && typeof item.custom === "string" ? item.custom.trim() : "";

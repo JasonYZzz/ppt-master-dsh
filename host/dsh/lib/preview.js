@@ -7,6 +7,10 @@ import path from "node:path";
 import { newNonce, questionId } from "./id.js";
 
 const MAX_PAGES = 24;
+// One question detail carries every page; keep the whole card under a size a
+// conversation transport serves quickly. Pages beyond the budget keep their
+// sidebar address so nothing becomes unreachable.
+const MAX_TOTAL_BYTES = 2_500_000;
 const PREVIEW_TITLE = {
   zh: "预览演示页面",
   "zh-TW": "預覽簡報頁面",
@@ -26,7 +30,7 @@ export function parsePages(spec, total) {
     const span = /^(\d+)\s*-\s*(\d+)$/.exec(part);
     if (span) {
       const [lo, hi] = [Number(span[1]), Number(span[2])].sort((a, b) => a - b);
-      range(lo, hi).forEach((index) => out.add(index));
+      range(Math.max(1, lo), Math.min(total, hi)).forEach((index) => out.add(index));
       continue;
     }
     if (/^\d+$/.test(part)) out.add(Number(part));
@@ -68,60 +72,76 @@ export async function runPreview(deps, args) {
       note: "svg_output/ 里还没有页面。先完成至少一页再调用 ppt_preview。",
     };
   }
-  const failed = slides
-    .filter((slide) => !slide.ok)
-    .map((slide) => ({ file: slide.file, error: slide.error }));
-  const wanted = parsePages(pages, slides.length)
-    .filter((index) => slides[index - 1].ok)
-    .map((index) => slides[index - 1].file)
-    .slice(0, MAX_PAGES);
-  const rendered = wanted.length
-    ? (await bridge.invoke({
-      cmd: "preview.slide",
-      project,
-      names: wanted,
-      max_dimension: 1280,
-      write: true,
-      cwd: meta.cwd,
-    })).slides
-    : [];
+  const requested = parsePages(pages, slides.length);
+  if (!requested.length) {
+    return { status: "empty", decision: "none", shown: 0, total: slides.length, reason: "no_matching_pages" };
+  }
+  const failed = [];
+  let shown = 0;
+  for (let offset = 0; offset < requested.length; offset += MAX_PAGES) {
+    const batch = requested.slice(offset, offset + MAX_PAGES).map((index) => slides[index - 1]);
+    const more = offset + batch.length < requested.length;
+    const batchBudget = offset === 0 ? budgetSeconds : 0;
+    const rendered = await renderBatch(bridge, project, meta.cwd, batch, failed);
+    shown += rendered.filter((slide) => slide.svg).length;
+    const base = { shown, total: slides.length, failed };
+    const nonce = newNonce();
+    const reply = await ask({
+      id: questionId(project, "preview", nonce),
+      question: PREVIEW_TITLE.zh,
+      detail: {
+        v: 1, view: "preview", nonce, session: meta.session, project,
+        projectName: path.basename(project),
+        preview: {
+          slides: rendered, failed, more, total: slides.length, requested: pages,
+          budget_s: batchBudget,
+          delivered: delivered ? { path: path.resolve(meta.cwd, delivered), openable: openable(meta.cwd, delivered) } : null,
+        },
+      },
+    }, { timeoutMs: batchBudget * 1000 });
+    if (more && reply?.nonce === nonce && reply.action === "next") continue;
+    if (reply?.nonce === nonce && reply.action === "approve") {
+      if (more || failed.length) {
+        return { status: "incomplete", decision: "none", reason: "incomplete_preview", ...base };
+      }
+      return { status: "reviewed", decision: "approve", scope: requested.length === slides.length ? "all" : "selected",
+        reviewed_pages: requested, ...base };
+    }
+    return previewDecision(reply, nonce, base);
+  }
+}
 
-  const nonce = newNonce();
-  const detail = {
-    v: 1,
-    view: "preview",
-    nonce,
-    session: meta.session,
-    project,
-    projectName: listing.project ? path.basename(listing.project) : path.basename(project),
-    preview: {
-      slides: rendered,
-      failed,
-      total: listing.total,
-      requested: pages,
-      budget_s: budgetSeconds,
-      delivered: delivered
-        ? { path: path.resolve(meta.cwd, delivered), openable: openable(meta.cwd, delivered) }
-        : null,
-    },
-  };
-  const reply = await ask(
-    { id: questionId(project, "preview", nonce), question: PREVIEW_TITLE.zh, detail },
-    { timeoutMs: budgetSeconds > 0 ? budgetSeconds * 1000 : 0 },
-  );
+async function renderBatch(bridge, project, cwd, batch, failed) {
+  const valid = batch.filter((slide) => slide.ok);
+  failed.push(...batch.filter((slide) => !slide.ok).map(({ file, error }) => ({ file, error })));
+  if (!valid.length) return [];
+  const { slides: rendered } = await bridge.invoke({
+    cmd: "preview.slide", project, names: valid.map((slide) => slide.file),
+    max_dimension: 1280, write: true, cwd,
+  });
+  const indexes = new Map(valid.map((slide) => [slide.file, slide.index]));
+  let remaining = MAX_TOTAL_BYTES;
+  for (const slide of rendered) {
+    slide.index = indexes.get(slide.file);
+    if (!slide.svg) failed.push({ file: slide.file, error: slide.error || "Preview unavailable" });
+    const bytes = Number(slide.bytes) || Buffer.byteLength(slide.svg || "", "utf8");
+    if (slide.svg && bytes > remaining) {
+      slide.omitted = true;
+      if (!slide.openable) failed.push({ file: slide.file, error: "Preview exceeds the card budget and has no sidebar resource" });
+      slide.svg = null;
+    } else {
+      remaining -= bytes;
+    }
+  }
 
-  const base = {
-    shown: rendered.filter((slide) => slide.svg).length,
-    total: listing.total,
-    failed,
-  };
+  return rendered;
+}
+
+function previewDecision(reply, nonce, base) {
   if (!reply) return { status: "shown", decision: "none", reason: "timeout", continue: true, ...base };
   // Free text typed into the stock composer carries no nonce by nature.
   if ((reply.nonce !== nonce && reply.action !== "note") || reply.action === "later") {
     return { status: "shown", decision: "none", reason: "later", continue: true, ...base };
-  }
-  if (reply.action === "approve") {
-    return { status: "reviewed", decision: "approve", ...base };
   }
   const requests = (Array.isArray(reply.requests) ? reply.requests : [])
     .filter((item) => item && typeof item.text === "string" && item.text.trim())

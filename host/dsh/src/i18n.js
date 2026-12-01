@@ -5,6 +5,10 @@
  */
 export const STRINGS = {
   zh: {
+    countdownHint: "约 {seconds} 秒后自动继续",
+    pausedHint: "倒计时已暂停，慢慢改",
+    takeTime: "不再自动继续",
+    omittedNote: "这一页的预览太大，没有内嵌到卡片里。点“在侧栏打开”查看完整页面。",
     allKinds: "全部",
     title: "预览演示页面",
     nothingToShow: "没有可显示的页面。",
@@ -40,6 +44,10 @@ export const STRINGS = {
     loading: "正在加载预览…",
   },
   "zh-TW": {
+    countdownHint: "約 {seconds} 秒後自動繼續",
+    pausedHint: "倒數已暫停，慢慢改",
+    takeTime: "不再自動繼續",
+    omittedNote: "這一頁的預覽太大，未內嵌到卡片裡。點「在側欄開啟」查看完整頁面。",
     allKinds: "全部",
     title: "預覽簡報頁面",
     nothingToShow: "沒有可顯示的頁面。",
@@ -75,6 +83,10 @@ export const STRINGS = {
     loading: "正在載入預覽…",
   },
   en: {
+    countdownHint: "Continues in ~{seconds} s",
+    pausedHint: "Countdown paused — take your time",
+    takeTime: "Stop the countdown",
+    omittedNote: "This page's preview is too large to embed here. Use “Open in sidebar” to see it in full.",
     allKinds: "All kinds",
     title: "Preview the slides",
     nothingToShow: "There is no page to show yet.",
@@ -110,6 +122,10 @@ export const STRINGS = {
     loading: "Loading preview…",
   },
   ja: {
+    countdownHint: "約{seconds}秒後に自動続行",
+    pausedHint: "カウントダウンは一時停止中です。ごゆっくりどうぞ",
+    takeTime: "自動続行しない",
+    omittedNote: "このページのプレビューは大きすぎるため埋め込まれていません。「サイドバーで開く」で全体を表示してください。",
     allKinds: "すべて",
     title: "スライドのプレビュー",
     nothingToShow: "表示できるページがありません。",

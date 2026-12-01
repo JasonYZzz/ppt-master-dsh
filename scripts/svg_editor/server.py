@@ -36,9 +36,13 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Iterable, Optional
+from typing import TYPE_CHECKING, Iterable, Optional
 
-from flask import Flask, jsonify, request, send_from_directory
+# flask is imported inside create_app: the preview materialization helpers in
+# this module are reused by host surfaces (the DSH plugin) that never serve a
+# page, and must not require flask to be installed.
+if TYPE_CHECKING:
+    from flask import Flask
 
 logger = logging.getLogger('svg_editor')
 
@@ -472,8 +476,10 @@ def create_app(
     idle_timeout: int = 900,
     live: bool = False,
     lock_file: Optional[Path] = None,
-) -> Flask:
+) -> "Flask":
     """Create and configure the Flask app for a given project directory."""
+    from flask import Flask, jsonify, request, send_from_directory
+
     project_path = Path(project_dir).resolve()
     svg_dir = project_path / 'svg_output'
     images_dir = project_path / 'images'

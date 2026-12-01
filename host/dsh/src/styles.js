@@ -6,7 +6,8 @@ export const CSS = `
 .dbpm{--bg:var(--dsw-alias-bg-layer-1,#ffffff);--text:var(--dsw-alias-label-primary,#1b1f24);
 --muted:var(--dsw-alias-label-secondary,#5b6470);--line:var(--dsw-alias-border-l2,#d9dee5);
 --line-strong:var(--dsw-alias-border-l4,#b8c0cc);--accent:var(--dsw-alias-brand-primary,#242a33);
---on-accent:var(--dsw-alias-brand-primary-invert,#ffffff);--hover:var(--dsw-alias-interactive-bg-hover,#f1f3f6);
+--on-accent:var(--dsw-alias-label-primary-inverted,#ffffff);--accent-hover:var(--dsw-alias-button-primary-hover,#3c4656);
+--hover:var(--dsw-alias-interactive-bg-hover,#f1f3f6);
 --selected:var(--dsw-alias-button-ghost-active-fill,#e8ecf2);--warn:var(--dsw-alias-state-warn-primary,#8a5300);
 --error:var(--dsw-alias-state-error-primary,#b3261e);
 box-sizing:border-box;width:100%;max-height:min(80vh,880px);overflow:auto;padding:14px 16px 16px;margin:0;
@@ -38,7 +39,7 @@ border-radius:8px;cursor:pointer;white-space:nowrap}
 .dbpm-btn:disabled{cursor:default;opacity:.55}
 .dbpm-btn[aria-pressed=true]{background:var(--selected);border-color:var(--accent)}
 .dbpm-btn-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
-.dbpm-btn-primary:hover:enabled{filter:brightness(1.15);background:var(--accent)}
+.dbpm-btn-primary:hover:enabled{background:var(--accent-hover)}
 .dbpm-chip{border-radius:999px}
 .dbpm-choice{display:flex;flex-direction:column;align-items:flex-start;text-align:start;min-height:44px;padding:6px 12px;max-width:100%}
 .dbpm-choice small{color:var(--muted);font-size:12px;white-space:normal}

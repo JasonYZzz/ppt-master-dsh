@@ -12,7 +12,7 @@ Model-facing procedure: [`references/host-playbooks.md`](../../references/host-p
 
 ## Command protocol
 
-One JSON request on stdin (or as the first argument), one JSON line on stdout, diagnostics on stderr.
+One JSON request on stdin (or as the first argument), one JSON line on stdout, diagnostics on stderr. A DSH card pins the revision returned by `confirm.view` and sends it back to `confirm.submit`. A changed recommendation returns `stale_view`; the host discards the previous draft and presents the new recommendation.
 
 | Exit code | Meaning |
 |---|---|
@@ -137,12 +137,14 @@ Configuration, in the profile patch:
 
 | Key | Default |
 |---|---|
-| `python` | The runtime's `python3` (`python` on Windows); the WindowsApps stub is skipped |
+| `python` | `DB_PPT_MASTER_PYTHON`, then the skill’s `.venv` interpreter when present, then the DSH primary runtime's Python (`DSH_PRIMARY_RUNTIME`), then the runtime's `python3` (`python` on Windows); the WindowsApps stub is skipped |
 | `skillDir` | `DB_PPT_MASTER_SKILL_DIR`, then `<DSH_SKILL_DIR>/db-ppt-master`, then `~/.dsh/skills/db-ppt-master` |
 | `coverLibrary` | `DB_PPT_MASTER_COVER_LIBRARY`, otherwise none |
 | `allowProjectsOutsideWorkspace` | `false` |
 
-One tool call drives every card round through `ctx.userQuestions`: gallery pages, a rejected submit. Each round is a new question with its own nonce, and an answer must echo its card's nonce, so a stale card can never act for a newer one. The first round waits up to 45 minutes, then the tool returns `pending`.
+One tool call drives every card round through `ctx.userQuestions`: gallery pages, a rejected submit. Each round is a blocking question without a call id, so DSH's card registry creates a fresh card per round; an answer must echo its card's nonce, so a stale card can never act for a newer one. The user's “稍后继续”, a closed card, or a cancelled turn ends the call with a `pending` result.
+
+`ppt_preview` is the one timed surface: `budget_s` asks through `askTimed` under the tool call's own id, so the wait can end by itself. Editing a change request freezes the countdown (the card calls the carrier's `engage`), like the stock question card. Pages whose combined payload exceeds the card's budget keep their sidebar address and drop only their inline SVG.
 
 The card is registered on `conversation.composer` at priority -90 and selects only questions whose id starts with `ppt-master:` and whose `detail` is the host half's JSON envelope.
 
@@ -161,3 +163,5 @@ CARDS_TEST=1 tools/regression.sh                      # adds the browser regress
 | `tests/test_surface_cli.py` | Every command over stdio, including refusals |
 | `host/dsh/test/*.test.mjs` | The host half: runtime lookup, path rules, bridge, ask, both loops, and the contract against the real skill |
 | `host/dsh/test/client/cards_test.py` | The built cards in Chrome against real view models |
+
+The host batches long reviews into cards of up to 24 pages. Next opens the following batch. Approve is available on the last batch if every requested page has a usable preview. The result includes the original one-based `reviewed_pages` and `scope` (`all` or `selected`). Fix failed pages before approving.

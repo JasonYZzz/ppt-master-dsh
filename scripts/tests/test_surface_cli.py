@@ -139,6 +139,29 @@ class SurfaceCliTests(unittest.TestCase):
         refused = self._refused({'cmd': 'confirm.view', 'project': str(self.project)}, 'not_ready')
         self.assertIn('complete', refused['message'])
 
+    def test_old_cards_cannot_confirm_replaced_recommendations(self) -> None:
+        for stage in (1, 2):
+            request = {'project': str(self.project), 'stage': stage}
+            view = self._ok({**request, 'cmd': 'confirm.view'})
+            recommendation = self.confirm / f'recommendations.stage{stage}.json'
+            data = json.loads(recommendation.read_text())
+            if stage == 1:
+                data['core_message'] = {'value': 'Replacement contract'}
+            else:
+                data['design_directions']['candidates'].reverse()
+            self._write(recommendation, data)
+            receipt = self.confirm / 'confirmation.json'
+            previous = receipt.read_bytes() if receipt.exists() else None
+            submit = {**request, 'cmd': 'confirm.submit', 'revision': view['revision']}
+            self._refused(submit, 'stale_view')
+            self.assertEqual(receipt.read_bytes() if receipt.exists() else None, previous)
+            fresh = self._ok({**request, 'cmd': 'confirm.view'})
+            accepted = self._ok({**submit, 'revision': fresh['revision']})
+            if stage == 1:
+                self._write(self.confirm / 'recommendations.stage2.json',
+                            surface_fixtures.stage2_recommendation(
+                                accepted['template_selection']['selection_sha256']))
+
     def test_submission_refusals_carry_the_server_message(self) -> None:
         # Stage 2 before Stage 1 is refused by the projection itself.
         self._refused({'cmd': 'confirm.submit', 'project': str(self.project), 'stage': 2,

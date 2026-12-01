@@ -1,10 +1,10 @@
-import { React, bind } from "./host.js";
+import { React } from "./host.js";
 import { parseDetail } from "./protocol.js";
 import { bindSidebar, openResource } from "./sidebar.js";
 import { ConfirmCard } from "./ConfirmCard.jsx";
 import { PreviewCard } from "./PreviewCard.jsx";
 
-export { bind, openResource };
+export { openResource };
 
 // sidebarRight is what opens a preview or the delivered deck in the DSH
 // document viewer; the card itself only needs the slots service to appear.
