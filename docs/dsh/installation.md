@@ -35,7 +35,7 @@ In DSH, open **Plugins → Add plugin** and enter the `.tgz` address from [Relea
 
 Install standalone Python 3.12, then invoke `/ppt-master-dsh` in a new DSH session and ask it to initialize PPT Master DSH. Run the printed setup command or authorize the session to do so. Setup creates a private environment under `$DSH_HOME/ppt-master-dsh/runtime/<version>` (default `~/.dsh`). Retry the command after resolving a failed pip download. Custom profiles can supply a preconfigured interpreter using `python` below.
 
-Try the [first-deck brief](../../examples/first-deck.md) in a workspace with a DSH model configured. Generic templates are included. Import or register your own brand and deck templates separately. For local builds, run `python3 tools/pack-dsh-release.py` from the repository root after installing the locked Node dependencies. Install the `.tgz` under `dist/` to test the bundled skill.
+Try the five-slide [Kimi Slides product design brief](../../examples/first-deck.md) in a workspace with a DSH model configured. Generic templates are included. Import or register your own brand and deck templates separately. For local builds, run `python3 tools/pack-dsh-release.py` from the repository root after installing the locked Node dependencies. Install the `.tgz` under `dist/` to test the bundled skill.
 
 ### Source checkout
 

@@ -4,6 +4,10 @@
 
 首发应做到 **用户从 DSH 插件页安装后，按提示完成 Python 初始化，输入 `/ppt-master-dsh`，可以选模板、逐页审阅并导出可编辑的 PowerPoint**。
 
+## 0.2.1 发布记录
+
+GitHub Release 已公开，插件安装包和五页示例《Kimi Slides 产品设计拆解》均可直接下载。首页封面来自发布附件的第一页。快速开始包含配套简报和提示词。社区索引已部署，插件名为 `ppt-master-dsh`。下文保留首发方案和验收步骤。 [安装包与样稿](https://github.com/JasonYZzz/ppt-master-dsh/releases/tag/v0.2.1) · [配套简报](../../examples/first-deck.md) · [在线插件索引](https://jasonyzzz.github.io/ppt-master-dsh/index.json)
+
 ## 1. 个人账号的发布选择
 
 | 路径 | 用户怎么安装 | 项目怎么用 |

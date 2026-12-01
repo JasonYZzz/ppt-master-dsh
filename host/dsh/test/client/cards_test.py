@@ -751,10 +751,9 @@ def contrast_checks(page, h: Harness, c: Checks, stage1: dict, slides: list) -> 
     page.wait_for_selector("[data-ppt-master-dsh-stage='1']")
     for theme in ("light", "dark"):
         page.evaluate("t => { if (t === 'dark') document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme }", theme)
-        for _ in range(20):
-            if page.locator(".ppt-master-dsh").evaluate("n => getComputedStyle(n).backgroundColor") != "":
-                break
-            page.wait_for_timeout(50)
+        # Read the final theme colors after the button's CSS transitions finish.
+        page.locator(".ppt-master-dsh-btn-primary").first.evaluate(
+            "button => Promise.all(button.getAnimations().map(animation => animation.finished))")
         bg = _rgb(colors_of(page, ".ppt-master-dsh")["background"])
         text = _rgb(colors_of(page, ".ppt-master-dsh-h h2")["color"])
         muted = _rgb(colors_of(page, ".ppt-master-dsh-meta")["color"])

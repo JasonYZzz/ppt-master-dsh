@@ -2,17 +2,21 @@
 
 在 DeepSeek Harness 的对话里选模板、逐页改稿，最后导出可编辑的 PowerPoint。你可以保存草稿稍后继续，也可以为指定页生成配图。
 
+## 示例演示
+
+[《Kimi Slides 产品设计拆解》](https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.1/first-deck.pptx) 是一份五页产品评审稿。下载后可以在 PowerPoint 中修改标题、角色对照表中的文字和流程图形。
+
+[![Kimi Slides 产品设计拆解封面](examples/first-deck.png)](https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.1/first-deck.pptx)
+
 ## 安装与使用
 
 1. 在 **插件 → 添加插件** 中粘贴 [GitHub Release 安装包地址](https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.1/ppt-master-dsh-0.2.1.tgz)，也可以通过下方 DSH 索引安装。
 2. 如果已有旧版 `@dongbi-ai/ppt-master-dsh`，先在当前 profile 停用旧版。准备好 Python 3.12，在新会话中输入 `/ppt-master-dsh` 并请它初始化，按提示授权运行安装命令。
-3. 把 [示例简报](examples/first-deck.md) 放入工作区，输入「用这份简报做三页汇报，关闭 AI 配图」，选模板并逐页审阅。批准整稿后，导出的 `.pptx` 位于项目的 `exports/`。
+3. 把 [示例简报](examples/first-deck.md) 放入工作区，输入「用这份简报做五页中文产品评审稿，关闭 AI 配图」，选模板并逐页审阅。批准整稿后，导出的 `.pptx` 位于项目的 `exports/`。
 
 公开安装包包含技能、通用模板和封面样张。自有品牌模板可通过现有模板注册流程使用。需要 API 生图时，按 [.env.example](.env.example) 配置相应提供方。 [CLI 安装、兼容与迁移](docs/dsh/installation.md)
 
-也可以在 DSH **插件 → 发现 → 添加索引源** 中添加 `https://jasonyzzz.github.io/ppt-master-dsh/index.json`。先启用实验性的「自定义插件索引」。索引支持从 npm 或固定的 GitHub 构建安装。 [下载可编辑样稿](https://github.com/JasonYZzz/ppt-master-dsh/releases/latest/download/first-deck.pptx)
-
-[![可编辑 PowerPoint 样稿封面](examples/first-deck.png)](https://github.com/JasonYZzz/ppt-master-dsh/releases/latest/download/first-deck.pptx)
+也可以在 DSH **插件 → 发现 → 添加索引源** 中添加 `https://jasonyzzz.github.io/ppt-master-dsh/index.json`。先启用实验性的「自定义插件索引」。索引会为所选版本提供安装来源。
 
 ## English quick start
 
