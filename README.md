@@ -10,7 +10,7 @@
 
 ## 安装与使用
 
-1. 在 **插件 → 添加插件** 中粘贴 [GitHub Release 安装包地址](https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.1/ppt-master-dsh-0.2.1.tgz)，也可以通过下方 DSH 索引安装。
+1. 在 **插件 → 添加插件** 中输入 `ppt-master-dsh`。如需固定首发版本，可输入 `ppt-master-dsh@0.2.1`。 [npm 包](https://www.npmjs.com/package/ppt-master-dsh) · [GitHub 安装包](https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.1/ppt-master-dsh-0.2.1.tgz)
 2. 在插件列表中启用「ppt-master-dsh · PPT 制作」。准备好 Python 3.12，在新会话中输入 `/ppt-master-dsh` 并请它初始化，按提示授权运行安装命令。
 3. 把 [示例简报](examples/first-deck.md) 放入工作区，输入「用这份简报做五页中文产品评审稿，关闭 AI 配图」，选模板并逐页审阅。批准整稿后，导出的 `.pptx` 位于项目的 `exports/`。
 
@@ -20,7 +20,7 @@
 
 ## English quick start
 
-Add the release package from the Plugins page in DeepSeek Harness, then run `/ppt-master-dsh` and ask it to initialize the bundled skill with Python 3.12. Choose a template, review each slide in chat, and approve the deck to export a native `.pptx`. [Installation guide](docs/dsh/installation.md) · [Issue tracker](https://github.com/JasonYZzz/ppt-master-dsh/issues)
+Enter `ppt-master-dsh` in **Plugins → Add plugin** in DeepSeek Harness, then run `/ppt-master-dsh` and ask it to initialize the bundled skill with Python 3.12. Choose a template, review each slide in chat, and approve the deck to export a native `.pptx`. [Installation guide](docs/dsh/installation.md) · [Issue tracker](https://github.com/JasonYZzz/ppt-master-dsh/issues)
 
 ## 开发与验证
 

@@ -1,12 +1,12 @@
 # PPT Master DSH 个人开源与发布方案
 
-JasonYZzz 独立维护个人项目 `ppt-master-dsh`，首个 GitHub 公开发行版为 `0.2.1`。GitHub 保存源代码、版本说明和下载附件，npm 首发后将提供按包名安装的入口，社区索引负责让用户在 DSH 的「发现」里找到它。 [项目仓库](https://github.com/JasonYZzz/ppt-master-dsh) · [npm 无 scope 公共包发布指南](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages/)
+JasonYZzz 独立维护个人项目 `ppt-master-dsh`，首个 GitHub 公开发行版为 `0.2.1`。GitHub 保存源代码、版本说明和下载附件，npm 提供按包名安装的入口，社区索引负责让用户在 DSH 的「发现」里找到它。 [项目仓库](https://github.com/JasonYZzz/ppt-master-dsh) · [npm 无 scope 公共包发布指南](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages/)
 
 首发应做到 **用户从 DSH 插件页安装后，按提示完成 Python 初始化，输入 `/ppt-master-dsh`，可以选模板、逐页审阅并导出可编辑的 PowerPoint**。
 
 ## 0.2.1 发布记录
 
-GitHub Release 已公开，插件安装包和五页示例《Kimi Slides 产品设计拆解》均可直接下载。首页封面来自发布附件的第一页。快速开始包含配套简报和提示词。社区索引已部署，插件名为 `ppt-master-dsh`。已在全新 macOS Desktop 配置中从 Release 地址安装并启用插件，用 Python 3.12 初始化随包环境，并从「发现」卡片安装了 0.2.1。npm 包名仍待首次发布，当前可用安装源是 GitHub。 [安装包与样稿](https://github.com/JasonYZzz/ppt-master-dsh/releases/tag/v0.2.1) · [配套简报](../../examples/first-deck.md) · [在线插件索引](https://jasonyzzz.github.io/ppt-master-dsh/index.json)
+GitHub Release 已公开，插件安装包和五页示例《Kimi Slides 产品设计拆解》均可直接下载。首页封面来自发布附件的第一页。快速开始包含配套简报和提示词。社区索引已部署，插件名为 `ppt-master-dsh`。已在全新 macOS Desktop 配置中从 Release 地址安装并启用插件，用 Python 3.12 初始化随包环境，并从「发现」卡片安装了 0.2.1。个人 npm 账号 `zyjason` 已发布 `ppt-master-dsh@0.2.1`。公开注册表与 GitHub Release 提供的安装包逐字节一致，DSH 索引现指向 npm。 [npm 版本页](https://www.npmjs.com/package/ppt-master-dsh/v/0.2.1) [安装包与样稿](https://github.com/JasonYZzz/ppt-master-dsh/releases/tag/v0.2.1) · [配套简报](../../examples/first-deck.md) · [在线插件索引](https://jasonyzzz.github.io/ppt-master-dsh/index.json)
 
 ## 1. 个人账号的发布选择
 
@@ -16,7 +16,7 @@ GitHub Release 已公开，插件安装包和五页示例《Kimi Slides 产品�
 | 个人 npm 账号发布 `ppt-master-dsh` | 在 DSH「添加插件」输入 `ppt-master-dsh` | **推荐作为公开首发入口**，包名与仓库一致 |
 | 个人 npm 账号发布 `@你的npm用户名/ppt-master-dsh` | 在 DSH「添加插件」输入完整包名 | 首选包名被占用，或希望公开标明个人命名空间时采用 |
 
-npm 带 `@` 的 scope 既可以属于个人，也可以属于组织。个人 scope 由你的 **npm 用户名**决定，GitHub 用户名可以不同。如果个人 npm 用户名是 `jasonyzzz`，才使用 `@jasonyzzz/ppt-master-dsh`。截至 2026 年 12 月 1 日，`ppt-master-dsh` 和 `@jasonyzzz/ppt-master-dsh` 在公开 npm 注册表中均未查到可见条目。发布当天再查一次，实际能否注册由 npm 确认。 [npm scope 说明](https://docs.npmjs.com/about-scopes/) · [npm 包名指南](https://docs.npmjs.com/package-name-guidelines/)
+npm 带 `@` 的 scope 既可以属于个人，也可以属于组织。个人 scope 由你的 **npm 用户名**决定，GitHub 用户名可以不同。本项目使用无 scope 的公开包名 `ppt-master-dsh`。 [npm scope 说明](https://docs.npmjs.com/about-scopes/) · [npm 包名指南](https://docs.npmjs.com/package-name-guidelines/)
 
 ### 其他个人开源项目怎么做
 
@@ -142,7 +142,7 @@ dsh plugin --profile web add ppt-master-dsh@0.2.1
 - [x] 在 macOS Desktop 添加公开索引，从「发现」确认 Git 来源并安装 0.2.1。
 - [x] 指向原技能目录时，用 0.2.0、0.2.1、再用 0.2.0 读取同一个五页历史项目，确认回执、页数和导出文件名一致。
 - [ ] 用 Microsoft PowerPoint 手动修改样稿标题和一个原生形状，保存并重新打开。
-- [ ] 完成 npm 首发认证，从公开注册表核对完整性、安装精确版本，并将索引切换至 npm。
+- [x] 已核对公开 npm 安装包的完整性，在全新 DSH Web profile 安装精确版本，并验证在线索引返回 npm 来源。
 
 ## 8. 开源首页和首发传播
 
