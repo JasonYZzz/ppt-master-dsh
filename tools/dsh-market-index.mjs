@@ -1,14 +1,24 @@
+import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 
 const manifest = JSON.parse(await readFile(new URL("../host/dsh/package.json", import.meta.url), "utf8"));
 const { name, version } = manifest;
 const url = "https://github.com/JasonYZzz/ppt-master-dsh";
 const response = await fetch(`https://registry.npmjs.org/${encodeURIComponent(name)}`);
-if (!response.ok) throw new Error(`npm registry returned HTTP ${response.status} for ${name}`);
-const registry = await response.json();
-const publishTimestamp = Math.floor(Date.parse(registry.time?.[version]) / 1000);
+const registry = response.ok ? await response.json() : {};
+let publishTimestamp = Math.floor(Date.parse(registry.time?.[version]) / 1000);
+let source = { type: "npm" };
 if (!Number.isFinite(publishTimestamp) || !registry.versions?.[version]?.dist?.tarball) {
-  throw new Error(`${name}@${version} is not available on npm yet`);
+  const ref = `refs/tags/dsh-bundle-v${version}`;
+  const commit = execFileSync("git", ["ls-remote", `${url}.git`, ref], { encoding: "utf8" }).split("\t")[0];
+  if (!/^[0-9a-f]{40}$/.test(commit)) {
+    throw new Error(`${name}@${version} is absent from npm and ${ref} is missing`);
+  }
+  const published = await fetch(`https://api.github.com/repos/JasonYZzz/ppt-master-dsh/releases/tags/v${version}`);
+  if (!published.ok) throw new Error(`GitHub release v${version} returned HTTP ${published.status}`);
+  publishTimestamp = Math.floor(Date.parse((await published.json()).published_at) / 1000);
+  if (!Number.isFinite(publishTimestamp)) throw new Error(`Missing publication time for v${version}`);
+  source = { type: "git", url, commit };
 }
 
 process.stdout.write(JSON.stringify({
@@ -21,6 +31,6 @@ process.stdout.write(JSON.stringify({
     author: "JasonYZzz",
     homepage: url,
     repository: { url, directory: manifest.repository.directory },
-    versions: [{ version, publishTimestamp, source: { type: "npm" }, engines: { dsh: manifest.engines.dsh } }],
+    versions: [{ version, publishTimestamp, source, engines: { dsh: manifest.engines.dsh } }],
   }],
 }, null, 2) + "\n");

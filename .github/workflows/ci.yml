@@ -1,6 +1,13 @@
 name: Regression
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: regression-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -19,8 +26,8 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libreoffice pandoc
-      - run: python -m pip install -r requirements.txt playwright
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg libreoffice-writer libreoffice-impress pandoc
+      - run: python -m pip install -r requirements.txt playwright python-docx
       - run: python -m playwright install --with-deps chromium
       - run: npm --prefix host/dsh ci
       - run: CARDS_TEST=1 tools/regression.sh
