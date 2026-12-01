@@ -303,6 +303,88 @@ class SurfaceCliTests(unittest.TestCase):
         self.assertEqual(status['confirm']['result_stage'], 'stage1')
         self.assertEqual(status['confirm']['template_selection']['mode'], 'free_design')
         self.assertEqual(status['confirm']['confirmation']['via'], 'host')
+    # -- drafts ---------------------------------------------------------------
+
+    def test_confirm_draft_round_trips_with_a_version_check_and_closes_on_submit(self) -> None:
+        project = str(self.project)
+        self.assertIsNone(self._ok({'cmd': 'draft.read', 'project': project, 'kind': 'confirm'})['draft'])
+        self.assertEqual(self._ok({'cmd': 'status', 'project': project})['drafts'], [])
+
+        written = self._ok({'cmd': 'draft.write', 'project': project, 'kind': 'confirm',
+                            'draft': {'stage': 1, 'fields': {'prose': {'audience': '一线团队'}}},
+                            'session': 's1'})
+        self.assertEqual(written['version'], 1)
+        stored = self._ok({'cmd': 'draft.read', 'project': project, 'kind': 'confirm'})['draft']
+        self.assertEqual(stored['version'], 1)
+        self.assertEqual(stored['session'], 's1')
+        self.assertEqual(stored['draft']['fields']['prose']['audience'], '一线团队')
+        # The view carries the draft, so the next session's card can offer it.
+        self.assertEqual(self._ok({'cmd': 'confirm.view', 'project': project})['draft']['version'], 1)
+        summary = self._ok({'cmd': 'status', 'project': project})['drafts']
+        self.assertEqual([(item['kind'], item['stage'], item['edited_fields']) for item in summary],
+                         [('confirm', 1, 1)])
+
+        # A write that never saw the draft is refused and shown what is stored.
+        write = {'cmd': 'draft.write', 'project': project, 'kind': 'confirm', 'draft': {'stage': 1}}
+        error = self._refused(write, 'draft_conflict')
+        self.assertEqual(error['details']['current']['version'], 1)
+        bumped = self._ok({**write, 'base_version': 1})
+        self.assertEqual(bumped['version'], 2)
+        # A write that saw an older version cannot overwrite the newer one.
+        stale = self._refused({**write, 'base_version': 1}, 'draft_conflict')
+        self.assertEqual(stale['details']['current']['version'], 2)
+        self.assertEqual(
+            self._ok({'cmd': 'draft.read', 'project': project, 'kind': 'confirm'})['draft']['version'], 2,
+        )
+        # Clearing is bound to the version the caller saw.
+        clear = {'cmd': 'draft.clear', 'project': project, 'kind': 'confirm'}
+        self.assertFalse(self._ok({**clear, 'base_version': 1})['cleared'])
+        self.assertTrue(self._ok({**clear, 'base_version': 2})['cleared'])
+        self.assertFalse(self._ok(clear)['cleared'], 'nothing left to clear')
+
+        self._ok({'cmd': 'draft.write', 'project': project, 'kind': 'confirm', 'draft': {'stage': 1}})
+        self._ok({'cmd': 'confirm.submit', 'project': project, 'stage': 1, 'selection': {}})
+        self.assertIsNone(self._ok({'cmd': 'draft.read', 'project': project, 'kind': 'confirm'})['draft'],
+                         'the receipt closes the draft')
+
+    def test_review_drafts_are_keyed_by_preview_and_all_close_together(self) -> None:
+        project = str(self.project)
+        for key, purpose in (('a1b2c3d4', 'final'), ('e5f6a7b8', 'stage')):
+            self._ok({'cmd': 'draft.write', 'project': project, 'kind': 'review', 'key': key,
+                      'draft': {'purpose': purpose, 'requested': [1], 'start': 0, 'page': 1,
+                                'requests': [{'index': 1, 'file': 'P01.svg', 'text': '放大标题'},
+                                             {'index': None, 'text': '   '}]}})
+        listing = self._ok({'cmd': 'preview.slides', 'project': project})
+        self.assertEqual(sorted(listing['review_drafts']), ['a1b2c3d4', 'e5f6a7b8'])
+        self.assertEqual(self._ok({'cmd': 'preview.slides', 'project': project})['total'], 0)
+        summary = self._ok({'cmd': 'status', 'project': project})['drafts']
+        self.assertEqual([(item['key'], item['purpose'], item['pending_requests'], item['pages']) for item in summary],
+                         [('a1b2c3d4', 'final', 1, 1), ('e5f6a7b8', 'stage', 1, 1)])
+        one = {'cmd': 'draft.clear', 'project': project, 'kind': 'review', 'key': 'a1b2c3d4'}
+        self.assertFalse(self._ok({**one, 'base_version': 9})['cleared'])
+        self.assertTrue(self._ok({**one, 'base_version': 1})['cleared'])
+        self.assertEqual(self._ok({'cmd': 'draft.clear', 'project': project, 'kind': 'review',
+                                   'all': True})['cleared'], 1)
+        self.assertEqual(self._ok({'cmd': 'preview.slides', 'project': project})['review_drafts'], {})
+
+    def test_draft_requests_are_validated_and_an_unreadable_draft_is_absent(self) -> None:
+        project = str(self.project)
+        base = {'cmd': 'draft.write', 'project': project, 'draft': {}}
+        self._refused({**base, 'kind': 'nope'}, 'bad_request')
+        self._refused({**base, 'kind': 'review', 'key': 'bad key!'}, 'bad_request')
+        self._refused({**base, 'kind': 'review', 'draft': []}, 'bad_request')
+        self._refused({**base, 'kind': 'review', 'base_version': 0}, 'bad_request')
+        self._refused({**base, 'kind': 'review', 'draft': {'big': 'x' * 70_000}}, 'bad_request')
+        self._refused({'cmd': 'draft.read', 'project': str(self.root / 'missing'), 'kind': 'confirm'},
+                      'not_found')
+
+        corrupt = self.project / '.surface-drafts' / 'confirm.json'
+        corrupt.parent.mkdir(parents=True)
+        corrupt.write_text('{not json', encoding='utf-8')
+        self.assertIsNone(self._ok({'cmd': 'draft.read', 'project': project, 'kind': 'confirm'})['draft'])
+        self.assertIsNone(self._ok({'cmd': 'confirm.view', 'project': project})['draft'])
+        # A write over an unreadable draft starts a fresh version.
+        self.assertEqual(self._ok({**base, 'kind': 'confirm', 'draft': {'stage': 1}})['version'], 1)
 
 
 if __name__ == '__main__':

@@ -1,23 +1,42 @@
 # ppt-master-dsh
 
-在 DeepSeek Harness 的对话里制作可编辑的 PowerPoint。使用 `/ppt-master-dsh` 进入技能，在第一张卡片确认受众、目标和模板，在第二张卡片确认设计方案。生成后可以按页预览、提交修改要求，并在桌面侧栏打开交付的 PPTX。
+在 DeepSeek Harness（DSH）的对话里制作可编辑的 PowerPoint。用 `/ppt-master-dsh` 开始，先确认受众、目标和模板，再从样张选择整稿风格，并决定是否为指定页生成 AI 配图。制作后可逐页预览和提交意见。“保存并稍后继续”会把草稿存进项目。批准当前整稿后导出 PPTX，再从桌面侧栏打开。
 
-## 项目与安装
+## 安装与使用
 
-| 入口 | 用途 |
-| --- | --- |
-| [SKILL.md](SKILL.md) | DSH 技能入口和制作流程 |
-| [host/dsh](host/dsh/README.md) | 桌面插件、构建、安装及配置说明 |
-| [assets/template-covers](assets/template-covers) | 随项目安装的模板封面 |
-| [tools/regression.sh](tools/regression.sh) | Python、插件和桌面卡片的回归检查 |
+1. 将此检出目录安装到 DSH 的技能目录。默认位置为 `~/.dsh/skills/ppt-master-dsh`，可用符号链接。
+2. 在检出目录创建 `.venv`，安装 `requirements.txt` 中的 Python 依赖。
+3. 从同一检出目录安装 `host/dsh/` 插件，启用 `ppt-master-dsh` bundle，然后重开宿主。macOS Desktop 打包安装、Web profile 和工具配置见[插件安装说明](host/dsh/README.md#install)。
 
-DSH 技能名和 Cordis 插件 ID 均为 `ppt-master-dsh`。npm 包名为 `@dongbi-ai/ppt-master-dsh`。三个工具分别是 `ppt_master_dsh_confirm`、`ppt_master_dsh_preview` 和 `ppt_master_dsh_surface_status`。
+DSH 技能名和 Cordis 插件 ID 均为 `ppt-master-dsh`，插件包名为 `@dongbi-ai/ppt-master-dsh`。升级时请成套更新技能与插件。需要使用 API 生图时，按 [.env.example](.env.example) 配置相应提供方。
 
-桌面安装由两部分组成。技能目录提供 Python 引擎、模板和封面，插件包提供工具与对话卡片。更新桌面时，使用同一检出的技能和插件包。完整回归可在装好本地依赖后运行：
+## 开发与验证
 
 ```sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+npm --prefix host/dsh ci
+tools/regression.sh
+```
+
+回归脚本检查上游署名、运行 Python 测试、构建插件并运行 Node 与 Python 桥接测试。卡片回归额外需要 Playwright 和 Chrome 或 Playwright Chromium。
+
+```sh
+.venv/bin/pip install playwright
+.venv/bin/python -m playwright install chromium
 CARDS_TEST=1 tools/regression.sh
 ```
+
+部分源文件转换和旁白测试还需要 PATH 中的 Pandoc、LibreOffice 或 `ffprobe`。
+
+## 项目文档
+
+| 入口 | 内容 |
+| --- | --- |
+| [SKILL.md](SKILL.md) | 技能入口和制作流程 |
+| [宿主协议](scripts/docs/host-dsh.md) | JSON 命令、确认回执、资源状态与终审导出 |
+| [贡献指南](AGENTS.md) | 目录、开发规范和提交约定 |
+| [产品与设计](PRODUCT.md) | 用户任务、设计预览和迭代记录 |
 
 ## 迁移已有项目
 

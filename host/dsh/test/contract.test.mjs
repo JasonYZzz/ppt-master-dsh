@@ -7,7 +7,7 @@
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -85,21 +85,68 @@ test("ppt_master_dsh_confirm, ppt_master_dsh_preview and status run against the 
     return typeof reply === "function" ? reply(question.detail) : reply;
   };
 
-  await t.test("Stage 1: view, gallery page, then a free-design submit", async () => {
+  await t.test("Stage 1: 保存并稍后继续 round-trips through the skill and comes back in another session", async () => {
+    const typed = {
+      prose: { audience: "一线团队", communication_intent: "先汇报风险再决策", audience_outcome: "选定一条路径",
+        core_message: "现在投入方案 B", delivery_context: "主讲 20 分钟评审", artifact_afterlife: "审批记录", content_divergence: "" },
+      canvas: "ppt169",
+      template: { mode: "free_design", selection_keys: [], labels: {} },
+    };
+    const first = await runConfirm({ bridge, ask: asker([
+      (detail) => ({ nonce: detail.nonce, action: "save", draft: typed }),
+    ]), meta }, { project });
+    assert.equal(first.status, "pending", JSON.stringify(first));
+    assert.equal(first.draft_saved, true);
+
+    const stored = await bridge.invoke({ cmd: "draft.read", project, kind: "confirm" });
+    assert.equal(stored.draft.version, 1);
+    assert.equal(stored.draft.draft.fields.prose.audience, "一线团队");
+    assert.equal(stored.draft.draft.revision, asked.at(-1).revision, "the draft is bound to the recommendation it was typed on");
+    assert.ok(existsSync(path.join(project, ".surface-drafts", "confirm.json")));
+    assert.equal(existsSync(path.join(project, "confirm_ui", "result.json")), false, "a draft is never a receipt");
+
+    // Another session opens the card: the typed fields come back, flagged as restored.
+    const other = { ...meta, session: { id: "session-2", cwd }, callId: "call-2" };
+    const later = [];
+    const second = await runConfirm({ bridge, meta: other, ask: async (question) => {
+      later.push(question.detail);
+      return { nonce: question.detail.nonce, action: "later" };
+    } }, { project });
+    assert.equal(second.status, "pending");
+    assert.equal(second.draft_saved, false, "leaving without saving saves nothing");
+    assert.equal(later[0].draft.prose.audience, "一线团队");
+    assert.deepEqual(later[0].restored.edited, ["prose.audience"]);
+    assert.equal(later[0].focus, "resume");
+
+    // The status tool points the model at the saved draft.
+    const status = await bridge.invoke({ cmd: "status", project });
+    assert.equal(status.drafts[0].kind, "confirm");
+    assert.equal(status.drafts[0].edited_fields, 1);
+  });
+
+  await t.test("Stage 1: the restored draft goes through the gallery and is what gets submitted", async () => {
     const result = await runConfirm({ bridge, ask: asker([
-      (detail) => ({ nonce: detail.nonce, action: "catalog", kind: "deck", query: "", offset: 0 }),
-      (detail) => ({ nonce: detail.nonce, action: "back" }),
-      (detail) => ({ nonce: detail.nonce, action: "submit", selection: {} }),
+      // Every gallery round carries the restored draft along, as the card does,
+      // and the submit sends the prose the card shows as edited.
+      (detail) => ({ nonce: detail.nonce, action: "catalog", kind: "deck", query: "", offset: 0, draft: detail.draft }),
+      (detail) => ({ nonce: detail.nonce, action: "back", draft: detail.draft }),
+      (detail) => ({
+        nonce: detail.nonce, action: "submit", draft: detail.draft,
+        selection: { prose: { audience: detail.draft.prose.audience } },
+      }),
     ]), meta }, { project });
     assert.equal(result.status, "confirmed", JSON.stringify(result));
     assert.equal(result.stage, 1);
     assert.equal(result.template_selection.mode, "free_design");
     assert.equal(result.confirmation.via, "host");
     assert.equal(result.confirmation.evidence.receipt, "dsh-answer/session/call/" + asked.at(-1).nonce);
-    assert.equal(asked[0].lang, "zh");
-    assert.equal(asked[0].model.prose[0].value, "管理层");
-    assert.equal(asked[1].panel.kind, "deck");
-    assert.equal(asked[1].panel.total, 2, "the built-in deck library has two workspaces");
+    assert.equal((await bridge.invoke({ cmd: "draft.read", project, kind: "confirm" })).draft, null,
+      "the receipt closed the draft");
+    const gallery = asked.find((detail) => detail.panel);
+    assert.equal(gallery.panel.kind, "deck");
+    assert.equal(gallery.panel.total, 2, "the built-in deck library has two workspaces");
+    assert.equal(gallery.draft.prose.audience, "一线团队", "the restored edit travels through the gallery");
+    assert.equal(result.result.audience, "一线团队", "the restored edit is what got submitted");
     assert.match(result.next, /Stage 2/);
   });
 
@@ -136,6 +183,38 @@ test("ppt_master_dsh_confirm, ppt_master_dsh_preview and status run against the 
     await assert.rejects(runConfirm({ bridge, ask: asker([
       () => ({ action: "later" }),
     ]), meta }, { project }), (error) => error.code === "not_ready" && !error.refused);
+  });
+
+  await t.test("preview: a paused final review saves its requests and another session resumes on them", async () => {
+    mkdirSync(path.join(project, "svg_output"), { recursive: true });
+    writeFileSync(path.join(project, "svg_output", "P01.svg"),
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><text y="100" font-size="40">标题</text></svg>');
+    const request = { index: 1, file: "P01.svg", text: "标题再大一点" };
+    const paused = await runPreview({ bridge, ask: asker([
+      (d) => ({ nonce: d.nonce, action: "save", draft: { page: 1, requests: [request] } }),
+    ]), meta }, { project, purpose: "final" });
+    assert.equal(paused.status, "paused", JSON.stringify(paused));
+    assert.equal(paused.draft_saved, true);
+    assert.equal(paused.export_allowed, false, "a pause is never a permission to export");
+
+    const listing = await bridge.invoke({ cmd: "preview.slides", project });
+    const [key] = Object.keys(listing.review_drafts);
+    assert.match(key, /^[0-9a-f]{12}$/);
+    assert.deepEqual(listing.review_drafts[key].draft.requests, [request]);
+
+    const other = { ...meta, session: { id: "session-2", cwd }, callId: "call-2" };
+    const seen = [];
+    const resumed = await runPreview({ bridge, meta: other, ask: async (question) => {
+      seen.push(question.detail);
+      return { nonce: question.detail.nonce, action: "revise", requests: question.detail.preview.draft.requests };
+    } }, { project, purpose: "final" });
+    assert.equal(resumed.decision, "revise");
+    assert.deepEqual(resumed.requests, [request], "the saved request is what the workflow receives");
+    assert.deepEqual(seen[0].preview.draft.requests, [request]);
+    assert.equal(seen[0].preview.draft.diff, null);
+    assert.equal(seen[0].focus, "resume");
+    assert.deepEqual((await bridge.invoke({ cmd: "preview.slides", project })).review_drafts, {},
+      "sending the requests consumes the draft");
   });
 
   await t.test("preview renders a page and returns the verdict", async () => {

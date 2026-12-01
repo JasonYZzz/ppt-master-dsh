@@ -9,6 +9,11 @@ export function projectHash(project) {
   return createHash("sha256").update(String(project)).digest("hex").slice(0, 12);
 }
 
+/** Short stable id for an arbitrary scope, such as one preview's page set. */
+export function scopeHash(text) {
+  return createHash("sha256").update(String(text)).digest("hex").slice(0, 12);
+}
+
 export function newNonce() {
   return randomUUID();
 }

@@ -56,7 +56,8 @@ STAGE2_KEYS = frozenset({
     'image_notes', 'image_ai_path', 'proactive_speaker_notes',
     'proactive_custom_animations', 'proactive_narration_audio',
     'generation_mode', 'refine_spec', 'design_spec_depth',
-    'template_application',
+    'template_application', 'visual_style_override', 'rendering_override',
+    'ai_requirement', 'required_assets', 'image_notes_origin',
 })
 PROACTIVE_DEFAULTS = {
     'proactive_speaker_notes': True,
@@ -538,6 +539,14 @@ def stage2_payload(
             _behavior(candidate, field, lang) if value == 'custom' else ''
         )
 
+    style = selection.get('visual_style_override')
+    if style:
+        if style not in _catalog_ids(catalogs, 'visual_styles') or style == 'custom':
+            raise SelectionError('Unknown visual style')
+        payload['visual_style'] = style
+        payload['visual_style_override'] = style
+        payload.pop('visual_style_behavior', None)
+
     color = candidate.get('color')
     payload['color'] = {
         'name': _localized(color, 'name', lang) or str(
@@ -583,6 +592,14 @@ def stage2_payload(
     if notes is None:
         notes = _value_of(rec.get('image_notes'))
     notes = '' if notes is None else str(notes)
+    origin = selection.get('image_notes_origin')
+    if origin is not None:
+        if origin not in ('recommended', 'user'):
+            raise SelectionError('Invalid image notes origin')
+        payload['image_notes_origin'] = origin
+        if origin == 'recommended' and set(usage) != set(_normalize_ids(
+                'image_usage', _recommend_value(rec, 'image_usage'))):
+            notes = ''
     if notes.strip():
         payload['image_notes'] = notes
 
@@ -600,6 +617,38 @@ def stage2_payload(
         payload['image_strategy'] = _norm_image_strategy(
             candidate.get('image_strategy'), lang,
         )
+
+    requirement = selection.get('ai_requirement')
+    assets = selection.get('required_assets', [])
+    if requirement is not None:
+        if 'ai' not in usage or requirement not in ('allowed', 'required'):
+            raise SelectionError('AI 配图意图与来源不一致')
+        payload['ai_requirement'] = requirement
+    if requirement == 'required':
+        if not isinstance(assets, list) or not 1 <= len(assets) <= 100:
+            raise SelectionError('请为必需配图指定目标页及用途')
+        seen = set()
+        rows = []
+        for row in assets:
+            if not isinstance(row, dict):
+                raise SelectionError('Invalid required asset')
+            key, page, purpose = (row.get(k) for k in ('id', 'page', 'purpose'))
+            if not isinstance(key, str) or not re.fullmatch(r'ai-[a-z0-9-]{1,64}', key) or key in seen:
+                raise SelectionError('Invalid or duplicate AI asset ID')
+            if type(page) is not int or page < 1 or (str(page_count).strip().isdecimal() and page > int(page_count)):
+                raise SelectionError('必需配图的页号超出本稿范围')
+            if not isinstance(purpose, str) or not purpose.strip():
+                raise SelectionError('请填写配图用途')
+            seen.add(key)
+            rows.append({'id': key, 'page': page, 'purpose': purpose.strip(), 'filename': key + '.png'})
+        payload['required_assets'] = rows
+    elif assets:
+        raise SelectionError('必需配图必须启用“生成并使用”')
+    rendering = selection.get('rendering_override')
+    if rendering:
+        if 'ai' not in usage or rendering not in confirm_server._ai_rendering_ids():
+            raise SelectionError('Invalid AI rendering preset')
+        payload['image_strategy'] = {'rendering': rendering, 'name': rendering}
 
     for key, fallback in PROACTIVE_DEFAULTS.items():
         payload[key] = _requested_bool(selection, key, rec, fallback)

@@ -101,3 +101,18 @@ test("a refusal keeps the skill's code, message and status and is marked fixable
       && error.message === "Choose at most one workspace per kind.";
   });
 });
+
+test("a refusal carries the structured details the skill sent with it", async () => {
+  const current = { kind: "confirm", version: 7, draft: { stage: 1 } };
+  const { spawnImpl } = fakeSpawn({
+    "py-a": { code: 3, stdout: JSON.stringify({
+      ok: false,
+      error: { code: "draft_conflict", message: "newer draft", status: 409, details: { current } },
+    }) + "\n" },
+  });
+  const bridge = createBridge(RUNTIME, { spawnImpl, env: {} });
+  await assert.rejects(bridge.invoke({ cmd: "draft.write", project: "/p" }), (error) => {
+    return error.code === "draft_conflict" && error.refused === false
+      && JSON.stringify(error.details?.current) === JSON.stringify(current);
+  });
+});

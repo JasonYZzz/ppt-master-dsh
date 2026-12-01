@@ -11,12 +11,15 @@ Usage:
         python3 scripts/surface/cli.py
 
 Commands:
-    confirm.view     view model for the active confirmation stage
+    confirm.view     view model for the active confirmation stage, plus its saved draft
     confirm.submit   project a compact selection and persist the receipts
     catalog.covers   one page of Stage-1 template candidates with covers
-    preview.slides   list the pages under svg_output/
+    preview.slides   list the pages under svg_output/, plus every saved review draft
     preview.slide    self-contained SVG for the named pages
-    status           confirmation, template installation and page state
+    draft.read       one stored host draft (a kind, optionally a key), or null
+    draft.write      atomically store a host draft; refuses a stale version
+    draft.clear      remove one host draft, or every draft of a kind with all=true
+    status           confirmation, drafts, template installation and page state
 
 Exit codes:
     0 served, 3 the request was refused (see ``error``), 1 unexpected failure
@@ -71,9 +74,12 @@ def _confirm(request: dict):
 
 
 def cmd_confirm_view(request: dict) -> dict:
-    from surface import confirm_view
+    from surface import confirm_view, drafts
     project, _confirm_dir, _server = _confirm(request)
-    return confirm_view.view(project, _opt_str(request, 'lang'))
+    return {
+        **confirm_view.view(project, _opt_str(request, 'lang')),
+        'draft': drafts.read(project, 'confirm'),
+    }
 
 
 def cmd_confirm_submit(request: dict) -> dict:
@@ -102,6 +108,12 @@ def _submit_locked(request, project, confirm_dir, confirm_server, selection):
     evidence = request.get('evidence')
     if evidence is not None and not isinstance(evidence, dict):
         raise CommandError('bad_request', 'evidence must be an object')
+    if stage == 2 and request.get('design_version', 1) < 2:
+        from surface import drafts
+        saved = drafts.read(project, 'confirm') or {}
+        fields = (saved.get('draft') or {}).get('fields') or {}
+        if fields.get('ai_requirement') == 'required' or fields.get('visual_style_override') or fields.get('rendering_override'):
+            raise CommandError('version_mismatch', '此草稿含新版设置，请更新桌面插件后继续', 409)
     try:
         status, body, _payload = selection.submit(
             project, stage, selection_value, via=via, evidence=evidence,
@@ -122,6 +134,15 @@ def _submit_locked(request, project, confirm_dir, confirm_server, selection):
     confirmation = confirm_server._read_json_object(
         confirm_dir / confirm_server.CONFIRMATION_NAME,
     )
+    if (confirmation.get('evidence') or {}).get('host') == 'dsh':
+        from spec_review.store import atomic_write
+        marker = confirm_dir / 'dsh_project.json'
+        if not marker.exists():
+            atomic_write(marker, b'{"version": 2}')
+    # The receipt is written: whatever the user had typed on a host card
+    # before confirming is closed, whichever channel carried the submit.
+    from surface import drafts
+    drafts.clear(project, 'confirm')
     return {
         'status': 'confirmed',
         'stage': stage,
@@ -152,8 +173,34 @@ def cmd_catalog_covers(request: dict) -> dict:
 
 
 def cmd_preview_slides(request: dict) -> dict:
-    from surface import slide_preview
-    return slide_preview.list_slides(project_of(request))
+    """The pages plus every saved review draft, by key: the host adapter
+    picks the one that belongs to the preview it is about to show."""
+    from surface import delivery, drafts, slide_preview
+    project = project_of(request)
+    listing = slide_preview.list_slides(project)
+    review = delivery.begin_review(project) if request.get('purpose') == 'final' and listing['slides'] else {}
+    return {
+        **listing, 'revision': review.get('review_revision'), 'review_id': review.get('review_id'),
+        'assets': delivery.assets(project),
+        'review_drafts': drafts.read_all(project, 'review'),
+    }
+
+
+def cmd_asset_job(request: dict) -> dict:
+    from surface import asset_jobs
+    try:
+        return asset_jobs.change(project_of(request), request, finish=request['cmd'] == 'assets.finish')
+    except (ValueError, OSError, KeyError) as exc:
+        raise CommandError('asset_job', str(exc), 409) from exc
+
+
+def cmd_preview_approve(request: dict) -> dict:
+    from surface import delivery
+    try:
+        delivery.approve(project_of(request), request.get('revision'), request.get('receipt'), request.get('pages'), request.get('review_id'))
+    except (ValueError, OSError) as exc:
+        raise CommandError('review', str(exc), 409) from exc
+    return {'approved': True}
 
 
 def cmd_preview_slide(request: dict) -> dict:
@@ -185,9 +232,57 @@ def cmd_preview_slide(request: dict) -> dict:
     return {'project': str(project), 'slides': slides}
 
 
+def _base_version(request: dict) -> Optional[int]:
+    value = request.get('base_version')
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise CommandError('bad_request', 'base_version must be a positive integer or null')
+    return value
+
+
+def cmd_draft_read(request: dict) -> dict:
+    from surface import drafts
+    project = project_of(request)
+    kind = drafts.kind_of(request)
+    key = drafts.key_of(request)
+    return {'kind': kind, 'key': key, 'draft': drafts.read(project, kind, key=key)}
+
+
+def cmd_draft_write(request: dict) -> dict:
+    from surface import drafts
+    project = project_of(request)
+    kind = drafts.kind_of(request)
+    key = drafts.key_of(request)
+    draft = request.get('draft')
+    if not isinstance(draft, dict):
+        raise CommandError('bad_request', 'draft must be an object')
+    document = drafts.write(
+        project, kind, draft, key=key,
+        base_version=_base_version(request), session=_opt_str(request, 'session'),
+    )
+    return {
+        'kind': kind, 'key': key, 'version': document['version'], 'saved_at': document['saved_at'],
+    }
+
+
+def cmd_draft_clear(request: dict) -> dict:
+    """Remove one draft (only that exact document with ``base_version``), or
+    every draft of the kind with ``all``."""
+    from surface import drafts
+    project = project_of(request)
+    kind = drafts.kind_of(request)
+    if request.get('all') is True:
+        return {'kind': kind, 'cleared': drafts.clear_kind(project, kind)}
+    return {
+        'kind': kind, 'key': drafts.key_of(request),
+        'cleared': drafts.clear(project, kind, key=drafts.key_of(request), version=_base_version(request)),
+    }
+
+
 def cmd_status(request: dict) -> dict:
     project, confirm_dir, confirm_server = _confirm(request)
-    from surface import slide_preview
+    from surface import delivery, drafts, slide_preview
     session = confirm_server._build_session_state(confirm_dir)
     result_file = confirm_dir / confirm_server.RESULT_NAME
     install_file = project / 'template_install.json'
@@ -211,6 +306,7 @@ def cmd_status(request: dict) -> dict:
             ) if (confirm_dir / confirm_server.CONFIRMATION_NAME).is_file() else None,
             'result_present': result_file.is_file(),
         },
+        'assets': delivery.assets(project),
         'template_install_present': install_file.is_file(),
         'design_spec_present': (project / 'design_spec.md').is_file(),
         'spec_lock_present': (project / 'spec_lock.md').is_file(),
@@ -218,6 +314,7 @@ def cmd_status(request: dict) -> dict:
         'exports': sorted(
             path.name for path in (project / 'exports').glob('*.pptx')
         ) if (project / 'exports').is_dir() else [],
+        'drafts': drafts.summarize(project),
         'protocol': PROTOCOL_VERSION,
     }
 
@@ -235,7 +332,13 @@ def main(argv: Optional[list[str]] = None) -> int:
         'confirm.submit': cmd_confirm_submit,
         'catalog.covers': cmd_catalog_covers,
         'preview.slides': cmd_preview_slides,
+        'assets.claim': cmd_asset_job,
+        'assets.finish': cmd_asset_job,
+        'preview.approve': cmd_preview_approve,
         'preview.slide': cmd_preview_slide,
+        'draft.read': cmd_draft_read,
+        'draft.write': cmd_draft_write,
+        'draft.clear': cmd_draft_clear,
         'status': cmd_status,
     }
     return run(handlers, argv)

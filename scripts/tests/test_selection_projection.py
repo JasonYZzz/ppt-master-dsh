@@ -312,10 +312,15 @@ class PageEquivalenceTests(unittest.TestCase):
         ) if request.method == 'POST' and request.url.endswith('/api/confirm') else None)
         page.goto(f'http://127.0.0.1:{port}/')
         page.wait_for_selector('#btn-confirm', state='visible', timeout=20000)
-        act(page)
-        deadline = time.time() + 20
-        while not captured and time.time() < deadline:
-            page.wait_for_timeout(100)
+        with page.expect_response(
+            lambda response: response.request.method == 'POST'
+            and response.url.endswith('/api/confirm'),
+            timeout=20000,
+        ) as confirmation:
+            act(page)
+        response = confirmation.value
+        response.finished()
+        self.assertTrue(response.ok, response.text())
         self.assertTrue(captured, 'the page never posted /api/confirm')
         return captured[0]
 
@@ -324,7 +329,7 @@ class PageEquivalenceTests(unittest.TestCase):
             payload = self._page_submit(
                 page_project.project, lambda page: page.click('#btn-confirm'),
             )
-            projected = selection.build_payload(page_project.project, page_project.confirm, 1, {})
+            projected = selection.build_payload(host.project, host.confirm, 1, {})
             _assert_subset(self, projected, payload)
             status, body, _ = selection.submit(host.project, 1, {}, via='host')
             self.assertEqual(status, 200, body)

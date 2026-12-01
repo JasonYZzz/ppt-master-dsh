@@ -18,7 +18,7 @@ import { createBridge } from "./lib/bridge.js";
 import { runConfirm } from "./lib/confirm.js";
 import { LocateError, resolveRuntime } from "./lib/locate.js";
 import { resolveProject } from "./lib/paths.js";
-import { runPreview } from "./lib/preview.js";
+import { PURPOSES, runPreview } from "./lib/preview.js";
 
 export const inject = ["tools", "userQuestions", "workingDirectory"];
 
@@ -77,10 +77,11 @@ export function apply(ctx, config = {}) {
   ctx.tools.register({
     name: "ppt_master_dsh_confirm",
     description:
-      "确认演示方案。读取当前项目已写好的推荐文件，在对话里显示确认卡：Stage 1 是沟通契约和模板选择，"
-      + "Stage 2 是设计方向与制作选项。用户提交后由技能的服务端校验并写出回执，返回 status=confirmed、"
-      + "完整的 result，Stage 1 另带 template_selection。返回 pending 表示用户选择了稍后继续，本轮结束。"
-      + "不要替用户确认，也不要自己拼提交体。返回 status=error 且 fallback=page 时按 SKILL.md 的页面分支处理。",
+      "确认演示方案。读取当前项目已写好的推荐文件，在对话里显示确认卡：Stage 1 回答“这份稿要达成什么目标”（沟通契约和模板选择），"
+      + "Stage 2 回答“用什么方式呈现”（设计方向与制作选项）。用户提交后由技能的服务端校验并写出回执，返回 status=confirmed、"
+      + "完整的 result，Stage 1 另带 template_selection。返回 pending 表示用户离开了本轮：draft_saved=true 时未提交的内容已存为项目草稿，"
+      + "下次调用会恢复并停在当前阶段；draft_saved=false 时没有保存。不要替用户确认，也不要自己拼提交体。"
+      + "返回 status=error 且 fallback=page 时按 SKILL.md 的页面分支处理。",
     parameters: {
       type: "object",
       properties: { project: PROJECT },
@@ -94,14 +95,26 @@ export function apply(ctx, config = {}) {
   ctx.tools.register({
     name: "ppt_master_dsh_preview",
     description:
-      "预览演示页面。把 svg_output/ 里的页面渲染成图片在对话里显示，返回用户的决定：approve、"
-      + "revise（带逐页修改清单 requests）或 none。budget_s 大于 0 时到期自动返回 none 并继续，"
-      + "适合早期门之后的前几页；0 表示等到用户表态。导出后传 delivered 指向成稿 PPTX，卡片可以打开它。"
+      "在对话里显示演示页面并返回用户的决定。purpose 说明这次预览为了什么，卡片和返回值随之不同："
+      + "stage（阶段预览）用于早期门之后的前几页，可带 budget_s 到期自动继续；"
+      + "final（整稿终审）在最终质量门之后审阅全部页面，一直等到用户表态，只有整稿范围、最后一批、没有失败页且用户明确批准时 export_allowed=true，"
+      + "其余任何结局（提交修改、暂停、关闭、过期）都保持 review=pending 且 export_allowed=false，不得导出；"
+      + "delivered（成稿查看）在导出后传 delivered 指向成稿 PPTX，卡片可以打开它，反馈问题会开始新一轮修订。"
+      + "省略 purpose 时按参数判断：有 delivered 是成稿查看，有 budget_s 是阶段预览，否则是整稿终审。"
+      + "返回 decision：approve、revise（带逐页 requests，每条含全稿页号 index、文件名 file 和原文 text）或 none。"
+      + "status=reviewed 是明确决定；skipped（continue=true）表示跳过或超时，可以继续；paused（continue=false）表示用户暂停、关闭或回答无法采信，"
+      + "先结束本轮，draft_saved=true 时未提交的意见已存为项目草稿，用户回来说继续时用相同的 purpose 和 pages 再次调用即可恢复；"
+      + "incomplete 表示页面没有全部可读，先修复 failed 里的页面；closed 表示成稿查看已结束，不要再导出。"
       + "返回 revise 时按清单修改页面，然后再次预览。",
     parameters: {
       type: "object",
       properties: {
         project: PROJECT,
+        purpose: {
+          type: "string",
+          enum: PURPOSES,
+          description: "阶段预览 stage、整稿终审 final 或成稿查看 delivered。省略时按 delivered 和 budget_s 判断。",
+        },
         pages: {
           type: "string",
           description: "要预览的页，例如 1-5、3,7 或 all。默认 all。",
@@ -109,11 +122,11 @@ export function apply(ctx, config = {}) {
         budget_s: {
           type: "integer",
           minimum: 0,
-          description: "等待用户表态的秒数；0 表示一直等。早期门建议 90。",
+          description: "阶段预览等待用户表态的秒数；0 表示等到用户表态。早期门建议 90。对 final 和 delivered 无效。",
         },
         delivered: {
           type: "string",
-          description: "已导出的成稿 PPTX 路径，可选。",
+          description: "已导出的成稿 PPTX 路径；purpose 为 delivered 时必填。",
         },
       },
       required: ["project"],
@@ -126,7 +139,9 @@ export function apply(ctx, config = {}) {
   ctx.tools.register({
     name: "ppt_master_dsh_surface_status",
     description:
-      "查询项目的确认阶段、回执、模板安装、页面和导出状态。恢复中断的任务时先调用它，再决定调用 ppt_master_dsh_confirm 还是 ppt_master_dsh_preview。",
+      "查询项目的确认阶段、回执、模板安装、页面、导出状态和未提交的草稿。恢复中断的任务时先调用它："
+      + "drafts 里 confirm 草稿用 ppt_master_dsh_confirm 恢复，review 草稿用相同 purpose 和 pages 的 ppt_master_dsh_preview 恢复，"
+      + "然后按 resume 的提示继续。",
     parameters: {
       type: "object",
       properties: { project: PROJECT },
@@ -136,7 +151,21 @@ export function apply(ctx, config = {}) {
     output,
     execute: (args, exec) => guarded(args, exec, async ({ bridge }, { project }) => {
       const status = await bridge.invoke({ cmd: "status", project });
-      return { status: "ok", ...status };
+      return { status: "ok", ...status, resume: resumeHints(status) };
     }).catch(failure),
   });
+}
+
+/** Where each saved draft leads, in the model's own terms. */
+function resumeHints(status) {
+  const hints = [];
+  for (const draft of status.drafts || []) {
+    if (draft.kind === "confirm") {
+      hints.push(`有第 ${draft.stage} 阶段的确认草稿（${draft.edited_fields} 个字段未提交）：调用 ppt_master_dsh_confirm(project) 恢复。`);
+    } else if (draft.kind === "review") {
+      hints.push(`有${draft.purpose === "final" ? "整稿终审" : draft.purpose === "stage" ? "阶段预览" : "成稿查看"}草稿（${draft.pending_requests} 条修改未提交）：`
+        + `用相同的 purpose 和页范围调用 ppt_master_dsh_preview 恢复。`);
+    }
+  }
+  return hints;
 }

@@ -1501,6 +1501,9 @@ def validate_project_artifacts(
                 check_design=legacy_design,
             )
         )
+    if include_design and isinstance(spec_name, str) and (project_path / spec_name).is_file():
+        from surface.delivery import plan_errors
+        errors.extend(plan_errors(project_path, (project_path / spec_name).read_text(encoding='utf-8-sig')))
     return errors, warnings
 
 

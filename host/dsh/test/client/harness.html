@@ -4,11 +4,20 @@
     <meta charset="utf-8" />
     <title>@dongbi-ai/ppt-master-dsh harness</title>
     <style>
-      :root { color-scheme: light; --dsw-alias-bg-layer-1: #fff; --dsw-alias-label-primary: #1b1f24;
+      /* Light tokens shaped like the DSH token sheet. No host theme signal here on purpose:
+         a test adds `data-ds-theme-source` on <html> to stand in for a host that exposes one. */
+      :root { --dsw-alias-bg-layer-1: #fff; --dsw-alias-label-primary: #1b1f24;
         --dsw-alias-label-secondary: #5b6470; --dsw-alias-border-l2: #d9dee5; --dsw-alias-border-l4: #b8c0cc;
         --dsw-alias-brand-primary: #24476f; --dsw-alias-brand-primary-invert: #fff; --dsw-alias-interactive-bg-hover: #f1f3f6;
         --dsw-alias-button-ghost-active-fill: #e6edf5; --dsw-alias-state-warn-primary: #8a5300; --dsw-alias-state-error-primary: #b3261e; }
-      body { margin: 0; padding: 16px; width: 720px; font: 14px/1.55 -apple-system, "PingFang SC", sans-serif; }
+      /* Dark tokens; also sets color-scheme, which is one of the host's theme signals. */
+      html[data-theme="dark"] { color-scheme: dark; --dsw-alias-bg-layer-1: #1c1c1e; --dsw-alias-label-primary: #f2f2f2;
+        --dsw-alias-label-secondary: #a8a8ad; --dsw-alias-border-l2: #3a3a3f; --dsw-alias-border-l4: #5a5a62;
+        --dsw-alias-brand-primary: #8ab4f8; --dsw-alias-brand-primary-invert: #0b1220; --dsw-alias-interactive-bg-hover: #2a2a2e;
+        --dsw-alias-button-ghost-active-fill: #2c3a4d; --dsw-alias-state-warn-primary: #ffb84d; --dsw-alias-state-error-primary: #ff8a80; }
+      /* --card is the card's own width; the page adds the 16 px gutters around it. */
+      body { box-sizing: border-box; margin: 0; padding: 16px; width: calc(var(--card, 688px) + 32px); font: 14px/1.55 -apple-system, "PingFang SC", sans-serif;
+        --dsh-content-font-size: var(--harness-fs, 14px); }
     </style>
   </head>
   <body>

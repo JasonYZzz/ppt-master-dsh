@@ -1470,13 +1470,17 @@ def main() -> None:
     if args.manifest:
         concurrency = _resolve_concurrency(args.concurrency)
         try:
-            _, failed, _ = _run_manifest(
-                manifest, args.manifest, backend,
-                initial_concurrency=concurrency,
-                image_size=image_size,
-                output_dir=str(manifest_output_dir),
-                model=args.model,
-            )
+            from spec_review.store import file_mutex
+            with file_mutex(manifest_output_dir / '.image-jobs.lock'):
+                # A second process may have finished these images while this one waited.
+                manifest = load_manifest(args.manifest)
+                _, failed, _ = _run_manifest(
+                    manifest, args.manifest, backend,
+                    initial_concurrency=concurrency,
+                    image_size=image_size,
+                    output_dir=str(manifest_output_dir),
+                    model=args.model,
+                )
         except KeyboardInterrupt:
             print("\n\nInterrupted by user. Partial progress preserved in manifest.")
             sys.exit(130)

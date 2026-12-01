@@ -21,6 +21,7 @@ Dependencies:
 
 from __future__ import annotations
 
+import base64
 import sys
 from pathlib import Path
 from typing import Optional
@@ -30,7 +31,7 @@ if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
 from confirm_ui import server as confirm_server  # noqa: E402
-from surface import messages  # noqa: E402
+from surface import covers, messages  # noqa: E402
 from surface._io import CommandError  # noqa: E402
 from surface.selection import (  # noqa: E402
     PROSE_FIELDS,
@@ -154,6 +155,10 @@ def _stage1_model(
         'mode': str(options.get('default_mode') or 'free_design'),
         'counts': {kind: len(library.get(kind) or []) for kind in TEMPLATE_KINDS},
         'explicit': explicit,
+        'featured': [dict(key=item['key'], label=item.get('label') or item['id'], kind=kind,
+                          cover=covers.cover_for(kind, item['id'], Path(item['workspace_root'])))
+                     for kind in TEMPLATE_KINDS for item in (library.get(kind) or [])[:1]
+                     if item.get('workspace_root')],
         'preselected_keys': [str(k) for k in options.get('preselected_keys') or []],
     }
     return {
@@ -208,6 +213,16 @@ def _direction_view(candidate: object, index: int, recommended: bool, lang: str)
     }
 
 
+def _style_previews(catalogs: dict, lang: str) -> list[dict]:
+    directory = _SCRIPTS_DIR / 'confirm_ui' / 'static' / 'style_previews'
+    entries = _options(catalogs, 'visual_styles', lang, desc=False)
+    for item in entries:
+        sample = directory / (item['id'] + '.svg')
+        item['cover'] = ('data:image/svg+xml;base64,' + base64.b64encode(sample.read_bytes()).decode()
+                         if sample.is_file() else None)
+    return entries
+
+
 def _stage2_model(
     project_path: Path,
     confirm_dir: Path,
@@ -232,6 +247,12 @@ def _stage2_model(
     except (OSError, ValueError):
         template_required = False
     return {
+        'design_version': 2,
+        'visual_styles': _style_previews(catalogs, lang),
+        'renderings': [dict(id=item['id'], label=item['label'],
+                            cover=covers.cover_data_url(confirm_server._AI_IMAGE_COMPARISON_DIR /
+                                                       'rendering' / item['filename'], max_width=128))
+                       for item in confirm_server._ai_comparison_items('rendering')],
         'directions': {'selected': selected, 'candidates': directions},
         'delivery_purpose': {
             'visible': ppt,

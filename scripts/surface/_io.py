@@ -32,13 +32,26 @@ EXIT_CRASH = 1
 
 
 class CommandError(Exception):
-    """A request the surface cannot serve. ``message`` is shown to the user."""
+    """A request the surface cannot serve. ``message`` is shown to the user.
 
-    def __init__(self, code: str, message: str, status: int = 400) -> None:
+    ``details`` is optional structured data a caller branches on, such as the
+    document that caused a conflict.
+    """
+
+    def __init__(self, code: str, message: str, status: int = 400,
+                 details: Optional[dict] = None) -> None:
         super().__init__(message)
         self.code = code
         self.message = message
         self.status = status
+        self.details = details
+
+
+def _error(exc: CommandError) -> dict:
+    body = {'code': exc.code, 'message': exc.message, 'status': exc.status}
+    if exc.details is not None:
+        body['details'] = exc.details
+    return body
 
 
 def _read_request(argv: list[str]) -> dict:
@@ -91,9 +104,7 @@ def run(handlers: dict[str, Callable[[dict], dict]], argv: Optional[list[str]] =
     try:
         request = _read_request(argv)
     except CommandError as exc:
-        _write({'ok': False, 'error': {
-            'code': exc.code, 'message': exc.message, 'status': exc.status,
-        }})
+        _write({'ok': False, 'error': _error(exc)})
         return EXIT_ERROR
     except OSError as exc:
         print(f'request could not be read: {exc}', file=sys.stderr)
@@ -117,9 +128,7 @@ def run(handlers: dict[str, Callable[[dict], dict]], argv: Optional[list[str]] =
         with contextlib.redirect_stdout(noise):
             data = handler(request)
     except CommandError as exc:
-        _write({'ok': False, 'error': {
-            'code': exc.code, 'message': exc.message, 'status': exc.status,
-        }})
+        _write({'ok': False, 'error': _error(exc)})
         return EXIT_ERROR
     except ModuleNotFoundError as exc:
         # A host adapter branches on this code: it tells the user to install

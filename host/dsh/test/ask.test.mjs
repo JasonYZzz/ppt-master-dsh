@@ -85,6 +85,15 @@ test("a closed card or a cancelled turn becomes later; other errors propagate", 
   );
 });
 
+test("the card's own countdown running out is a timeout, not a failure", async () => {
+  // The carrier rejects with ASK_TIMED_OUT when nobody answers before the deadline.
+  const timedOut = fakeCtx(null);
+  timedOut.userQuestions.askTimed = async () => {
+    throw Object.assign(new Error("ask_user_question timed out"), { code: "ASK_TIMED_OUT", name: "UserQuestionError" });
+  };
+  assert.equal(await createAsker(timedOut, exec, "session-1")(question, { timeoutMs: 90_000 }), null);
+});
+
 test("metaFor carries the session, call and workspace", () => {
   assert.deepEqual(metaFor("/p", "/work", exec), {
     session: { id: "session-1", cwd: "/work" },

@@ -21,6 +21,9 @@ export function createAsker(ctx, exec, sessionId) {
         ? await ctx.userQuestions.askTimed(request, exec.callId, timeoutMs)
         : await ctx.userQuestions.ask(request);
     } catch (error) {
+      // The card's own countdown reached zero: nobody answered, which is a
+      // timeout and not a failure of the host.
+      if (error?.code === "ASK_TIMED_OUT") return null;
       if (error?.code === "ASK_CANCELLED" || error?.code === "ASK_ABORTED") {
         return { action: "later" }; // the card was closed or the turn cancelled
       }

@@ -10,13 +10,16 @@ import { spawn } from "node:child_process";
 import process from "node:process";
 
 export class BridgeError extends Error {
-  constructor(code, message, { status = 500, refused = false } = {}) {
+  constructor(code, message, { status = 500, refused = false, details = null } = {}) {
     super(message);
     this.name = "BridgeError";
     this.code = code;
     this.status = status;
     // `refused` marks a deliberate refusal the user can fix in the card.
     this.refused = refused;
+    // Structured data the skill sent with a refusal, such as the document
+    // that caused a draft conflict.
+    this.details = details;
   }
 }
 
@@ -84,7 +87,7 @@ export function createBridge(runtime, { spawnImpl = spawn, env = process.env } =
     for (const candidate of candidates) {
       let outcome;
       try {
-        outcome = await run(candidate, request, { signal, timeoutMs, extraEnv });
+        outcome = await run(candidate, { ...request, design_version: 2 }, { signal, timeoutMs, extraEnv });
       } catch (error) {
         if (error?.code === "ENOENT") continue; // not installed: try the next one
         throw error;
@@ -96,7 +99,12 @@ export function createBridge(runtime, { spawnImpl = spawn, env = process.env } =
         throw failure;
       }
       python = candidate;
-      if (response.ok) return response.data;
+      if (response.ok) {
+        if (request.cmd === "confirm.view" && response.data.stage === 2 && !response.data.model?.design_version) {
+          throw new BridgeError("version_mismatch", "配套技能版本过旧，无法确认独立风格和必需配图。请同步更新技能和桌面插件。");
+        }
+        return response.data;
+      }
       const error = response.error || {};
       throw new BridgeError(
         error.code || "refused",
@@ -104,6 +112,7 @@ export function createBridge(runtime, { spawnImpl = spawn, env = process.env } =
         {
           status: error.status || 400,
           refused: error.code === "rejected" || error.code === "selection",
+          details: error.details && typeof error.details === "object" ? error.details : null,
         },
       );
     }

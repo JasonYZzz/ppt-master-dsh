@@ -252,7 +252,7 @@ Read the core as one batch with the exact detail files named by the retained `sp
 
 **Design Parameter Confirmation (Mandatory)**: before the first SVG, output one confirmation listing the compact communication objective, canvas dimensions, body font size, color scheme (primary/secondary/accent HEX), font plan, the per-role calibration table, and the live-preview URL from the launcher below. The calibration table comes from `python3 ${SKILL_DIR}/scripts/text_measure.py calibrate <project_path> --outline`: every lock role with family, size, CJK and Latin ≈ chars per 100 px, and the longest planned §IX line per role in px — the checker's own estimator with wrapping headroom, written to `validation/text_calibration.json`. If the preview failed to launch, say so here rather than proceeding silently.
 
-**Host with `ppt_master_dsh_confirm`**: do not start the editor. Show pages with `ppt_master_dsh_preview` as [`host-playbooks.md`](../references/host-playbooks.md) §1 describes; the rest of this Step is unchanged.
+**Host with `ppt_master_dsh_confirm`**: do not start the editor. Show pages with `ppt_master_dsh_preview({ project, purpose: "stage", … })` as [`host-playbooks.md`](../references/host-playbooks.md) §1 describes; `status: "skipped"` means carry on, `paused` means stop here; the rest of this Step is unchanged.
 
 **Live Preview Auto-Startup (Mandatory)**: before the first SVG, start the editor and keep it running through Step 7:
 
@@ -379,4 +379,4 @@ A delivered project that comes back with a change stays in this route; planning 
 - [x] Notes split when enabled; disabled exports used `--no-notes`
 - [x] `svg_final/` preview built
 - [x] Native PPTX published and postflight report written
-- [ ] **Next**: report the exported PPTX path (on a host with `ppt_master_dsh_preview`, show the deck with it first); when the effective Narration Audio outcome in `design_spec.md §I` is enabled, run [`generate-audio`](stages/generate-audio.md); otherwise run a supporting post-export stage only on its explicit trigger
+- [ ] **Next**: report the exported PPTX path (on a host with `ppt_master_dsh_preview`, show the deck with `purpose: "delivered"` first); when the effective Narration Audio outcome in `design_spec.md §I` is enabled, run [`generate-audio`](stages/generate-audio.md); otherwise run a supporting post-export stage only on its explicit trigger

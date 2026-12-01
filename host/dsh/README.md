@@ -1,6 +1,6 @@
 # @dongbi-ai/ppt-master-dsh
 
-The DSH plugin for the `ppt-master-dsh` skill. It shows the Strategist confirmation and the Executor preview as cards inside the conversation, so nothing starts a local server and nobody opens a browser page.
+The DSH plugin for the `ppt-master-dsh` skill. Its conversation cards cover requirements, template and design selection, slide review, and opening the delivered PowerPoint. The plugin invokes the skill through a local command over stdio.
 
 ```
 conversation card ──answer──▶ index.js (tools) ──JSON over stdio──▶ scripts/surface/cli.py
@@ -19,16 +19,17 @@ The skill owns every decision: [`scripts/docs/host-dsh.md`](../../scripts/docs/h
 | `index.js` | Node half: registers `ppt_master_dsh_confirm`, `ppt_master_dsh_preview`, `ppt_master_dsh_surface_status` |
 | `lib/locate.js` | Finds the interpreter and the skill the way the skill's own commands do |
 | `lib/bridge.js` | Runs one command; maps refusals, missing dependencies, and unusable interpreters |
-| `lib/confirm.js`, `lib/preview.js` | The question loops that drive every card round inside one tool call |
+| `lib/confirm.js`, `lib/preview.js` | The question loops that drive every card round inside one tool call, including saving and restoring drafts |
+| `lib/confirmModel.js` | The initial card draft of a stage and the three-way merge of a saved draft; shared with the browser half |
 | `lib/ask.js` | `ctx.userQuestions` wrapper: timed wait, nonce envelope, free-text fallback |
-| `src/` | Browser half: `ConfirmCard`, `Gallery`, `PreviewCard`, styles, chrome strings |
+| `src/` | React cards, template and style galleries, `DesignStudio`, `SamplePage`, styling, and localized strings |
 | `client.js` | Built module; DSH serves this file as `exports["./client"]` |
-| `build.mjs` | esbuild: `src/index.js` to one classic script that registers itself through `window.__ModuleLoader` |
-| `test/` | Node tests, the contract test against the real skill, and the browser regression |
+| `build.mjs` | esbuild: `src/index.js` to one classic script that registers itself through `window.__ModuleLoader__` |
+| `test/` | Node tests, the contract test against the real skill, the browser regression, and the card measurements |
 
 ## Install
 
-1. Install the skill where DSH discovers it: `~/.dsh/skills/ppt-master-dsh` (or `$DSH_SKILL_DIR/ppt-master-dsh`). A symlink to a checkout works.
+1. Install the skill at `~/.dsh/skills/ppt-master-dsh` or `$DSH_SKILL_DIR/ppt-master-dsh`. A symlink to a checkout works. Use the skill and plugin from the same checkout for upgrades and rollbacks.
 2. Lay the skill's own environment beside `SKILL.md` — the plugin and the skill's commands both pick it up automatically:
 
    ```bash
@@ -37,7 +38,7 @@ The skill owns every decision: [`scripts/docs/host-dsh.md`](../../scripts/docs/h
    .venv/bin/pip install -r requirements.txt   # Windows: .venv\Scripts\pip
    ```
 
-   Without a `.venv`, the plugin falls back to `PPT_MASTER_DSH_PYTHON`, the DSH primary runtime's Python, then PATH `python3`; set `python` in the profile patch to pin one.
+   The plugin checks the profile's `python` setting first, then `PPT_MASTER_DSH_PYTHON`, the skill's `.venv`, the DSH primary runtime, and the Python executables on `PATH`.
 3. Install the plugin into the profile. From a checkout:
 
    ```bash
@@ -68,22 +69,28 @@ Optional configuration, in the profile patch:
 ## Develop
 
 ```bash
-npm install                 # esbuild for the build; react for the test harness only
+npm ci                      # install locked build and test dependencies
 npm run build               # writes client.js
 npm test                    # host half
 PPT_MASTER_DSH_TEST_PYTHON=/path/to/venv/bin/python npm test   # adds the contract test
 /path/to/venv/bin/python test/client/cards_test.py           # cards in Chrome
+/path/to/venv/bin/python test/client/measure_cards.py         # card heights and first-screen primary action
 ```
 
-`client.js` is committed so an install needs no build step. Rebuild it after changing `src/`.
+Install Python Playwright and Chrome or Playwright Chromium for the browser checks. The package ships the tracked `client.js`. Rebuild and commit it after changing `src/` or `lib/confirmModel.js`.
 
 ## What is verified where
 
 | Claim | Verified by |
 |---|---|
-| The cards render, answer, page, resume, and refuse | `test/client/cards_test.py`, Chrome against real view models |
-| The host half drives every round and never submits a stale card | `test/loops.test.mjs` |
+| The cards render, answer, page, pause, save, restore, and refuse | `test/client/cards_test.py`, Chrome against real view models, driven by real clicks and key presses |
+| A request typed on page 2 is sent for page 2, its file, and the words as typed | The same browser test |
+| A pending request blocks “下一批” and “批准整稿”; a double click sends once; a failed send keeps the words | The same browser test |
+| Text, primary button, and error reach 4.5:1 and the focus ring 3:1, light and dark, including the footer over the worst backdrop | The same browser test |
+| Reduce transparency, increase contrast, and reduce motion fall back as specified; 360 / 520 / 720 px cards and the largest host font size keep the primary action on the first screen | The same browser test |
+| The host half drives every round, never submits a stale card, refuses a request it cannot trust, and only flags `export_allowed` for an explicit whole-deck approval | `test/loops.test.mjs` |
+| A draft saved in one session is restored in another and closed by the receipt | `test/contract.test.mjs` against the real skill |
 | The tools work against the real skill | `test/contract.test.mjs` |
 | A self-contained SVG renders in the card | The same browser test |
-| Local macOS Desktop 0.2.2-rc.5 | The installed 0.1.1 bundle was exercised in Electron with db-ppt 2.4.0 present. The smoke run covered a rejected stale card, template selection, final confirmation, page-specific revision, editable export, and both pages opening in the Office sidebar. |
-| DBMind Web and other operating systems | Run the same acceptance flow on each target deployment. |
+| Required images and revision-bound export | `scripts/tests/test_dsh_delivery.py` and the recorded macOS Desktop 0.2.0 smoke run. See the [desktop acceptance record](../../DSH桌面第二期升级实施计划.md). |
+| DBMind Web and other target deployments | Run the desktop acceptance flow in each target environment. |

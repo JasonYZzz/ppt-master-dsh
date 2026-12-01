@@ -1,21 +1,31 @@
-# ppt-master-dsh skill repository ignores.
-# Note: upstream's root .gitignore also ignores build/ and lib/ (Python-wheel
-# conventions). They are deliberately NOT ignored here: host/dsh/lib and the
-# plugin build output are tracked source.
+# Python environments, caches, and coverage reports
+/.venv/
 __pycache__/
 *.py[cod]
+.coverage
+.coverage.*
+htmlcov/
+
+# Editor and OS files
+.idea/
+.vscode/
 .DS_Store
+._*
+Thumbs.db
+
+# Local configuration and logs. Ship the configuration template.
 .env
+.env.*
+!.env.example
 *.log
 
-# Runtime output of the skill itself.
-projects/
-templates/local/
-
-# The skill's own Python environment, laid down beside SKILL.md.
-/.venv
+# Skill runtime, generated projects, and local template registrations
 /.runtime/
+/projects/
+/templates/local/
 
-# Plugin development dependencies (the built client.js is tracked).
-host/dsh/node_modules/
-host/dsh/test/client/out/
+# Plugin dependencies, local packages, and browser test output
+/host/dsh/node_modules/
+/host/dsh/*.tgz
+/host/dsh/test/client/out/
+# The plugin ships host/dsh/client.js and the source in host/dsh/lib/.

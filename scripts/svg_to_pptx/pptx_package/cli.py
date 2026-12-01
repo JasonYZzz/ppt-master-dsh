@@ -1421,6 +1421,8 @@ def _write_postflight_report(
     deck_motion: dict[str, object],
     dangerous_nonconforming_export: bool,
     authoring_roundtrip: dict[str, object] | None,
+    staged_report: Path | None = None,
+    published_path: Path | None = None,
 ) -> _PostflightReceipt:
     """Write the unified package/resource audit for a successful PPTX."""
     try:
@@ -1469,14 +1471,12 @@ def _write_postflight_report(
         report_status = 'passed'
     else:
         report_status = 'passed-with-warnings'
-    report_path = (
-        project_path / 'validation' / f'{output_path.stem}.report.json'
-    )
+    report_path = staged_report or (project_path / 'validation' / f'{output_path.stem}.report.json')
     report = {
         'schema': 'ppt-master.pptx-postflight-report.v1',
         'status': report_status,
         'output': {
-            'path': str(output_path.resolve()),
+            'path': str((published_path or output_path).resolve()),
             'bytes': output_path.stat().st_size,
         },
         'source': {
@@ -2452,6 +2452,16 @@ Recorded narration:
     if not project_path.exists():
         print(f"Error: Path does not exist: {project_path}")
         return 1
+    from surface import delivery
+    approved_revision = None
+    try:
+        if delivery.managed(project_path):
+            approved_revision = delivery.check_approval(project_path)
+            if diagnostic_source:
+                raise ValueError('DSH 整稿批准对应 svg_output/，请从已审阅的源页面导出')
+    except (OSError, ValueError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
     page_plan_path = project_path / ROUNDTRIP_PAGE_PLAN_PATH
     if page_plan_path.exists() and not args.roundtrip:
         print(
@@ -2688,7 +2698,7 @@ Recorded narration:
         except Exception:
             project_name = project_path.name
 
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f" if approved_revision else "%Y%m%d_%H%M%S")
 
     backup_dir: Path | None = None
     if args.output:
@@ -3866,6 +3876,10 @@ Recorded narration:
         conversion_trace_path = (
             project_path / 'validation' / f'{native_path.stem}.trace.json'
         )
+    stage_dir = tempfile.TemporaryDirectory(dir=native_path.parent) if approved_revision else None
+    final_path = native_path
+    if stage_dir:
+        native_path = Path(stage_dir.name) / native_path.name
     try:
         success = create_pptx_with_native_svg(
             output_path=native_path,
@@ -3927,6 +3941,8 @@ Recorded narration:
                     compatibility_export
                 ),
                 authoring_roundtrip=authoring_roundtrip_report,
+                **({'staged_report': native_path.with_suffix('.report.json'), 'published_path': final_path}
+                   if approved_revision else {}),
             )
         except PptxPostflightValidationError as exc:
             print(
@@ -3947,6 +3963,26 @@ Recorded narration:
             )
             print(f"  PPTX output remains at: {native_path}", file=sys.stderr)
             return 1
+        if approved_revision:
+            from spec_review.store import file_mutex, atomic_write
+            try:
+                with file_mutex(project_path / 'confirm_ui' / 'export.lock'):
+                    delivery.verify_pictures(project_path, native_path)
+                    if delivery.check_approval(project_path) != approved_revision:
+                        raise ValueError('导出期间发生修改，请重新终审')
+                    audit = json.loads(receipt.report_path.read_text(encoding='utf-8'))
+                    final_report = project_path / 'validation' / receipt.report_path.name
+                    audit['review_revision'] = approved_revision
+                    native_path.replace(final_path)
+                    final_report.parent.mkdir(parents=True, exist_ok=True)
+                    atomic_write(final_report, json.dumps(audit, ensure_ascii=False, indent=2).encode())
+                    receipt.report_path = final_report
+                    receipt.output_path = final_path
+            except (OSError, KeyError, ValueError) as exc:
+                print(f'Error: {exc}', file=sys.stderr)
+                return 1
+            finally:
+                stage_dir.cleanup()
         if verbose:
             _print_postflight_receipt(receipt)
 
