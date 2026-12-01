@@ -1,12 +1,12 @@
 # PPT Master DSH 个人开源与发布方案
 
-建议继续维护个人 GitHub 仓库 `JasonYZzz/ppt-master-dsh`，由个人 npm 账号发布公共包 `ppt-master-dsh`。首个面向公众的完整版本建议为 `0.2.1`。GitHub 保存源代码、版本说明和下载附件，npm 提供 DSH 的包名安装入口，社区索引负责让用户在 DSH 的「发现」里找到它。这条路径无需成立公司或 GitHub Organization，也无需 `@dongbi-ai` 的 npm 发布权限。 [项目仓库](https://github.com/JasonYZzz/ppt-master-dsh) · [npm 无 scope 公共包发布指南](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages/)
+JasonYZzz 独立维护个人项目 `ppt-master-dsh`，首个 GitHub 公开发行版为 `0.2.1`。GitHub 保存源代码、版本说明和下载附件，npm 提供 DSH 的包名安装入口，社区索引负责让用户在 DSH 的「发现」里找到它。 [项目仓库](https://github.com/JasonYZzz/ppt-master-dsh) · [npm 无 scope 公共包发布指南](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages/)
 
 首发应做到 **用户从 DSH 插件页安装后，按提示完成 Python 初始化，输入 `/ppt-master-dsh`，可以选模板、逐页审阅并导出可编辑的 PowerPoint**。
 
 ## 0.2.1 发布记录
 
-GitHub Release 已公开，插件安装包和五页示例《Kimi Slides 产品设计拆解》均可直接下载。首页封面来自发布附件的第一页。快速开始包含配套简报和提示词。社区索引已部署，插件名为 `ppt-master-dsh`。下文保留首发方案和验收步骤。 [安装包与样稿](https://github.com/JasonYZzz/ppt-master-dsh/releases/tag/v0.2.1) · [配套简报](../../examples/first-deck.md) · [在线插件索引](https://jasonyzzz.github.io/ppt-master-dsh/index.json)
+GitHub Release 已公开，插件安装包和五页示例《Kimi Slides 产品设计拆解》均可直接下载。首页封面来自发布附件的第一页。快速开始包含配套简报和提示词。社区索引已部署，插件名为 `ppt-master-dsh`。已在全新 macOS Desktop 配置中从 Release 地址安装并启用插件，用 Python 3.12 初始化随包环境，并在「发现」中查到 0.2.1。npm 包名仍待首次发布，当前可用安装源是 GitHub。 [安装包与样稿](https://github.com/JasonYZzz/ppt-master-dsh/releases/tag/v0.2.1) · [配套简报](../../examples/first-deck.md) · [在线插件索引](https://jasonyzzz.github.io/ppt-master-dsh/index.json)
 
 ## 1. 个人账号的发布选择
 
@@ -139,7 +139,7 @@ dsh plugin --profile web add ppt-master-dsh@0.2.1
 
 ## 6. 迁移已有安装和版本维护
 
-旧版 `@dongbi-ai/ppt-master-dsh` 和公开包共用 Cordis ID 与工具名，同一 profile 只启用一个。先记录旧包版本、技能位置和 profile 配置。通过 DSH 插件管理页停用或移除旧包，核对手工 patch 的包名，再安装新版并验证能打开已有项目。版本回退时成套恢复旧插件和技能，保留项目、草稿、回执以及已经导出的 PPTX。若旧项目的模板回执使用迁移前的技能目录，按 README 中的方式配置 `.runtime/previous-template-root.txt`。 [项目迁移说明](../../README.md#迁移已有项目)
+升级已有安装前，先记录插件版本、技能目录和 profile 配置。升级后，用已有项目检查草稿、审阅回执和导出文件。版本回退时成套恢复旧插件和技能，保留项目、草稿、回执以及已经导出的 PPTX。若旧项目的模板回执使用迁移前的技能目录，按 README 中的方式配置 `.runtime/previous-template-root.txt`。 [项目迁移说明](../../README.md#迁移已有项目)
 
 后续版本保持 npm 包名固定。每次新版本保留对应的 Git tag、`.tgz` 和变更说明。发现首发问题时优先发修复版本并更新索引推荐版本，同时在说明中标明可回退的版本。打算引入第二位维护者时，可以在 GitHub 添加协作者，再按 npm 的包所有者管理授予发布权限。 [npm 包所有者管理](https://docs.npmjs.com/cli/v11/commands/npm-owner/)
 

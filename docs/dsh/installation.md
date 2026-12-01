@@ -31,9 +31,9 @@ The skill owns every decision: [`docs/dsh/host-contract.md`](host-contract.md) i
 
 ### Public package
 
-In DSH, open **Plugins → Add plugin** and enter the `.tgz` address from [Releases](https://github.com/JasonYZzz/ppt-master-dsh/releases). For the Web CLI, run `dsh plugin --profile web add` followed by that address. You can also enable Custom plugin indexes and add `https://jasonyzzz.github.io/ppt-master-dsh/index.json` in **Plugins → Discover**. The tested host version is `0.2.2-rc.5`. If `@dongbi-ai/ppt-master-dsh` is already installed in the target profile, disable or remove it first. Both package names use the `ppt-master-dsh` bundle ID and the same project files.
+In DSH, open **Plugins → Add plugin** and enter the `.tgz` address from [Releases](https://github.com/JasonYZzz/ppt-master-dsh/releases). For the Web CLI, run `dsh plugin --profile web add` followed by that address. You can also enable Custom plugin indexes and add `https://jasonyzzz.github.io/ppt-master-dsh/index.json` in **Plugins → Discover**. The tested host version is `0.2.2-rc.5`. Enable PPT Master DSH in the installed plugins list.
 
-Install standalone Python 3.12, then invoke `/ppt-master-dsh` in a new DSH session and ask it to initialize PPT Master DSH. Run the printed setup command or authorize the session to do so. Setup creates a private environment under `$DSH_HOME/ppt-master-dsh/runtime/<version>` (default `~/.dsh`). Retry the command after resolving a failed pip download. Custom profiles can supply a preconfigured interpreter using `python` below.
+Install standalone Python 3.12, then invoke `/ppt-master-dsh` in a new DSH session and ask it to initialize PPT Master DSH. Run the printed setup command or authorize the session to do so. Setup creates a private environment under `$DSH_HOME/ppt-master-dsh/runtime/<version>` (default `~/.dsh`). Retry the command after resolving a failed pip download. Custom profiles can supply a preconfigured interpreter using `python` below. For a project confirmed with a previous template catalog, set `skillDir` to the original skill checkout so the plugin can validate the original receipt.
 
 Try the five-slide [Kimi Slides product design brief](../../examples/first-deck.md) in a workspace with a DSH model configured. Generic templates are included. Import or register your own brand and deck templates separately. For local builds, run `python3 tools/pack-dsh-release.py` from the repository root after installing the locked Node dependencies. Install the `.tgz` under `dist/` to test the bundled skill.
 
@@ -61,7 +61,7 @@ Try the five-slide [Kimi Slides product design brief](../../examples/first-deck.
 
    On macOS verify native extension imports with `.venv/bin/python -c "import lxml.etree, PIL.Image, pymupdf, pptx"`. If macOS reports a signing Team ID mismatch, create the skill environment with a standalone CPython installation. Document conversion and narrated exports also need Pandoc and ffprobe respectively on the skill process PATH.
 
-4. Allow the three tools for the preset. In DBMind, add `ppt_master_dsh_confirm`, `ppt_master_dsh_preview`, and `ppt_master_dsh_surface_status` to the Gateway `allowedTools` and include the plugin's `./client` module in the web build (`examples/web/scripts/build.mjs`), as the existing `db-ppt` extension does.
+4. Allow the three tools for the preset. For custom hosts with a tool allowlist, enable `ppt_master_dsh_confirm`, `ppt_master_dsh_preview`, and `ppt_master_dsh_surface_status`. Load the plugin’s `./client` export to display its cards.
 
 Optional configuration, in the profile patch:
 
@@ -105,4 +105,4 @@ Install Python Playwright and Chrome or Playwright Chromium for the browser chec
 | The tools work against the real skill | `test/contract.test.mjs` |
 | A self-contained SVG renders in the card | The same browser test |
 | Required images and revision-bound export | `scripts/tests/test_dsh_delivery.py` and the recorded macOS Desktop 0.2.0 smoke run. See the [desktop acceptance record](../design/DSH桌面第二期升级实施计划.md). |
-| DBMind Web and other target deployments | Run the desktop acceptance flow in each target environment. |
+| Custom Web deployments | Run the desktop acceptance flow in each target environment. |

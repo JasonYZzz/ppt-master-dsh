@@ -11,7 +11,7 @@
 ## 安装与使用
 
 1. 在 **插件 → 添加插件** 中粘贴 [GitHub Release 安装包地址](https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.1/ppt-master-dsh-0.2.1.tgz)，也可以通过下方 DSH 索引安装。
-2. 如果已有旧版 `@dongbi-ai/ppt-master-dsh`，先在当前 profile 停用旧版。准备好 Python 3.12，在新会话中输入 `/ppt-master-dsh` 并请它初始化，按提示授权运行安装命令。
+2. 在插件列表中启用「ppt-master-dsh · PPT 制作」。准备好 Python 3.12，在新会话中输入 `/ppt-master-dsh` 并请它初始化，按提示授权运行安装命令。
 3. 把 [示例简报](examples/first-deck.md) 放入工作区，输入「用这份简报做五页中文产品评审稿，关闭 AI 配图」，选模板并逐页审阅。批准整稿后，导出的 `.pptx` 位于项目的 `exports/`。
 
 公开安装包包含技能、通用模板和封面样张。自有品牌模板可通过现有模板注册流程使用。需要 API 生图时，按 [.env.example](.env.example) 配置相应提供方。 [CLI 安装、兼容与迁移](docs/dsh/installation.md)
@@ -47,6 +47,6 @@ CARDS_TEST=1 tools/regression.sh
 
 ## 迁移已有项目
 
-已确认项目保留原始回执。如果移动了技能目录，可以将迁移前模板库的绝对路径写入新检出目录的 `.runtime/previous-template-root.txt`。读取历史回执时，引擎用原路径重算候选摘要，用当前模板库验证已选文件内容。新确认使用当前检出的目录。用户单独指定的外部模板工作区仍由原项目管理。
+已确认项目保留原始回执。若旧项目使用完整模板库，请先将插件配置中的 `skillDir` 指向原技能目录，以便核验当时的模板清单。如果移动了技能目录，可以将迁移前模板库的绝对路径写入新检出目录的 `.runtime/previous-template-root.txt`。读取历史回执时，引擎用原路径重算候选摘要，用当前模板库验证已选文件内容。新确认使用当前检出的目录。用户单独指定的外部模板工作区仍由原项目管理。
 
-PPT Master 上游署名、许可证和已有文件的协议标识见 [SKILL.md](SKILL.md) 和 [LICENSE](LICENSE)。
+JasonYZzz 独立维护本项目的 DeepSeek Harness 集成。PPT Master 上游署名、许可证和已有文件的协议标识见 [SKILL.md](SKILL.md) 和 [LICENSE](LICENSE)。
