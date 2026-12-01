@@ -4,7 +4,7 @@ The reverse contract is deliberately narrow: normalize supported DrawingML
 colors, validate the compiler's closed OMML vocabulary, serialize that structure
 to compiler-accepted LaTeX, and build a plain-text SVG preview.
 Unknown third-party OMML remains outside this module's reconstruction claim.
-See scripts/docs/conversion.md, Native formula reverse import, for the boundary.
+See docs/tools/conversion.md, Native formula reverse import, for the boundary.
 """
 
 from __future__ import annotations

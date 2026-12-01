@@ -31,7 +31,7 @@ active context.
 
 ## Authoring contract
 
-[`VISUALIZATION_TEMPLATE_AUTHORING.md`](../VISUALIZATION_TEMPLATE_AUTHORING.md)
+[chart and table template authoring](../../docs/tools/visualization-template-authoring.md)
 owns the shared standalone-SVG, neutral-preview, root-boundary, Shape-first,
 family, and catalog rules. Table-specific requirements are:
 

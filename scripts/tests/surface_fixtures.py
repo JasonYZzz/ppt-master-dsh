@@ -2,7 +2,7 @@
 """PPT Master - Shared Fixtures for Host-Surface Tests
 
 Not a test module. Builds an isolated template library and a project whose
-recommendations use the canonical shape from ``scripts/docs/confirm_ui.md``,
+recommendations use the canonical shape from ``docs/tools/confirm_ui.md``,
 so the surface projection and the Confirm UI page can be exercised on the
 same inputs.
 

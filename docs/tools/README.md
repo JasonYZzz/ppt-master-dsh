@@ -1,6 +1,6 @@
 # PPT Master Toolset
 
-This directory contains user-facing scripts for conversion, project setup, SVG processing, source-preserving PPTX editing, export, recorded narration, and image generation.
+The repository's `scripts/` directory contains tools for conversion, project setup, SVG processing, source-preserving PPTX editing, export, recorded narration, and image generation. Run the examples from the repository root with the skill's Python environment.
 
 ## Directory Layout
 
@@ -9,12 +9,11 @@ This directory contains user-facing scripts for conversion, project setup, SVG p
 - `scripts/source_to_md.py`: unified source-document → Markdown dispatcher
 - `scripts/source_to_md/`: source-document → Markdown routing/batch helpers and backend converters (`_dispatcher.py`, `_batch.py`, `pdf_to_md.py`, `doc_to_md.py`, `excel_to_md.py`, `ppt_to_md.py`, `web_to_md.py`)
 - `scripts/image_backends/`: internal provider implementations used by `image_gen.py`
-- `scripts/tts_backends/`: Edge, ElevenLabs, MiniMax, Qwen, CosyVoice, and OpenAI implementations used by `notes_to_audio.py`; provider configuration and audio/subtitle capabilities are in [docs/narration.md](./docs/narration.md)
+- `scripts/tts_backends/`: Edge, ElevenLabs, MiniMax, Qwen, CosyVoice, and OpenAI implementations used by `notes_to_audio.py`; provider configuration and audio/subtitle capabilities are in [narration.md](./narration.md)
 - `scripts/template_import/`: internal PPTX reference-preparation helpers used by `pptx_template_import.py`
 - `scripts/pptx_ooxml/`: shared OOXML intake, cloning, and package primitives
 - `scripts/svg_finalize/`: internal post-processing helpers used by `finalize_svg.py`
-- `scripts/docs/`: topic-focused script documentation
-- `scripts/prompt_audit.py` + `scripts/prompt_audit_manifest.json`: maintainer-only prompt budget/governance lint (see [`docs/prompt_audit.md`](docs/prompt_audit.md)); the manifest is audit-only and never loaded as prompt context
+- `scripts/prompt_audit.py` + `scripts/prompt_audit_manifest.json`: maintainer-only prompt budget/governance lint (see [`prompt_audit.md`](../validation/prompt_audit.md)); the manifest is audit-only and never loaded as prompt context
 - `scripts/assets/`: static assets consumed by scripts
 
 ## Quick Start
@@ -41,29 +40,25 @@ envelopes and bounded material outcomes in
 `<project_path>/validation/workflow.log`; invoke them directly, without a
 logging wrapper. The log does not copy the full console stream.
 
-Repository update:
-
-```bash
-python3 scripts/update_repo.py
-```
-
 ## Script Index
 
 | Area | Primary scripts | Documentation |
 |------|-----------------|---------------|
-| Conversion | `source_to_md.py`, `source_to_md/pdf_to_md.py`, `source_to_md/doc_to_md.py`, `source_to_md/excel_to_md.py`, `source_to_md/ppt_to_md.py`, `source_to_md/web_to_md.py`, `pptx_intake.py`, `pptx_to_svg.py` | [docs/conversion.md](./docs/conversion.md) |
-| Project management | `project_manager.py`, `workflow_log.py`, `workflow_transcript.py`, `batch_validate.py`, `generate_examples_index.py`, `error_helper.py`, `pptx_template_import.py`, `pptx_delivery_check.py` | [docs/project.md](./docs/project.md) |
-| SVG pipeline | `preset_shape_svg.py`, `shape_boolean_svg.py`, `svg_authoring_view.py`, `authoring_roundtrip.py`, `compact_svg_coordinates.py`, `compact_svg_styles.py`, `stamp_native_fallbacks.py`, `mirror_template_materialize.py`, `finalize_svg.py`, `svg_to_pptx.py`, `template_preview_pptx.py`, `total_md_split.py`, `svg_quality_checker.py`, `extract_svg_assets.py`, `extract_svg_pictures.py`, `animation_config.py`, `notes_to_audio.py`, `narration_sync.py` | [docs/svg-pipeline.md](./docs/svg-pipeline.md); [native shape authoring](../references/native-shape-authoring.md) |
-| PPTX transitions | `pptx_transitions.py` | [docs/pptx-transitions.md](./docs/pptx-transitions.md) |
-| PPTX animations | `pptx_animations.py`, `animation_config.py` | [docs/pptx-animations.md](./docs/pptx-animations.md) |
-| Animation resources | `sound_sync.py` | [sound vocabulary and sync](../templates/sounds/README.md); [docs/pptx-animations.md](./docs/pptx-animations.md) |
-| Spec maintenance | `update_spec.py`, `visualization_recall.py`; legacy `chart_recall.py` | [docs/update_spec.md](./docs/update_spec.md); [docs/visualization-recall.md](./docs/visualization-recall.md) |
-| Spec review | `spec_review/server.py`, `check_spec_annotations.py` | [docs/spec_review.md](./docs/spec_review.md) |
-| Host surfaces | `surface/cli.py` (in-process confirmation, selection projection, slide preview); the DSH plugin lives in `host/dsh` | [docs/host-dsh.md](./docs/host-dsh.md); [host playbooks](../references/host-playbooks.md) |
-| Image tools | `image_gen.py`, `image_treat.py`, `analyze_images.py`, `image_ocr.py`, `image_layers.py`, `gemini_watermark_remover.py` | [docs/image.md](./docs/image.md) |
-| Maintenance smokes | Inline temporary-project commands | [advanced image and motion](./docs/advanced-image-motion-smoke.md); [mask and gradient](./docs/mask-gradient-smoke.md); [multilingual text](./docs/multilingual-text-smoke.md) |
-| Repo maintenance | `update_repo.py` | README install/update section |
-| Troubleshooting | validation, preview, export, dependency issues | [docs/troubleshooting.md](./docs/troubleshooting.md) |
+| Conversion | `source_to_md.py`, `source_to_md/pdf_to_md.py`, `source_to_md/doc_to_md.py`, `source_to_md/excel_to_md.py`, `source_to_md/ppt_to_md.py`, `source_to_md/web_to_md.py`, `pptx_intake.py`, `pptx_to_svg.py` | [conversion.md](./conversion.md) |
+| Project management | `project_manager.py`, `workflow_log.py`, `workflow_transcript.py`, `batch_validate.py`, `generate_examples_index.py`, `error_helper.py`, `pptx_template_import.py`, `pptx_delivery_check.py` | [project.md](./project.md) |
+| SVG pipeline | `preset_shape_svg.py`, `shape_boolean_svg.py`, `svg_authoring_view.py`, `authoring_roundtrip.py`, `compact_svg_coordinates.py`, `compact_svg_styles.py`, `stamp_native_fallbacks.py`, `mirror_template_materialize.py`, `finalize_svg.py`, `svg_to_pptx.py`, `template_preview_pptx.py`, `total_md_split.py`, `svg_quality_checker.py`, `extract_svg_assets.py`, `extract_svg_pictures.py`, `animation_config.py`, `notes_to_audio.py`, `narration_sync.py` | [svg-pipeline.md](./svg-pipeline.md); [native shape authoring](../../references/native-shape-authoring.md) |
+| PPTX transitions | `pptx_transitions.py` | [pptx-transitions.md](./pptx-transitions.md) |
+| PPTX animations | `pptx_animations.py`, `animation_config.py` | [pptx-animations.md](./pptx-animations.md) |
+| Animation resources | `sound_sync.py` | [sound vocabulary and sync](../../templates/sounds/README.md); [pptx-animations.md](./pptx-animations.md) |
+| Spec maintenance | `update_spec.py`, `visualization_recall.py`, and the legacy `chart_recall.py` | [Spec updates](./update_spec.md), [visualization recall](./visualization-recall.md), [legacy chart recall](./chart-recall.md) |
+| Spec review | `spec_review/server.py`, `check_spec_annotations.py` | [spec_review.md](./spec_review.md) |
+| Confirmation and editing | `confirm_ui/server.py`, `svg_editor/server.py`, `surface/cli.py` | [Confirmation UI](./confirm_ui.md), [SVG editor](./svg_editor.md), [DSH host protocol](../dsh/host-contract.md) |
+| Image tools | `image_gen.py`, `image_treat.py`, `analyze_images.py`, `image_ocr.py`, `image_layers.py`, `gemini_watermark_remover.py` | [image.md](./image.md) |
+| Template tools | `pptx_template_import.py`, `register_template.py`, `apply_template.py`, `template_preview_pptx.py` | [Template tools](./template-tools.md), [chart and table authoring](./visualization-template-authoring.md) |
+| Export contracts | `svg_to_pptx.py`, `video_motion_plan.py` | [SVG contract](./svg-contract.md), [native chart and table data](./native-data.md), [video motion plan](./video-motion-plan.md) |
+| Narration and video | `notes_to_audio.py`, `narration_sync.py`, `powerpoint_video.py` | [Narration tools](./narration.md) |
+| Maintenance smokes | Inline temporary-project commands | [advanced image and motion](../validation/advanced-image-motion-smoke.md); [mask and gradient](../validation/mask-gradient-smoke.md); [multilingual text](../validation/multilingual-text-smoke.md) |
+| Troubleshooting | validation, preview, export, dependency issues | [troubleshooting.md](./troubleshooting.md) |
 
 ## High-Frequency Commands
 
@@ -186,7 +181,7 @@ is absent, source notes travel with the cloned page. Unchanged repeats clone
 their private notes/chart/diagram/embedding parts, while media may stay shared;
 slide-jump targets must map to exactly one output page. Without the file, the
 identity round trip is unchanged. See
-[`docs/svg-pipeline.md`](docs/svg-pipeline.md#round-trip-deck-page-plans) for
+[`svg-pipeline.md`](svg-pipeline.md#round-trip-deck-page-plans) for
 the schema, sidecar keying, fail-closed rules, and export receipt.
 
 Run `python3 scripts/svg_quality_checker.py <workspace> --roundtrip` before a
@@ -252,7 +247,7 @@ JSON
 ```
 
 Runtime capability discovery reads
-[`preset-shape-vocabulary.md`](../references/preset-shape-vocabulary.md), which
+[`preset-shape-vocabulary.md`](../../references/preset-shape-vocabulary.md), which
 lists all 187 exact names by Office category and objective contour family.
 `list [--search QUERY]` and `list --grouped [--search QUERY]` remain optional
 location views; they do not replace the complete vocabulary.
@@ -283,9 +278,9 @@ carrier, preview wrapper, or stored preview fingerprint. PPTX import and
 round-trip SVGs deliberately keep their expanded carrier/preview evidence and
 are not rewritten into this authored form. Keep ordinary rectangles, ellipses,
 freeform geometry, charts, icons, and ambiguous silhouettes as regular SVG.
-See [`references/shared-standards-core.md`](../references/shared-standards-core.md) §1.5 for
+See [`references/shared-standards-core.md`](../../references/shared-standards-core.md) §1.5 for
 the normative contract and
-[`references/native-shape-authoring.md`](../references/native-shape-authoring.md)
+[`references/native-shape-authoring.md`](../../references/native-shape-authoring.md)
 for selection and authoring guidance.
 
 PowerPoint-style Merge Shapes materialization (source read-only; result paths
@@ -307,7 +302,7 @@ closed geometry or supported horizontal implicit-LTR direct `<text>` whose exact
 OpenType weight/style can be resolved; repeat `--font-dir PATH` for additional
 font roots. Text is shaped to glyph outlines before the operation, so the
 result remains editable freeform geometry but is no longer editable text. See
-[`references/native-shape-authoring.md`](../references/native-shape-authoring.md)
+[`references/native-shape-authoring.md`](../../references/native-shape-authoring.md)
 §6 for the closed operand and failure contract.
 
 External-source migration and explicit picture normalization:
@@ -366,7 +361,7 @@ Structured template export compiles only the declared structure, maps locked typ
 
 Template `page_layouts` records authoring-input provenance, `pptx_masters` / `pptx_layouts` own unique reusable definitions, and `page_pptx_layouts` owns page assignment. Strict preserves its Master/Layout/slot contract; adaptive retains its Master and may use a new Layout key only when fixed Layout atoms or slot topology/bounds change. `standard` / `fidelity` inspect complete source structure evidence and author compact or broader useful Slide rosters. `mirror` materializes source Slides and their reachable identity graph without semantic synthesis or gap filling, while completing inherited context and mechanically expanding fixed-layer group wrappers into direct atoms.
 
-Legacy structured/template contracts using `baseline`, `template`, `preserve`, `layout_strategy`, `data-pptx-layout-kind`, `distilled`/`utility`, direct atomic placeholders, or incomplete root Master identity must be replaced by a new workspace created through [`create-template`](../workflows/create-template.md). Generate new structured SVG pages from that workspace; do not upgrade the existing PPTX/SVG in place. Explicit flat free-design/Brand-only/Style-only projects intentionally omit root Master identity.
+Legacy structured/template contracts using `baseline`, `template`, `preserve`, `layout_strategy`, `data-pptx-layout-kind`, `distilled`/`utility`, direct atomic placeholders, or incomplete root Master identity must be replaced by a new workspace created through [`create-template`](../../workflows/create-template.md). Generate new structured SVG pages from that workspace; do not upgrade the existing PPTX/SVG in place. Explicit flat free-design/Brand-only/Style-only projects intentionally omit root Master identity.
 
 `pptx_to_svg.py` also writes a canonical `animations.json` whose default
 transition is `none`. Page transitions produced by the current native
@@ -423,18 +418,9 @@ mode. The retained `latex_render.py` utility is
 standalone legacy rasterization only and is not connected to either Generate
 profile.
 
-Repository update:
-
-```bash
-python3 scripts/update_repo.py
-python3 scripts/update_repo.py --skip-pip
-```
-
-Personal templates live in the Git-ignored `templates/local/` library. Before
-updating, the script migrates eligible unstaged additions from built-in indexes
-when the official entries are unchanged and the personal workspaces are untracked;
-ambiguous or conflicting changes remain for manual review. ZIP reinstalls must
-copy `.env`, `projects/`, and `skills/ppt-master/templates/local/` (if present).
+To update a Git checkout, run `git pull --ff-only` and reinstall the skill and
+plugin from that checkout. When replacing a ZIP install, copy `.env`, `projects/`,
+and personal templates under `templates/local/` if present. See the [DSH installation guide](../dsh/installation.md#install).
 
 ## Recommendations
 
@@ -445,12 +431,12 @@ copy `.env`, `projects/`, and `skills/ppt-master/templates/local/` (if present).
 
 ## Related Docs
 
-- [Conversion Tools](./docs/conversion.md)
-- [Project Tools](./docs/project.md)
-- [SVG Pipeline Tools](./docs/svg-pipeline.md)
-- [PPTX Transition Core](./docs/pptx-transitions.md)
-- [Image Tools](./docs/image.md)
-- [Troubleshooting](./docs/troubleshooting.md)
-- [Skill Entry](../SKILL.md)
+- [Conversion Tools](./conversion.md)
+- [Project Tools](./project.md)
+- [SVG Pipeline Tools](./svg-pipeline.md)
+- [PPTX Transition Core](./pptx-transitions.md)
+- [Image Tools](./image.md)
+- [Troubleshooting](./troubleshooting.md)
+- [Skill Entry](../../SKILL.md)
 
 _Last updated: 2026-07-11_

@@ -268,9 +268,9 @@ slide's canonical notes.
 Import and export from the repository root:
 
 ```bash
-python3 skills/ppt-master/scripts/pptx_to_svg.py source.pptx \
+python3 scripts/pptx_to_svg.py source.pptx \
   -o /path/to/workspace --inheritance-mode both --roundtrip
-python3 skills/ppt-master/scripts/svg_to_pptx.py /path/to/workspace \
+python3 scripts/svg_to_pptx.py /path/to/workspace \
   --roundtrip -o /path/to/output.pptx
 ```
 
@@ -349,11 +349,10 @@ authoring guidance in
 
 Run this manual smoke from the repository root after changing
 `shape_boolean_svg.py`, preset geometry, path conversion, or custom-geometry
-import/export. It uses only a gitignored `projects/_smoke_*` workspace and the
-inline-smoke convention from [`code-style.md`](../../../../docs/rules/code-style.md)
-§11; do not turn it into a test file or example deck.
+import/export. The inline fixture uses a gitignored `projects/_smoke_*` workspace.
 
 ```bash
+mkdir -p projects
 python3 - <<'PY'
 import re
 import subprocess
@@ -366,7 +365,7 @@ from xml.etree import ElementTree as ET
 import pathops
 
 project = Path(tempfile.mkdtemp(prefix="_smoke_shape_boolean_", dir="projects"))
-scripts = Path("skills/ppt-master/scripts")
+scripts = Path("scripts")
 svg_output = project / "svg_output"
 svg_output.mkdir()
 (project / "spec_lock.md").write_text(
@@ -779,8 +778,8 @@ skeleton by default (kind `deck`; choose `--kind layout` for a neutral Layout
 publication). The skeleton records canvas, source slide count, Master/Layout keys,
 picker names, slots, and a Source Preservation Map. Identity and design prose
 remain TODOs; finish them before registration. Resolved workspaces under
-`skills/ppt-master/templates/<kind_dir>/` (built-in) or
-`skills/ppt-master/templates/local/<kind_dir>/` (personal) use `templates/design_spec.md`;
+`templates/<kind_dir>/` (built-in) or
+`templates/local/<kind_dir>/` (personal) use `templates/design_spec.md`;
 all other workspaces use `templates/design_spec.<kind>.TODO.md`, even when their
 `templates/` is empty. The `spec_skeleton` receipt records that path.
 See [template-tools.md](template-tools.md#mirror-publication). This validator/publisher is for Type A mirror,
@@ -901,7 +900,7 @@ language and Cambria Math. LaTeX can be compile-checked before any SVG is
 written, so an unsupported command is caught at planning time:
 
 ```bash
-python3 -c "import sys; sys.path.insert(0, 'skills/ppt-master/scripts'); from svg_to_pptx.native_objects.formula_compiler import compile_latex_to_omml as c; c(sys.argv[1])" '\frac{a}{b} \int_0^T e^{-i\omega t}\, dt'
+python3 -c "import sys; sys.path.insert(0, 'scripts'); from svg_to_pptx.native_objects.formula_compiler import compile_latex_to_omml as c; c(sys.argv[1])" '\frac{a}{b} \int_0^T e^{-i\omega t}\, dt'
 ```
 
 Matrices, multiline derivations, and other high-structure expressions remain

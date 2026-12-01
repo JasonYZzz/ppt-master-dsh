@@ -15,7 +15,7 @@ PowerPoint package objects are compilation targets, not kinds: Theme values and 
 
 New workspaces enter [`Create Template`](../workflows/create-template.md), which dispatches exactly one child ([`Create Brand`](../workflows/create-template/create-brand.md), [`Create Style`](../workflows/create-template/create-style.md), [`Create Layout`](../workflows/create-template/create-layout.md), [`Create Deck`](../workflows/create-template/create-deck.md)). Selection and installation follow [`routing.md`](../workflows/routing.md) §7 and [`apply-template-workspace`](../workflows/stages/apply-template-workspace.md).
 
-Official workspaces live in `templates/<kind_dir>/<id>/` with tracked indexes above. Create Template defaults to Git-ignored `templates/local/<kind_dir>/<id>/` and its local `<kind_dir>_index.json`. Only built-in maintenance uses `--builtin`; see [`template-tools.md`](../scripts/docs/template-tools.md#register_templatepy).
+Official workspaces live in `templates/<kind_dir>/<id>/` with tracked indexes above. Create Template defaults to Git-ignored `templates/local/<kind_dir>/<id>/` and its local `<kind_dir>_index.json`. Only built-in maintenance uses `--builtin`; see [`template-tools.md`](../docs/tools/template-tools.md#register_templatepy).
 
 ## Orthogonal contracts
 
@@ -47,7 +47,7 @@ Never use these axes as synonyms or expose them as a mode matrix; a mirror-creat
 
 ## Visualization Templates
 
-Page-local Shape-first catalog families, not kinds: Chart — value-driven geometry (33), planning map [`chart-vocabulary.md`](./charts/chart-vocabulary.md), index [`charts_index.json`](./charts/charts_index.json); Table — row × column fact grid (6), [`table-vocabulary.md`](./tables/table-vocabulary.md), [`tables_index.json`](./tables/tables_index.json). [`VISUALIZATION_TEMPLATE_AUTHORING.md`](./VISUALIZATION_TEMPLATE_AUTHORING.md) is the maintainer authoring contract. Qualitative Structure is a Slide-local Executor method, not a catalog; only Layout and Deck own reusable Master/Layout, page types, slots, and placeholders.
+Page-local Shape-first catalog families, not kinds: Chart — value-driven geometry (33), planning map [`chart-vocabulary.md`](./charts/chart-vocabulary.md), index [`charts_index.json`](./charts/charts_index.json); Table — row × column fact grid (6), [`table-vocabulary.md`](./tables/table-vocabulary.md), [`tables_index.json`](./tables/tables_index.json). [chart and table template authoring](../docs/tools/visualization-template-authoring.md) is the maintainer authoring contract. Qualitative Structure is a Slide-local Executor method, not a catalog; only Layout and Deck own reusable Master/Layout, page types, slots, and placeholders.
 
 ## Icon Library
 

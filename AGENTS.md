@@ -2,8 +2,8 @@
 
 ## Project Structure
 
-- `SKILL.md` is the DeepSeek Harness (DSH) skill entry point. `workflows/` defines the presentation workflow, and `references/` contains host playbooks and design guidance.
-- `scripts/` contains the Python tools for source conversion, slide validation, and editable PPTX export. `scripts/surface/cli.py` is the plugin’s JSON-over-stdio entry point. See `scripts/docs/host-dsh.md` for the contract.
+- `SKILL.md` is the DeepSeek Harness (DSH) skill entry point. `workflows/` defines the presentation workflow, and `references/` contains host playbooks and design guidance. Start at `docs/README.md` for the technical guides and design records.
+- `scripts/` contains the Python tools for source conversion, slide validation, and editable PPTX export. `scripts/surface/cli.py` is the plugin’s JSON-over-stdio entry point. See `docs/dsh/host-contract.md` for the contract.
 - `host/dsh/` contains the plugin. Its host adapter lives in `index.js` and `lib/`, and its React cards live in `src/`. Tests live in `scripts/tests/` and `host/dsh/test/`.
 - `templates/` contains reusable slide assets. `assets/template-covers/` contains bundled template previews.
 

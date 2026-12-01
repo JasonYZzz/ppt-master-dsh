@@ -54,4 +54,4 @@ The Stage-2 card carries the design direction, reading mode, page count, image s
 
 ## Adding a playbook
 
-A new host needs its own adapter; the skill side is one command entry, [`host-dsh.md`](../scripts/docs/host-dsh.md). Keep three invariants: the model never builds the confirmation payload, every receipt comes from the skill's validation, and the page branch stays the documented fallback.
+A new host needs its own adapter. The [DSH host protocol](../docs/dsh/host-contract.md) documents the shared command entry. Keep three invariants: the model never builds the confirmation payload, every receipt comes from the skill's validation, and the page branch stays the documented fallback.

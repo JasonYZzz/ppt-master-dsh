@@ -27,7 +27,7 @@ Dependencies:
     Pillow, numpy
 
 See workflows/profiles/image-to-pptx.md for when each command runs and
-scripts/docs/image.md for thresholds and outputs.
+docs/tools/image.md for thresholds and outputs.
 """
 
 from __future__ import annotations

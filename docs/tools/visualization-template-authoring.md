@@ -12,7 +12,7 @@ page-local Visualization 模板库；模板负责数据编码或单元格关系�
 | `table` | 行 × 列事实网格 | 行头与列头共同寻址一个单元格事实；合并、对齐和边界保持该交点关系 |
 
 **硬规则——Structure 是一种方法，不是目录**：定性顺序、层级、角色、
-分区和关系由 [`executor-structure.md`](../references/executor-structure.md) 在当前页面
+分区和关系由 [`executor-structure.md`](../../references/executor-structure.md) 在当前页面
 现场构形，不登记固定 `structure/<key>`、SVG roster 或 index。Default 和 Quick 都先
 判断页面真实信息模型；需要定性拓扑时都必须采用这套 Structure 方法。删除 catalog
 只删除固定示例，不删除 Quick 或 Default 的 Structure 能力。
@@ -20,7 +20,7 @@ page-local Visualization 模板库；模板负责数据编码或单元格关系�
 **硬规则——Visualization 不是 Layout**：Chart/Table 模板和运行时 Structure
 都不拥有 `data-pptx-master`、`data-pptx-layout`、`data-pptx-layer` 或
 `data-pptx-placeholder`。跨页 Master/Layout、page type、slot geometry 和
-placeholder 合同属于 [`layouts/`](./layouts/) 或 [`decks/`](./decks/) workspace；
+placeholder 合同属于 [`layouts/`](../../templates/layouts/) 或 [`decks/`](../../templates/decks/) workspace；
 两者共存时，仅由 Layout 覆盖 Deck 的结构分段。
 
 ## 0. 上游规范
@@ -29,10 +29,10 @@ placeholder 合同属于 [`layouts/`](./layouts/) 或 [`decks/`](./decks/) works
 
 | 合同 | 权威文件 |
 |---|---|
-| 通用 SVG | [`shared-standards.md`](../references/shared-standards.md) |
-| 效果与兼容输入 | [`svg-effects.md`](../references/svg-effects.md) |
-| Native Chart/Table | [`native-data-interface.md`](../references/native-data-interface.md) |
-| 画布格式 | [`canvas-formats.md`](../references/canvas-formats.md) |
+| 通用 SVG | [`shared-standards.md`](../../references/shared-standards.md) |
+| 效果与兼容输入 | [`svg-effects.md`](../../references/svg-effects.md) |
+| Native Chart/Table | [`native-data-interface.md`](../../references/native-data-interface.md) |
+| 画布格式 | [`canvas-formats.md`](../../references/canvas-formats.md) |
 
 **禁止——重复定义第二套 SVG 规范**：不在本指南复述或放宽上游语法。发生冲突时以上游权威文件为准。
 
@@ -272,12 +272,12 @@ Pie、Donut、Radar 使用对应中心和半径格式。该注释是工具输入
 
 Catalog 模板本身只有一个主 Chart，可保留上述 unscoped marker 与
 `id="chartArea"`。Executor 在项目页面组合多个已验证 Chart 对象时，改用
-[`executor-chart.md`](../references/executor-chart.md) 定义的 semantic object key
+[`executor-chart.md`](../../references/executor-chart.md) 定义的 semantic object key
 和 scoped marker；不能在同一 SVG 中复制多个 `chartArea` id。
 
 ### 6.2 Native Chart/Table
 
-**硬规则**：只有 [`native-data-interface.md`](../references/native-data-interface.md) 支持的真实 Chart 或纯文本 Table 使用 replacement marker。JSON metadata 与可见 fallback 必须表达同一份数据。运行时构建的 Structure 永远不使用 Chart/Table replacement marker。
+**硬规则**：只有 [`native-data-interface.md`](../../references/native-data-interface.md) 支持的真实 Chart 或纯文本 Table 使用 replacement marker。JSON metadata 与可见 fallback 必须表达同一份数据。运行时构建的 Structure 永远不使用 Chart/Table replacement marker。
 
 ```xml
 <g id="line-chart"
@@ -449,12 +449,12 @@ Table；日期或持续时间决定 `x`/`width` 的排期是 `chart/gantt_chart`
 
 ```bash
 # 单文件 SVG 合同
-python3 skills/ppt-master/scripts/svg_quality_checker.py \
-  skills/ppt-master/templates/<family-directory>/<key>.svg \
+python3 scripts/svg_quality_checker.py \
+  templates/<family-directory>/<key>.svg \
   --canonical-authoring
 
 # Canonical family/key
-python3 skills/ppt-master/scripts/visualization_recall.py validate \
+python3 scripts/visualization_recall.py validate \
   <family>/<key>
 
 # 作者态必须已紧凑；Checker 只读验证，不在检查后重写

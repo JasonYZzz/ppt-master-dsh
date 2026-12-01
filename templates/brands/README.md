@@ -22,4 +22,4 @@ Logo filenames are descriptive; `design_spec.md` §IV lists the exact `../images
 
 ## Discovery index
 
-Official `templates/brands/<brand_id>/` workspaces use tracked [`brands_index.json`](./brands_index.json), mapping `brand_id → { summary, primary_color }`. Create Template defaults to Git-ignored `templates/local/brands/<brand_id>/`; `register_template.py <brand_id> --kind brand` updates its local `brands_index.json`. Use `--builtin` only for official maintenance ([`template-tools.md`](../../scripts/docs/template-tools.md#register_templatepy)).
+Official `templates/brands/<brand_id>/` workspaces use tracked [`brands_index.json`](./brands_index.json), mapping `brand_id → { summary, primary_color }`. Create Template defaults to Git-ignored `templates/local/brands/<brand_id>/`; `register_template.py <brand_id> --kind brand` updates its local `brands_index.json`. Use `--builtin` only for official maintenance ([`template-tools.md`](../../docs/tools/template-tools.md#register_templatepy)).

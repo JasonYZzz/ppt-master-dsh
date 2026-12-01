@@ -3,7 +3,7 @@
 PPT Master - Spec Review Storage
 
 Serialize annotation transactions and stage lossless edits of one Design Spec.
-See scripts/docs/spec_review.md for the sidecars and HTTP contract.
+See docs/tools/spec_review.md for the sidecars and HTTP contract.
 
 Usage:
     Import ReviewStore from this module.

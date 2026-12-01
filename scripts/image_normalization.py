@@ -14,7 +14,7 @@ Examples:
 Dependencies:
     Pillow
 
-See scripts/docs/image.md for the slicing and image-treatment contracts.
+See docs/tools/image.md for the slicing and image-treatment contracts.
 """
 
 from typing import Optional

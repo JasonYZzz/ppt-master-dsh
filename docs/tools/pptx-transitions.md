@@ -193,8 +193,8 @@ never reads `templates/sounds/` or resolves library ids.
 Inspect the exact contract, including compatibility desugaring:
 
 ~~~bash
-python3 skills/ppt-master/scripts/pptx_animations.py --describe-transition page_curl
-python3 skills/ppt-master/scripts/pptx_animations.py --describe-transition diamond
+python3 scripts/pptx_animations.py --describe-transition page_curl
+python3 scripts/pptx_animations.py --describe-transition diamond
 ~~~
 
 Read-back reports the canonical native effect, its complete effective options,

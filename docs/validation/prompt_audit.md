@@ -4,6 +4,11 @@
 
 ## Run
 
+The audit manifest uses the upstream monorepo layout. To audit this standalone
+project with it, place a copy of the checkout at `skills/ppt-master/` inside the
+audit workspace and run from that workspace root. The manifest also expects
+the monorepo's root `AGENTS.md` as part of its audit corpus.
+
 ```bash
 python3 skills/ppt-master/scripts/prompt_audit.py            # text summary
 python3 skills/ppt-master/scripts/prompt_audit.py --json     # stable JSON report

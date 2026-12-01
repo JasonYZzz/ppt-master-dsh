@@ -18,7 +18,7 @@ For a narrated deck, generate the trace from the narrated export so its offsets
 and slide advances include the final audio timing:
 
 ```bash
-python3 skills/ppt-master/scripts/svg_to_pptx.py <project_path> \
+python3 scripts/svg_to_pptx.py <project_path> \
   --recorded-narration audio \
   --conversion-trace \
   -o <project_path>/validation/video_motion_source.pptx
@@ -27,7 +27,7 @@ python3 skills/ppt-master/scripts/svg_to_pptx.py <project_path> \
 Then build the motion plan:
 
 ```bash
-python3 skills/ppt-master/scripts/video_motion_plan.py \
+python3 scripts/video_motion_plan.py \
   <project_path>/validation/video_motion_source.trace.json \
   -o <project_path>/validation/video_motion_plan.json \
   --style adaptive \

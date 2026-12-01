@@ -2,7 +2,7 @@
 """PPT Master - OpenAI Realtime Narration Backend
 
 Generate a validated, audio-only WAV for one spoken note. See
-scripts/docs/narration.md for the protocol and transcript-check boundary.
+docs/tools/narration.md for the protocol and transcript-check boundary.
 
 Usage:
     Use through notes_to_audio.py --provider openai --voice-id <voice>.

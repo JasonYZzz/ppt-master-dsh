@@ -6,7 +6,7 @@ document metadata. It uses only temporary files and does not add an automated
 test suite.
 
 ```bash
-PYTHONPATH="skills/ppt-master/scripts:skills/ppt-master/scripts/confirm_ui" python3 - <<'PY'
+PYTHONPATH="scripts:scripts/confirm_ui" python3 - <<'PY'
 import json
 import zipfile
 from pathlib import Path
@@ -164,7 +164,8 @@ with TemporaryDirectory(prefix="ppt-master-multilingual-smoke-") as tmp:
 
         slide_xml, *_ = convert_svg_to_slide_shapes(
             svg,
-            index,
+            resource_root=root,
+            slide_num=index,
             verbose=False,
             primary_language=language,
         )
@@ -184,11 +185,13 @@ with TemporaryDirectory(prefix="ppt-master-multilingual-smoke-") as tmp:
         )
         ascii_xml, *_ = convert_svg_to_slide_shapes(
             ascii_svg,
-            index + 20,
+            resource_root=root,
+            slide_num=index + 20,
             verbose=False,
             primary_language=language,
         )
-        assert f'lang="{language}"' in ascii_xml
+        ascii_language = "es-ES" if language == "es-ES" else "en-US"
+        assert f'lang="{ascii_language}"' in ascii_xml
         assert 'rtl="1"' not in ascii_xml
         assert "<a:rtl val=\"1\"/>" not in ascii_xml
 
@@ -248,6 +251,7 @@ with TemporaryDirectory(prefix="ppt-master-multilingual-smoke-") as tmp:
         assert create_pptx_with_native_svg(
             [svg],
             output,
+            resource_root=root,
             canvas_format="ppt169",
             verbose=False,
             transition=None,
@@ -265,9 +269,10 @@ with TemporaryDirectory(prefix="ppt-master-multilingual-smoke-") as tmp:
                 "ppt/notesSlides/notesSlide1.xml"
             ).decode("utf-8")
             core = archive.read("docProps/core.xml").decode("utf-8")
-            assert f'lang="{language}"' in packaged_slide
-            assert f'lang="{language}"' in packaged_notes
-            assert f"<dc:language>{language}</dc:language>" in core
+            office_language = "zh-CN" if language == "zh-Hans" else language
+            assert f'lang="{office_language}"' in packaged_slide
+            assert f'lang="{office_language}"' in packaged_notes
+            assert f"<dc:language>{office_language}</dc:language>" in core
         assert len(Presentation(str(output)).slides) == 1
 
     # A legacy lock with no language field keeps the previous per-run path.
@@ -283,6 +288,7 @@ with TemporaryDirectory(prefix="ppt-master-multilingual-smoke-") as tmp:
     assert create_pptx_with_native_svg(
         [legacy_svg],
         legacy_output,
+        resource_root=root,
         canvas_format="ppt169",
         verbose=False,
         transition=None,

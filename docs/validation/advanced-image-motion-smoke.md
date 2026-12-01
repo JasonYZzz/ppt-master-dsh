@@ -3,10 +3,8 @@
 Run this manual smoke from the repository root after changing nested image
 crop finalization, native picture export, deterministic Morph pairing, authored
 PowerPoint presets, or their planning contracts. It builds one temporary
-two-slide project under the gitignored `projects/_smoke_*` namespace and follows
-the inline-smoke convention from
-[`code-style.md`](../../../../docs/rules/code-style.md) §11; do not turn it into
-a test file or public example deck.
+two-slide project under the gitignored `projects/_smoke_*` namespace. Run the
+inline fixture as a maintenance check.
 
 The fixture deliberately closes the full planning and execution chain:
 
@@ -20,6 +18,7 @@ The fixture deliberately closes the full planning and execution chain:
   Executor-local native preset discovery and export.
 
 ```bash
+mkdir -p projects
 python3 - <<'PY'
 import base64
 import io
@@ -40,7 +39,7 @@ project = Path(
         dir="projects",
     )
 )
-scripts = Path("skills/ppt-master/scripts")
+scripts = Path("scripts")
 images = project / "images"
 svg_output = project / "svg_output"
 images.mkdir()
@@ -148,6 +147,7 @@ preset = (
 - **Title**: Overview crop state
 - **Core message**: One source can support independent native picture objects.
 - **Content**: Show the wide crop and shaped detail together.
+- **Relationships**: none
 - **Images**: Use `scene.png` for both visible crop objects.
 - **Motion suggestion**: Continue the primary crop into Slide 02 as one deterministic Morph object.
 
@@ -158,6 +158,7 @@ preset = (
 - **Title**: Detail crop state
 - **Core message**: Morph identity is independent from the picture crop geometry.
 - **Content**: Move and zoom the primary crop while preserving the shared source.
+- **Relationships**: none
 - **Images**: Reuse `scene.png`; do not generate or replace the source.
 - **Motion suggestion**: Pair the primary crop with Slide 01 and use Morph by object.
 
@@ -205,7 +206,8 @@ preset = (
 ## pptx_structure
 - mode: flat
 ## forbidden
-- Unsupported SVG constructs
+- `mask`, `<style>`, `class`, external CSS, `<foreignObject>`, `textPath`, `@font-face`, `<animate*>`, `<set>`, `<script>` / event attributes, `<iframe>`
+- HTML named entities in text; write typography as raw Unicode and escape XML reserved characters
 """,
     encoding="utf-8",
 )
@@ -247,8 +249,8 @@ slide_2 = """<svg xmlns="http://www.w3.org/2000/svg"
   </defs>
   <rect id="background" data-pptx-role="background"
     x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
-  <g id="hero-detail" data-pptx-bounds="0 0 1280 720">
-    <svg id="detail-crop" x="0" y="0" width="1280" height="720"
+  <g id="hero-detail" data-pptx-bounds="60 80 700 540">
+    <svg id="detail-crop" x="60" y="80" width="700" height="540"
       viewBox="0.15 0.1 0.36 0.36"
       preserveAspectRatio="none" overflow="hidden">
       <image href="../images/scene.png" x="0" y="0" width="1" height="1"

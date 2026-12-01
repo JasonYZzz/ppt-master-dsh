@@ -34,7 +34,7 @@ GIF output (single-image CLI only):
   N=2-8 is always billed as an 8-cell sheet; fewer frames at the same size
   do not cost less. image_size still selects quality. Output is saved
   unchanged as .gif; OPENAI_OUTPUT_FORMAT must be unset or gif, and
-  OPENAI_OUTPUT_COMPRESSION must be unset. See scripts/docs/image.md.
+  OPENAI_OUTPUT_COMPRESSION must be unset. See docs/tools/image.md.
 
 Dependencies:
   pip install requests Pillow

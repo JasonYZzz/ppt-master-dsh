@@ -81,7 +81,7 @@ Use catalog IDs for `visual_style_override` and `rendering_override`. With AI en
 
 Unknown fields are refused. `generation_mode: "split"` or `refine_spec: true` forces `design_spec_depth: "complete"`, as on the page.
 
-**Scope.** The projection serves the canonical recommendation shape that the server's Stage-2 gate already requires ([`confirm_ui.md`](./confirm_ui.md)): exactly three complete `design_directions` candidates and `recommend.*` ids. A legacy shape is refused with a message, never guessed. The equivalence is pinned by `tests/test_selection_projection.py`, which drives the real page in a browser and compares what it persists with what the projection persists.
+**Scope.** The projection serves the canonical recommendation shape that the server's Stage-2 gate already requires ([`confirm_ui.md`](../tools/confirm_ui.md)): exactly three complete `design_directions` candidates and `recommend.*` ids. A legacy shape is refused with a message, never guessed. The equivalence is pinned by `tests/test_selection_projection.py`, which drives the real page in a browser and compares what it persists with what the projection persists.
 
 ## Receipts and provenance
 

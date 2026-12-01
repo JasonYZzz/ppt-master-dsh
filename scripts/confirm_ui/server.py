@@ -13,7 +13,7 @@ This is the default confirmation surface. The chat fallback is used only when
 the user explicitly requests chat-only confirmation or the browser launch
 fails; it preserves the same staged semantics.
 
-See scripts/docs/confirm_ui.md for the round-trip data contract and schema.
+See docs/tools/confirm_ui.md for the round-trip data contract and schema.
 
 Usage:
     python3 scripts/confirm_ui/server.py <project_dir>

@@ -14,7 +14,7 @@ import tempfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-scripts = Path("skills/ppt-master/scripts").resolve()
+scripts = Path("scripts").resolve()
 sys.path.insert(0, str(scripts))
 
 from pptx_to_svg.color_resolver import ColorPalette
@@ -79,9 +79,9 @@ native_gradient = ET.fromstring(
 )[0]
 restored = resolve_fill(native_gradient, None)
 assert 'cx="0.5" cy="0.5" r="0.5" fx="0.8" fy="0.2"' in restored.defs[0]
-assert '<a:fillToRect l="80000" t="20000" r="20000" b="80000"/>' in (
-    build_gradient_fill(ET.fromstring(restored.defs[0]))
-)
+roundtripped = ET.fromstring(build_gradient_fill(ET.fromstring(restored.defs[0])))
+focus = roundtripped.find(".//{*}fillToRect")
+assert focus.attrib == {"l": "80000", "t": "20000", "r": "20000", "b": "80000"}
 radial.set("fx", "0")
 radial.set("fy", "0")
 outside_focus_errors = project_gradient_errors(valid)
@@ -130,7 +130,7 @@ with tempfile.TemporaryDirectory(prefix="ppt-master-gradient-smoke-") as tmp:
         encoding="utf-8",
     )
     trace = []
-    slide_xml, *_ = convert_svg_to_slide_shapes(source, trace_out=trace)
+    slide_xml, *_ = convert_svg_to_slide_shapes(source, resource_root=source.parent, trace_out=trace)
 assert slide_xml.count("<p:bg>") == 1
 assert "<a:gradFill>" in slide_xml
 assert trace[0]["summary"]["promoted_backgrounds"] == 1
@@ -185,7 +185,7 @@ with tempfile.TemporaryDirectory(prefix="ppt-master-mask-smoke-") as tmp:
         checked = checker.check_file(str(source))
         assert any("mask" in error.lower() for error in checked["errors"])
         try:
-            convert_svg_to_slide_shapes(source)
+            convert_svg_to_slide_shapes(source, resource_root=source.parent)
         except SvgNativeConversionError as exc:
             assert "invalid project mask" in str(exc)
         else:
@@ -224,7 +224,7 @@ with tempfile.TemporaryDirectory(prefix="ppt-master-icon-mask-smoke-") as tmp:
         for error in checked["errors"]
     )
     try:
-        convert_svg_to_slide_shapes(source)
+        convert_svg_to_slide_shapes(source, resource_root=project)
     except SvgNativeConversionError as exc:
         assert "invalid project mask" in str(exc)
     else:

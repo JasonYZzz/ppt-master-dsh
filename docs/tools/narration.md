@@ -1,6 +1,6 @@
 # Narration Tools
 
-Tool behavior behind the [`generate-audio`](../../workflows/stages/generate-audio.md) stage: `notes_to_audio.py`, `narration_sync.py`, the narrated `svg_to_pptx.py` export, `powerpoint_video.py`, `video_sound_mix.py`, and `video_subtitles.py`. The stage owns when each runs and what the user confirms; this page owns what the tools do. Model and audio-parameter recommendations live in [`docs/audio-narration.md`](../../../../docs/audio-narration.md).
+This guide covers `notes_to_audio.py`, `narration_sync.py`, the narrated `svg_to_pptx.py` export, `powerpoint_video.py`, `video_sound_mix.py`, and `video_subtitles.py`. See the [generate-audio stage](../../workflows/stages/generate-audio.md) for when to run each tool and what the user confirms.
 
 ## Prerequisites
 
@@ -11,14 +11,14 @@ Tool behavior behind the [`generate-audio`](../../workflows/stages/generate-audi
 ## `notes_to_audio.py`
 
 ```bash
-python3 skills/ppt-master/scripts/notes_to_audio.py --list-voices --locale <locale>              # edge
-python3 skills/ppt-master/scripts/notes_to_audio.py --provider <elevenlabs|minimax|qwen|cosyvoice|openai> --list-voices
-python3 skills/ppt-master/scripts/notes_to_audio.py <project_path> --voice <ShortName> --rate=<rate> [--pitch=<pitch>] [--volume=<volume>] [--concurrency <N>]
-python3 skills/ppt-master/scripts/notes_to_audio.py <project_path> --provider elevenlabs --voice-id <id> --elevenlabs-model eleven_multilingual_v2
-python3 skills/ppt-master/scripts/notes_to_audio.py <project_path> --provider minimax --voice-id <id> --minimax-model speech-2.8-hd
-python3 skills/ppt-master/scripts/notes_to_audio.py <project_path> --provider qwen --voice-id <voice> --qwen-model qwen3-tts-flash --qwen-language-type Chinese
-python3 skills/ppt-master/scripts/notes_to_audio.py <project_path> --provider cosyvoice --voice-id <voice> --cosyvoice-model cosyvoice-v3-flash [--cosyvoice-audio-only]
-python3 skills/ppt-master/scripts/notes_to_audio.py <project_path> --provider openai --voice-id marin --openai-model gpt-realtime-2.1-mini --openai-speed 1
+python3 scripts/notes_to_audio.py --list-voices --locale <locale>              # edge
+python3 scripts/notes_to_audio.py --provider <elevenlabs|minimax|qwen|cosyvoice|openai> --list-voices
+python3 scripts/notes_to_audio.py <project_path> --voice <ShortName> --rate=<rate> [--pitch=<pitch>] [--volume=<volume>] [--concurrency <N>]
+python3 scripts/notes_to_audio.py <project_path> --provider elevenlabs --voice-id <id> --elevenlabs-model eleven_multilingual_v2
+python3 scripts/notes_to_audio.py <project_path> --provider minimax --voice-id <id> --minimax-model speech-2.8-hd
+python3 scripts/notes_to_audio.py <project_path> --provider qwen --voice-id <voice> --qwen-model qwen3-tts-flash --qwen-language-type Chinese
+python3 scripts/notes_to_audio.py <project_path> --provider cosyvoice --voice-id <voice> --cosyvoice-model cosyvoice-v3-flash [--cosyvoice-audio-only]
+python3 scripts/notes_to_audio.py <project_path> --provider openai --voice-id marin --openai-model gpt-realtime-2.1-mini --openai-speed 1
 ```
 
 - **Roster preflight**: the notes roster comes from `svg_output/*.svg` on Generate projects or from `page_plan.json` / the identity roster on round-trip workspaces (copies inherit source notes). Every expected note must exist, be readable, and contain spoken text before any TTS request; exit code `2` returns the caller to notes generation. Narration text is read verbatim; only `# ...` heading lines are skipped.
@@ -52,7 +52,7 @@ OPENAI_TTS_BASE_URL=wss://api.openai.com/v1/realtime
 ```
 
 ```bash
-python3 skills/ppt-master/scripts/notes_to_audio.py <project_path> \
+python3 scripts/notes_to_audio.py <project_path> \
   --provider openai --voice-id marin \
   --openai-api-key-env OPENAI_TTS_API_KEY
 ```
@@ -66,9 +66,9 @@ python3 skills/ppt-master/scripts/notes_to_audio.py <project_path> \
 ## `narration_sync.py`
 
 ```bash
-python3 skills/ppt-master/scripts/narration_sync.py fingerprint <project_path>
-python3 skills/ppt-master/scripts/narration_sync.py animations <project_path> --narration-start-floor 0.8 --narration-padding 0.5 --force
-python3 skills/ppt-master/scripts/narration_sync.py subtitles <project_path> --pptx <final_narrated_pptx> --force
+python3 scripts/narration_sync.py fingerprint <project_path>
+python3 scripts/narration_sync.py animations <project_path> --narration-start-floor 0.8 --narration-padding 0.5 --force
+python3 scripts/narration_sync.py subtitles <project_path> --pptx <final_narrated_pptx> --force
 ```
 
 - `animations` deep-copies read-only `animations.json` to `narration_animations.json`, preserving transitions, effects, durations, order, and explicit `effect: none`, and changes only the derived trigger/delay values needed for click-free playback. `<project_path>/narration_timing.json` maps each animated content group (not each effect row) to the 1-based SRT `cue` that speaks about it; for `effects[]` the cue anchors the group's first active row and later rows keep global order and relative delay; an omitted `cue` keeps the group's canonical relative delay. The file is fingerprinted to the ordered SRT set (`srt_sha256`, from the `fingerprint` subcommand); reuse a complete current mapping when fingerprint and group semantics remain valid, rebuild only affected pages otherwise. Without a timing sidecar the command maps groups positionally (group N → cue N) and warns when later objects may reveal during an earlier topic — treat that warning as required repair. The command may read an affected SVG page to resolve structural group order for a sparse sidecar; it never edits SVG, notes, or `animations.json`.
@@ -87,7 +87,7 @@ python3 skills/ppt-master/scripts/narration_sync.py subtitles <project_path> --p
 ## Narrated `svg_to_pptx.py` export
 
 ```bash
-python3 skills/ppt-master/scripts/svg_to_pptx.py <project_path> --recorded-narration audio --narration-start-floor 0.8 --narration-padding 0.5 --inherit-motion-from "<base_postflight_report>"
+python3 scripts/svg_to_pptx.py <project_path> --recorded-narration audio --narration-start-floor 0.8 --narration-padding 0.5 --inherit-motion-from "<base_postflight_report>"
 #   [--animation-config animations.json]  canonical narration-independent motion
 #   [--no-animations]                     explicit all-motion-off
 #   [--quick-generate --with-notes]       Quick projects
@@ -103,8 +103,8 @@ python3 skills/ppt-master/scripts/svg_to_pptx.py <project_path> --recorded-narra
 ## `powerpoint_video.py`
 
 ```bash
-python3 skills/ppt-master/scripts/powerpoint_video.py --check
-python3 skills/ppt-master/scripts/powerpoint_video.py <final_narrated_pptx> -o <raw_powerpoint_video.mp4>
+python3 scripts/powerpoint_video.py --check
+python3 scripts/powerpoint_video.py <final_narrated_pptx> -o <raw_powerpoint_video.mp4>
 ```
 
 Opens the final narrated PPTX in local Windows PowerPoint, requests the native encoder with recorded timings and narrations, and polls `CreateVideoStatus` until success, failure, or timeout — synchronous to its caller. It preserves the native visual-animation and narration path but does not reliably write transition or object-animation sounds into the MP4 audio track. A native-export failure leaves the narrated PPTX as a successful upstream artifact; do not regenerate audio or the PPTX unless their own validation failed.
@@ -112,7 +112,7 @@ Opens the final narrated PPTX in local Windows PowerPoint, requests the native e
 ## `video_sound_mix.py`
 
 ```bash
-python3 skills/ppt-master/scripts/video_sound_mix.py <project_path> --pptx <final_narrated_pptx> --trace <final_narrated_trace> --video <raw_powerpoint_video.mp4> -o <final_mixed_video.mp4> --stem-output <final_sfx_stem.wav> --report-output <sound_mix_report.json> --force
+python3 scripts/video_sound_mix.py <project_path> --pptx <final_narrated_pptx> --trace <final_narrated_trace> --video <raw_powerpoint_video.mp4> -o <final_mixed_video.mp4> --stem-output <final_sfx_stem.wav> --report-output <sound_mix_report.json> --force
 ```
 
 Cross-checks the final narrated trace against the PPTX read-back, extracts the exact embedded sound relationships, calibrates every page against the raw video's narration, renders a float SFX stem, and mixes it with narration at unity gain — transition cues about 35%, object cues about 25%, no `amix` normalization or ducking, a -1 dBFS peak limiter after the mix. The receipt must prove a non-silent stem, preserved video-stream hash, changed and present final audio, duration parity, non-clipping true peak, and correlation between the added audio component and the stem; a valid `animations.json` or OOXML package alone is not MP4 audio acceptance. Audio-only narration can still calibrate from its complete per-page tracks. A slideshow capture must never enter this tool.
@@ -120,7 +120,7 @@ Cross-checks the final narrated trace against the PPTX read-back, extracts the e
 ## `video_subtitles.py`
 
 ```bash
-python3 skills/ppt-master/scripts/video_subtitles.py <project_path> --video <final_delivery_video.mp4> --language <language> --force
+python3 scripts/video_subtitles.py <project_path> --video <final_delivery_video.mp4> --language <language> --force
 ```
 
 Force-aligns the narration text frozen in the page SRT set against the finished video's audio track with `stable-ts` — the mixed MP4 when mixing ran, the accepted capture when slideshow recording ran, otherwise the raw PowerPoint MP4. Long cues may be split for display here. Writes a same-stem external SRT without changing the MP4, notes, page SRT, or animation files; subtitles are never burned in.

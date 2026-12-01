@@ -45,7 +45,7 @@ def cover_data_url() -> str:
     return "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
 
 
-# Canonical recommendation shapes (see scripts/docs/confirm_ui.md).
+# Canonical recommendation shapes (see docs/tools/confirm_ui.md).
 STAGE1 = {
     "stage": "stage1", "lang": "zh", "primary_language": "zh-CN",
     "recommend": {"canvas": "ppt169"},

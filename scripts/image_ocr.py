@@ -23,7 +23,7 @@ Dependencies:
     Pillow; rapidocr + onnxruntime (optional, scan only: pip install rapidocr onnxruntime)
 
 See workflows/profiles/image-to-pptx.md for when each command runs and
-scripts/docs/image-ocr.md for the JSON layout and placement rules.
+docs/tools/image.md, section image_ocr.py, for the JSON layout and placement rules.
 """
 
 from __future__ import annotations

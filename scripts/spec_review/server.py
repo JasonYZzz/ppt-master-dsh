@@ -3,7 +3,7 @@
 PPT Master - Spec Review Server
 
 Serve a local Markdown review surface with staged edits and sidecar comments.
-See scripts/docs/spec_review.md for commands, APIs, and runtime files.
+See docs/tools/spec_review.md for commands, APIs, and runtime files.
 
 Usage:
     python3 scripts/spec_review/server.py <project_path> [--daemon]

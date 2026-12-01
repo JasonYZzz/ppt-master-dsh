@@ -389,7 +389,7 @@ element's own `style` attribute; PPT Master does not compute CSS cascade or
 custom properties. Root canvas authority remains the `viewBox`, regardless of
 root `<svg>` compatibility width/height values. The shared coordinate and
 geometry implementation is
-[`utils.py`](../svg_to_pptx/drawingml/utils.py).
+[`utils.py`](../../scripts/svg_to_pptx/drawingml/utils.py).
 
 ---
 
@@ -461,8 +461,8 @@ at 8 visible primitives.
 
 Section numbers mirror [`svg-effects.md`](../../references/svg-effects.md).
 The shared converter implementation for §§6.2–6.8 is
-[`utils.py`](../svg_to_pptx/drawingml/utils.py); paths use
-[`paths.py`](../svg_to_pptx/drawingml/paths.py).
+[`utils.py`](../../scripts/svg_to_pptx/drawingml/utils.py); paths use
+[`paths.py`](../../scripts/svg_to_pptx/drawingml/paths.py).
 
 ## §6.2 Color, alpha, and opacity
 

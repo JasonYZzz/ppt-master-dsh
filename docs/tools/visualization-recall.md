@@ -24,7 +24,7 @@ Describe one page's information shape with 3-8 concise English semantic tags.
 Translate source-language or industry terms into structural meaning first.
 
 ```bash
-python3 skills/ppt-master/scripts/visualization_recall.py recall \
+python3 scripts/visualization_recall.py recall \
   --page P03 \
   --tag "time series" \
   --tag "three metrics" \
@@ -65,7 +65,7 @@ Validate every selected reference before Default writes Design Spec §VII and
 `spec_lock.md page_visualizations`, or before Quick opens it for immediate use:
 
 ```bash
-python3 skills/ppt-master/scripts/visualization_recall.py validate \
+python3 scripts/visualization_recall.py validate \
   chart/line_chart table/record_table
 ```
 
@@ -75,7 +75,7 @@ to a registered SVG and `1` otherwise. New planning supplies canonical
 resolution explicitly; every key must resolve uniquely:
 
 ```bash
-python3 skills/ppt-master/scripts/visualization_recall.py validate \
+python3 scripts/visualization_recall.py validate \
   --legacy-bare pros_cons_chart
 ```
 

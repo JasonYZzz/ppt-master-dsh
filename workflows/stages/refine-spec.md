@@ -32,7 +32,7 @@ Present the one project `design_spec.md` and wait for explicit revision or appro
 python3 ${SKILL_DIR}/scripts/spec_review/server.py <project_path> --daemon
 ```
 
-Report the actual URL from the launch output (remote host: `--no-browser` plus port forwarding, [`spec_review.md`](../../scripts/docs/spec_review.md)) and tell the user in one short message: **Direct edit** rewrites one block of the same file on **Apply changes**; **Annotate** leaves a per-page or global comment for anything needing judgement and for every page added, dropped, or moved; return to chat to have comments applied or to approve. Then stop — never wait on the page; approval is given only in chat.
+Report the actual URL from the launch output (remote host: `--no-browser` plus port forwarding, [`spec_review.md`](../../docs/tools/spec_review.md)) and tell the user in one short message: **Direct edit** rewrites one block of the same file on **Apply changes**; **Annotate** leaves a per-page or global comment for anything needing judgement and for every page added, dropped, or moved; return to chat to have comments applied or to approve. Then stop — never wait on the page; approval is given only in chat.
 
 **Apply a review round** when the user returns from the page:
 

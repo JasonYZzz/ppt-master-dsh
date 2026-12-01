@@ -954,7 +954,7 @@
       "description": "Shared chart and table catalog-template authoring guidance; not a Generate runtime load.",
       "scope": "incremental",
       "files": [
-        "skills/ppt-master/templates/VISUALIZATION_TEMPLATE_AUTHORING.md",
+        "skills/ppt-master/docs/tools/visualization-template-authoring.md",
         "skills/ppt-master/templates/charts/README.md",
         "skills/ppt-master/templates/tables/README.md"
       ],
@@ -983,9 +983,9 @@
       "files": [
         "skills/ppt-master/workflows/stages/customize-animations.md",
         "skills/ppt-master/references/animations.md",
-        "skills/ppt-master/scripts/docs/pptx-animations.md",
-        "skills/ppt-master/scripts/docs/pptx-transitions.md",
-        "skills/ppt-master/scripts/docs/svg-pipeline.md"
+        "skills/ppt-master/docs/tools/pptx-animations.md",
+        "skills/ppt-master/docs/tools/pptx-transitions.md",
+        "skills/ppt-master/docs/tools/svg-pipeline.md"
       ],
       "max_tokens": 45000
     },
@@ -1001,7 +1001,7 @@
       "description": "Conditional resolved animation-to-video handoff contract.",
       "scope": "incremental",
       "files": [
-        "skills/ppt-master/scripts/docs/video-motion-plan.md"
+        "skills/ppt-master/docs/tools/video-motion-plan.md"
       ],
       "max_tokens": 1250
     },
@@ -1033,7 +1033,7 @@
       "description": "Conditional source-conversion and import compatibility reference. Ceiling raised after BUDGET_LOAD_SET reported 9144 tokens.",
       "scope": "incremental",
       "files": [
-        "skills/ppt-master/scripts/docs/conversion.md"
+        "skills/ppt-master/docs/tools/conversion.md"
       ],
       "max_tokens": 11000
     },
@@ -1041,7 +1041,7 @@
       "description": "Conditional troubleshooting reference for generation failures.",
       "scope": "incremental",
       "files": [
-        "skills/ppt-master/scripts/docs/troubleshooting.md"
+        "skills/ppt-master/docs/tools/troubleshooting.md"
       ],
       "max_tokens": 1000
     },
@@ -2043,7 +2043,7 @@
             {
               "path": "skills/ppt-master/workflows/routing.md",
               "role": "consumer",
-              "fingerprint": "b3ea6e828373",
+              "fingerprint": "1cf358a48b44",
               "reason": "This consumer needs the field contract for deterministic execution."
             }
           ]
@@ -2291,7 +2291,7 @@
       ]
     },
     {
-      "source": "skills/ppt-master/scripts/docs/confirm_ui.md",
+      "source": "skills/ppt-master/docs/tools/confirm_ui.md",
       "fields": [
         "image_ai_path"
       ],
@@ -2342,19 +2342,39 @@
         "reason": "Legacy tombstone and archived presets; _index.md forbids loading them in current generation."
       },
       {
-        "glob": "skills/ppt-master/scripts/README.md",
+        "glob": "skills/ppt-master/docs/tools/README.md",
         "reason": "Script inventory for maintainers; not loaded by generation roles."
       },
       {
-        "glob": "skills/ppt-master/scripts/docs/project.md",
+        "glob": "skills/ppt-master/docs/README.md",
+        "reason": "Documentation navigation for repository readers."
+      },
+      {
+        "glob": "skills/ppt-master/docs/design/*.md",
+        "reason": "Product notes, implementation plans, and historical acceptance records for maintainers."
+      },
+      {
+        "glob": "skills/ppt-master/docs/dsh/installation.md",
+        "reason": "DSH installation and development guide for maintainers."
+      },
+      {
+        "glob": "skills/ppt-master/docs/dsh/host-contract.md",
+        "reason": "Adapter implementation reference; DSH generation follows the host playbook."
+      },
+      {
+        "glob": "skills/ppt-master/host/dsh/README.md",
+        "reason": "Packaged plugin entry pointing to the standalone documentation."
+      },
+      {
+        "glob": "skills/ppt-master/docs/tools/project.md",
         "reason": "Maintainer command reference; route steps carry the required project commands."
       },
       {
-        "glob": "skills/ppt-master/scripts/docs/prompt_audit.md",
+        "glob": "skills/ppt-master/docs/validation/prompt_audit.md",
         "reason": "Maintainer-only documentation for this audit tool."
       },
       {
-        "glob": "skills/ppt-master/scripts/docs/image.md",
+        "glob": "skills/ppt-master/docs/tools/image.md",
         "reason": "Standalone image-tool command reference; generation roles load the owning image contracts directly, and its formula renderer section is legacy-only."
       },
       {
@@ -2366,27 +2386,27 @@
         "reason": "Machine registry consumed by visualization validation and optional recall; planning roles load table-vocabulary.md instead."
       },
       {
-        "glob": "skills/ppt-master/scripts/docs/mask-gradient-smoke.md",
+        "glob": "skills/ppt-master/docs/validation/mask-gradient-smoke.md",
         "reason": "Maintainer-only executable smoke; never loaded by generation roles."
       },
       {
-        "glob": "skills/ppt-master/scripts/docs/advanced-image-motion-smoke.md",
+        "glob": "skills/ppt-master/docs/validation/advanced-image-motion-smoke.md",
         "reason": "Maintainer-only executable image-and-motion smoke; never loaded by generation roles."
       },
       {
-        "glob": "skills/ppt-master/scripts/docs/multilingual-text-smoke.md",
+        "glob": "skills/ppt-master/docs/validation/multilingual-text-smoke.md",
         "reason": "Maintainer-only executable multilingual export smoke; never loaded by generation roles."
       },
       {
-        "glob": "skills/ppt-master/scripts/docs/update_spec.md",
+        "glob": "skills/ppt-master/docs/tools/update_spec.md",
         "reason": "Maintainer command reference for an optional helper script."
       },
       {
-        "glob": "skills/ppt-master/scripts/docs/chart-recall.md",
+        "glob": "skills/ppt-master/docs/tools/chart-recall.md",
         "reason": "Legacy compatibility note; current planning reads the live Chart/Table registries directly."
       },
       {
-        "glob": "skills/ppt-master/scripts/docs/visualization-recall.md",
+        "glob": "skills/ppt-master/docs/tools/visualization-recall.md",
         "reason": "Optional diagnostic-tool documentation; runtime planning reads the complete live registries directly and uses only canonical validation."
       },
       {
@@ -2418,31 +2438,31 @@
         "reason": "Machine-consumed validation schemas; they are not loaded into model runtime context."
       },
       {
-        "glob": "skills/ppt-master/scripts/docs/svg-contract.md",
+        "glob": "skills/ppt-master/docs/tools/svg-contract.md",
         "reason": "Closed SVG grammar reference for checker/exporter behavior; the always-read core carries the canonical forms, and generation roles open this file only when a check fails."
       },
       {
-        "glob": "skills/ppt-master/scripts/docs/confirm_ui.md",
+        "glob": "skills/ppt-master/docs/tools/confirm_ui.md",
         "reason": "Confirm UI server/schema reference; the Strategist reads references/confirm-surface.md for the surface decision and authoring payloads."
       },
       {
-        "glob": "skills/ppt-master/scripts/docs/svg_editor.md",
+        "glob": "skills/ppt-master/docs/tools/svg_editor.md",
         "reason": "Browser editor behavior and lifecycle reference; the live-preview stage carries the launch and annotation procedure."
       },
       {
-        "glob": "skills/ppt-master/scripts/docs/spec_review.md",
+        "glob": "skills/ppt-master/docs/tools/spec_review.md",
         "reason": "Spec review tool reference for browser editing, annotation sidecars, HTTP APIs, and server lifecycle; not loaded as runtime prompt context."
       },
       {
-        "glob": "skills/ppt-master/scripts/docs/narration.md",
+        "glob": "skills/ppt-master/docs/tools/narration.md",
         "reason": "Narration tool behavior and flag reference; the generate-audio stage carries the procedure and confirmation contract."
       },
       {
-        "glob": "skills/ppt-master/scripts/docs/template-tools.md",
+        "glob": "skills/ppt-master/docs/tools/template-tools.md",
         "reason": "Template creation tool behavior reference; create-template.md and template-designer.md carry the procedure and contract."
       },
       {
-        "glob": "skills/ppt-master/scripts/docs/native-data.md",
+        "glob": "skills/ppt-master/docs/tools/native-data.md",
         "reason": "Closed Chart/Table payload grammar for checker/exporter behavior; native-data-interface.md carries the canonical forms, and generation roles open this file only when a payload check fails."
       }
     ]

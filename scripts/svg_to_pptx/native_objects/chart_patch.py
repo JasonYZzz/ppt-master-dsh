@@ -3,7 +3,7 @@
 PPT Master - Imported Chart Data Patching
 
 Patch classic-chart caches and their embedded workbook without serializing the
-surrounding chart XML. See scripts/docs/conversion.md for the round-trip rule.
+surrounding chart XML. See docs/tools/conversion.md for the round-trip rule.
 
 Usage:
     Import patch_chart_package from the round-trip materializer.

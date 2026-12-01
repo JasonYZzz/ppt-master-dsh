@@ -6,7 +6,7 @@
 
 1. 将此检出目录安装到 DSH 的技能目录。默认位置为 `~/.dsh/skills/ppt-master-dsh`，可用符号链接。
 2. 在检出目录创建 `.venv`，安装 `requirements.txt` 中的 Python 依赖。
-3. 从同一检出目录安装 `host/dsh/` 插件，启用 `ppt-master-dsh` bundle，然后重开宿主。macOS Desktop 打包安装、Web profile 和工具配置见[插件安装说明](host/dsh/README.md#install)。
+3. 从同一检出目录安装 `host/dsh/` 插件，启用 `ppt-master-dsh` bundle，然后重开宿主。macOS Desktop 打包安装、Web profile 和工具配置见[插件安装说明](docs/dsh/installation.md#install)。
 
 DSH 技能名和 Cordis 插件 ID 均为 `ppt-master-dsh`，插件包名为 `@dongbi-ai/ppt-master-dsh`。升级时请成套更新技能与插件。需要使用 API 生图时，按 [.env.example](.env.example) 配置相应提供方。
 
@@ -31,12 +31,7 @@ CARDS_TEST=1 tools/regression.sh
 
 ## 项目文档
 
-| 入口 | 内容 |
-| --- | --- |
-| [SKILL.md](SKILL.md) | 技能入口和制作流程 |
-| [宿主协议](scripts/docs/host-dsh.md) | JSON 命令、确认回执、资源状态与终审导出 |
-| [贡献指南](AGENTS.md) | 目录、开发规范和提交约定 |
-| [产品与设计](PRODUCT.md) | 用户任务、设计预览和迭代记录 |
+[文档目录](docs/README.md)汇总 DSH 安装与宿主协议、工具手册、维护验证和产品设计。技能从 [SKILL.md](SKILL.md) 进入，开发和提交规范见[贡献指南](AGENTS.md)。
 
 ## 迁移已有项目
 

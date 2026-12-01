@@ -3,7 +3,7 @@
 PPT Master - Spec Annotation Checker
 
 Print compact JSON to-dos and unread direct-edit summaries; acknowledge listed
-edits or unchanged comments. See scripts/docs/spec_review.md.
+edits or unchanged comments. See docs/tools/spec_review.md.
 
 Usage:
     python3 scripts/check_spec_annotations.py <project_path> [--applied ID | --ack-edits]
