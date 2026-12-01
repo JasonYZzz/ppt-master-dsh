@@ -24,4 +24,4 @@ jobs:
       - run: npm --prefix host/dsh test
       - run: python tools/pack-dsh-release.py
       - run: git diff --exit-code -- host/dsh/client.js
-      - run: npm publish dist/*.tgz --access public --registry=https://registry.npmjs.org
+      - run: npm publish ./dist/*.tgz --access public --registry=https://registry.npmjs.org
