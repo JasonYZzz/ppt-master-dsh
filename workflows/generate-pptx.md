@@ -129,7 +129,7 @@ This is a capability map, not a usage checklist; direction construction follows 
 
 **Only the user confirms**: the agent authors recommendations, operates the server, reads state, and applies a template. It never confirms on the user's behalf, automates submission, synthesizes a payload, or writes user result state; silence confirms nothing. Under explicit delegation the agent makes the Stage-1 decision, installs it, derives Stage 2, and presents one complete summary without fabricating UI receipts.
 
-**Host with `ppt_master_dsh_confirm`** — DSH with the `@dongbi-ai/ppt-master-dsh` plugin runs both stages as conversation cards: follow [`host-playbooks.md`](../references/host-playbooks.md) §1 instead of the commands below. The gates and receipts are identical, so everything after the final confirmation applies unchanged.
+**Host with `ppt_master_dsh_confirm`** — DSH with the `ppt-master-dsh` plugin runs both stages as conversation cards: follow [`host-playbooks.md`](../references/host-playbooks.md) §1 instead of the commands below. The gates and receipts are identical, so everything after the final confirmation applies unchanged.
 
 **UI branch** — `recommendations.stage1.json` (with `template_options`) and `recommendations.stage2.json` are agent inputs; server-written `template_selection.json` and `result.json` are user receipts, and installer-written `template_install.json` proves installed content. Only the active unconfirmed stage file may be overwritten, in place, never with a revision suffix or another stage's payload. Author Stage 1 without opening candidate specs or prototypes, launch, post the [`confirm-surface.md`](../references/confirm-surface.md) handoff summary, then wait:
 

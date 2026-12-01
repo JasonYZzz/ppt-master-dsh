@@ -4,6 +4,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const assert = require("node:assert/strict");
 
 const bundle = path.join(__dirname, "..", "client.js");
 const REACT = path.join(__dirname, "..", "node_modules", "react");
@@ -25,6 +26,7 @@ if (pendingQueue.length !== 1) {
   process.exit(1);
 }
 const registration = pendingQueue[0];
+assert.equal(registration.id, require("../package.json").name);
 console.log("[1] registered under window.__ModuleLoader__:", registration.id);
 
 const React = require(REACT);

@@ -27,5 +27,6 @@ Thumbs.db
 # Plugin dependencies, local packages, and browser test output
 /host/dsh/node_modules/
 /host/dsh/*.tgz
+/dist/
 /host/dsh/test/client/out/
 # The plugin ships host/dsh/client.js and the source in host/dsh/lib/.

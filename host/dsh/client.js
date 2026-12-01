@@ -1,6 +1,6 @@
 
 window.__ModuleLoader__.load({
-  id: "@dongbi-ai/ppt-master-dsh",
+  id: "ppt-master-dsh",
   factory(require) {
     var module = { exports: {} };
     var exports = module.exports;

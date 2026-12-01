@@ -1,4 +1,4 @@
-# @dongbi-ai/ppt-master-dsh
+# ppt-master-dsh
 
 The DSH plugin for the `ppt-master-dsh` skill. Its conversation cards cover requirements, template and design selection, slide review, and opening the delivered PowerPoint. The plugin invokes the skill through a local command over stdio.
 
@@ -29,6 +29,16 @@ The skill owns every decision: [`docs/dsh/host-contract.md`](host-contract.md) i
 
 ## Install
 
+### Public package
+
+In DSH, open **Plugins → Add plugin** and enter `ppt-master-dsh` or the `.tgz` from [Releases](https://github.com/JasonYZzz/ppt-master-dsh/releases). The Web CLI equivalent is `dsh plugin --profile web add ppt-master-dsh`. The tested host version is `0.2.2-rc.5`. If `@dongbi-ai/ppt-master-dsh` is already installed in the target profile, disable or remove it first. Both package names use the `ppt-master-dsh` bundle ID and the same project files.
+
+Install standalone Python 3.12, then invoke `/ppt-master-dsh` in a new DSH session and ask it to initialize PPT Master DSH. Run the printed setup command or authorize the session to do so. Setup creates a private environment under `$DSH_HOME/ppt-master-dsh/runtime/<version>` (default `~/.dsh`). Retry the command after resolving a failed pip download. Custom profiles can supply a preconfigured interpreter using `python` below.
+
+Try the [first-deck brief](../../examples/first-deck.md) in a workspace with a DSH model configured. Generic templates are included. Import or register your own brand and deck templates separately. For local builds, run `python3 tools/pack-dsh-release.py` from the repository root after installing the locked Node dependencies. Install the `.tgz` under `dist/` to test the bundled skill.
+
+### Source checkout
+
 1. Install the skill at `~/.dsh/skills/ppt-master-dsh` or `$DSH_SKILL_DIR/ppt-master-dsh`. A symlink to a checkout works. Use the skill and plugin from the same checkout for upgrades and rollbacks.
 2. Lay the skill's own environment beside `SKILL.md` — the plugin and the skill's commands both pick it up automatically:
 
@@ -58,7 +68,7 @@ Optional configuration, in the profile patch:
 ```yaml
 - insert:
     - id: ppt-master-dsh
-      name: '@dongbi-ai/ppt-master-dsh'
+      name: 'ppt-master-dsh'
       config:
         python: /opt/venv/bin/python
         skillDir: /opt/skills/ppt-master-dsh

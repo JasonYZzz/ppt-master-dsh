@@ -1,6 +1,6 @@
 # Host Surfaces — the DSH plugin contract
 
-`@dongbi-ai/ppt-master-dsh` shows the Strategist confirmation and the Executor preview as cards inside a DSH conversation. The skill side is one command entry, `scripts/surface/cli.py`; the plugin is a thin adapter around it. Nothing here starts a server.
+`ppt-master-dsh` shows the Strategist confirmation and the Executor preview as cards inside a DSH conversation. The skill side is one command entry, `scripts/surface/cli.py`; the plugin is a thin adapter around it. Nothing here starts a server.
 
 Three invariants hold on every host:
 

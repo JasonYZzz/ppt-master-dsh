@@ -1,6 +1,6 @@
 - insert:
     - id: ppt-master-dsh
-      name: '@dongbi-ai/ppt-master-dsh'
+      name: 'ppt-master-dsh'
       # Optional. Defaults follow the skill itself: `python` is the runtime's
       # python3 (python on Windows) and `skillDir` is looked up under the DSH
       # skill directory, then ~/.dsh/skills/ppt-master-dsh.

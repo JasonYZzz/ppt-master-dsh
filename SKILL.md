@@ -29,7 +29,8 @@ directory containing this file as `SKILL_DIR`. Per tool call, expand
 `${SKILL_DIR}` and replace any `skills/ppt-master/` prefix with it. Never `cd`,
 use CWD, or assume a repo checkout. If unavailable, ask; never search or guess.
 
-**Interpreter**: when `${SKILL_DIR}/.venv/bin/python` exists (Windows:
+**Interpreter**: use the absolute interpreter supplied by the packaged DSH
+skill when present. Otherwise, when `${SKILL_DIR}/.venv/bin/python` exists (Windows:
 `${SKILL_DIR}\.venv\Scripts\python.exe`), run every `python3` command below
 with that interpreter; otherwise keep `python3` (`python` on Windows). It is
 preinstalled with `requirements.txt`. Do not install packages into it from
@@ -142,7 +143,7 @@ ends at export. Step numbers stay as written.
 
 ## Host Surfaces
 
-When the tool list contains `ppt_master_dsh_confirm` (DSH with the `@dongbi-ai/ppt-master-dsh` plugin), the confirmation and preview steps run as cards inside the conversation: read [`references/host-playbooks.md`](references/host-playbooks.md) §1 before Step 4 and follow it instead of starting the Confirm UI or live-preview servers. On every other host the workflows' page and chat branches apply unchanged.
+When the tool list contains `ppt_master_dsh_confirm` (DSH with the `ppt-master-dsh` plugin), the confirmation and preview steps run as cards inside the conversation: read [`references/host-playbooks.md`](references/host-playbooks.md) §1 before Step 4 and follow it instead of starting the Confirm UI or live-preview servers. On every other host the workflows' page and chat branches apply unchanged.
 
 ---
 

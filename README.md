@@ -1,14 +1,22 @@
 # ppt-master-dsh
 
-在 DeepSeek Harness（DSH）的对话里制作可编辑的 PowerPoint。用 `/ppt-master-dsh` 开始，先确认受众、目标和模板，再从样张选择整稿风格，并决定是否为指定页生成 AI 配图。制作后可逐页预览和提交意见。“保存并稍后继续”会把草稿存进项目。批准当前整稿后导出 PPTX，再从桌面侧栏打开。
+在 DeepSeek Harness 的对话里选模板、逐页改稿，最后导出可编辑的 PowerPoint。你可以保存草稿稍后继续，也可以为指定页生成配图。
 
 ## 安装与使用
 
-1. 将此检出目录安装到 DSH 的技能目录。默认位置为 `~/.dsh/skills/ppt-master-dsh`，可用符号链接。
-2. 在检出目录创建 `.venv`，安装 `requirements.txt` 中的 Python 依赖。
-3. 从同一检出目录安装 `host/dsh/` 插件，启用 `ppt-master-dsh` bundle，然后重开宿主。macOS Desktop 打包安装、Web profile 和工具配置见[插件安装说明](docs/dsh/installation.md#install)。
+1. 在 **插件 → 添加插件** 中输入 `ppt-master-dsh`。也可以从 [GitHub Releases](https://github.com/JasonYZzz/ppt-master-dsh/releases) 安装对应版本的 `.tgz`。
+2. 如果已有旧版 `@dongbi-ai/ppt-master-dsh`，先在当前 profile 停用旧版。准备好 Python 3.12，在新会话中输入 `/ppt-master-dsh` 并请它初始化，按提示授权运行安装命令。
+3. 把 [示例简报](examples/first-deck.md) 放入工作区，输入「用这份简报做三页汇报，关闭 AI 配图」，选模板并逐页审阅。批准整稿后，导出的 `.pptx` 位于项目的 `exports/`。
 
-DSH 技能名和 Cordis 插件 ID 均为 `ppt-master-dsh`，插件包名为 `@dongbi-ai/ppt-master-dsh`。升级时请成套更新技能与插件。需要使用 API 生图时，按 [.env.example](.env.example) 配置相应提供方。
+Web CLI 使用 `dsh plugin --profile web add ppt-master-dsh`。公开安装包包含技能、通用模板和封面样张。自有品牌模板可通过现有模板注册流程使用。需要 API 生图时，按 [.env.example](.env.example) 配置相应提供方。 [安装、兼容与迁移](docs/dsh/installation.md)
+
+也可以在 DSH **插件 → 发现 → 添加索引源** 中添加 `https://jasonyzzz.github.io/ppt-master-dsh/index.json`。先启用实验性的「自定义插件索引」。 [下载可编辑样稿](https://github.com/JasonYZzz/ppt-master-dsh/releases/latest/download/first-deck.pptx)
+
+[![可编辑 PowerPoint 样稿封面](examples/first-deck.png)](https://github.com/JasonYZzz/ppt-master-dsh/releases/latest/download/first-deck.pptx)
+
+## English quick start
+
+Add `ppt-master-dsh` in DeepSeek Harness, then run `/ppt-master-dsh` and ask it to initialize the bundled skill with Python 3.12. Choose a template, review each slide in chat, and approve the deck to export a native `.pptx`. [Installation guide](docs/dsh/installation.md) · [Issue tracker](https://github.com/JasonYZzz/ppt-master-dsh/issues)
 
 ## 开发与验证
 

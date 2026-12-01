@@ -9,11 +9,12 @@
  * inlined. No chunk splitting — the web build only copies the entry file.
  */
 import path from "node:path";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const ID = "@dongbi-ai/ppt-master-dsh";
+const { name } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
 
 await build({
   entryPoints: [path.join(root, "src", "index.js")],
@@ -29,7 +30,7 @@ await build({
   jsx: "automatic",
   banner: { js: `
 window.__ModuleLoader__.load({
-  id: ${JSON.stringify(ID)},
+  id: ${JSON.stringify(name)},
   factory(require) {
     var module = { exports: {} };
     var exports = module.exports;

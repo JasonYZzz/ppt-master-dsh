@@ -13,6 +13,7 @@
 
 ## 维护与验证
 
+- [个人开源与发布方案](dsh/public-release.zh.md)覆盖 GitHub、npm、DSH 插件市场、首发验收和版本维护。
 - [回归命令](../README.md#开发与验证)运行 Python、Node 和可选的浏览器检查。
 - 手动检查涵盖[图片与动效](validation/advanced-image-motion-smoke.md)、[蒙版与渐变](validation/mask-gradient-smoke.md)和[多语言文本](validation/multilingual-text-smoke.md)。
 - [提示词审计](validation/prompt_audit.md)说明上游审计清单和维护方式。

@@ -8,7 +8,7 @@ Each playbook says how the Strategist confirmation and the Executor preview run 
 
 | Host | Detect by | Playbook |
 |---|---|---|
-| DSH with the `@dongbi-ai/ppt-master-dsh` plugin | The tool list contains `ppt_master_dsh_confirm` | §1 |
+| DSH with the `ppt-master-dsh` plugin | The tool list contains `ppt_master_dsh_confirm` | §1 |
 | Any other host | — | None. Use the page branch or the chat branch in [`confirm-surface.md`](./confirm-surface.md) |
 
 ## 1. DSH with the plugin

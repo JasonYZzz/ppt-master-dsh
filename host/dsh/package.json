@@ -1,7 +1,16 @@
 {
-  "name": "@dongbi-ai/ppt-master-dsh",
-  "version": "0.2.0",
-  "description": "ppt-master-dsh 的 DSH 插件。在对话里确认演示方案、浏览模板封面、预览页面并提交修改要求；回执由技能的服务端校验写出。",
+  "name": "ppt-master-dsh",
+  "version": "0.2.1",
+  "description": "Create, review, and export editable PowerPoint decks inside DeepSeek Harness.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JasonYZzz/ppt-master-dsh.git",
+    "directory": "host/dsh"
+  },
+  "homepage": "https://github.com/JasonYZzz/ppt-master-dsh#readme",
+  "bugs": "https://github.com/JasonYZzz/ppt-master-dsh/issues",
+  "keywords": ["dsh-plugin", "deepseek-harness", "powerpoint", "pptx"],
   "type": "module",
   "exports": {
     ".": "./index.js",
@@ -14,7 +23,9 @@
     "lib",
     "cordis.patch.yml",
     "client.js",
-    "locale"
+    "locale",
+    "skill",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "dsh": {
     "bundle": {

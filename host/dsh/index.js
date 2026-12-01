@@ -1,5 +1,5 @@
 /**
- * @dongbi-ai/ppt-master-dsh — host half.
+ * ppt-master-dsh — host half.
  *
  * Registers three model tools. Each one runs a skill command in-process,
  * shows a card through `ctx.userQuestions`, and returns a structured result.
@@ -15,12 +15,13 @@
  */
 import { createAsker, metaFor } from "./lib/ask.js";
 import { createBridge } from "./lib/bridge.js";
+import { registerBundledSkill, setupCommand } from "./lib/bundled-skill.js";
 import { runConfirm } from "./lib/confirm.js";
-import { LocateError, resolveRuntime } from "./lib/locate.js";
+import { LocateError, managedReady, resolveRuntime } from "./lib/locate.js";
 import { resolveProject } from "./lib/paths.js";
 import { PURPOSES, runPreview } from "./lib/preview.js";
 
-export const inject = ["tools", "userQuestions", "workingDirectory"];
+export const inject = ["skills", "tools", "userQuestions", "workingDirectory"];
 
 const PROJECT = {
   type: "string",
@@ -58,13 +59,18 @@ export function apply(ctx, config = {}) {
     if (!(error instanceof LocateError)) throw error;
     runtime = null;
   }
-  const bridge = runtime ? createBridge(runtime) : null;
+  if (runtime?.bundled) registerBundledSkill(ctx, runtime);
+  let bridge = runtime && !runtime.managed ? createBridge(runtime) : null;
 
   async function guarded(args, exec, run) {
     const cwd = await ctx.workingDirectory.ensure(exec.agent, exec.signal);
-    if (!bridge) {
+    if (!runtime) {
       throw new LocateError("skill_not_found", "ppt-master-dsh 技能目录没有找到，请在插件配置里设置 skillDir。");
     }
+    if (runtime.managed && !managedReady(runtime.managed)) {
+      throw new LocateError("python_setup_required", `请先初始化 PPT Master DSH。取得用户同意后执行：${setupCommand(runtime)}`);
+    }
+    bridge ??= createBridge({ ...runtime, python: [runtime.managed.python] });
     const { project } = resolveProject(args?.project, cwd, { allowOutside: runtime.allowProjectsOutsideWorkspace });
     const deps = {
       bridge,

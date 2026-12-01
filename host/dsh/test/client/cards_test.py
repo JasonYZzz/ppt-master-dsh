@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Browser regression for the @dongbi-ai/ppt-master-dsh cards.
+Browser regression for the ppt-master-dsh cards.
 
 Builds the harness page, loads the built client.js in Chrome through
 Playwright, mounts the cards with real view models from the skill's
