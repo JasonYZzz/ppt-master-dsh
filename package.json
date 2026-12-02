@@ -1,0 +1,55 @@
+{
+  "name": "ppt-master-dsh",
+  "version": "0.2.2",
+  "description": "Choose from 18 slide styles, preview cover and content colors, and review and export editable PowerPoint decks in DeepSeek Harness.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JasonYZzz/ppt-master-dsh.git",
+    "directory": "host/dsh"
+  },
+  "homepage": "https://github.com/JasonYZzz/ppt-master-dsh#readme",
+  "bugs": "https://github.com/JasonYZzz/ppt-master-dsh/issues",
+  "keywords": ["dsh-plugin", "deepseek-harness", "powerpoint", "pptx"],
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "cordis.patch.yml",
+    "client.js",
+    "locale",
+    "skill",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-user-questions",
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/verify-loader.cjs && node --test test/*.test.mjs"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.0 <0.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
