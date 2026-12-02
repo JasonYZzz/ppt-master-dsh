@@ -4,6 +4,12 @@ JasonYZzz 独立维护个人项目 `ppt-master-dsh`，首个 GitHub 公开发行
 
 首发应做到 **用户从 DSH 插件页安装后，按提示完成 Python 初始化，输入 `/ppt-master-dsh`，可以选模板、逐页审阅并导出可编辑的 PowerPoint**。
 
+## 0.2.2 版本说明
+
+自由设计提供 18 种整稿风格。第二步点击样张即可查看封面与正文示意，并将样张配色用于整稿。选择「保留方案配色」可以沿用当前方案的颜色，预览会同步更新。已安装模板或已明确指定配色的方案会保留各自的配色。启用 AI 配图时，配图默认跟随风格，也可单独选择渲染方式。
+
+整稿批准后，插件可在同一次审阅中导出并展示交付卡片。重复打开同一已批准版本会复用已导出的文件。
+
 ## 0.2.1 发布记录
 
 GitHub Release 已公开，插件安装包和五页示例《Kimi Slides 产品设计拆解》均可直接下载。首页封面来自发布附件的第一页。快速开始包含配套简报和提示词。社区索引已部署，插件名为 `ppt-master-dsh`。已在全新 macOS Desktop 配置中从 Release 地址安装并启用插件，用 Python 3.12 初始化随包环境，并从「发现」卡片安装了 0.2.1。个人 npm 账号 `zyjason` 已发布 `ppt-master-dsh@0.2.1`。公开注册表与 GitHub Release 提供的安装包逐字节一致，DSH 索引现指向 npm。 [npm 版本页](https://www.npmjs.com/package/ppt-master-dsh/v/0.2.1) [安装包与样稿](https://github.com/JasonYZzz/ppt-master-dsh/releases/tag/v0.2.1) · [配套简报](../../examples/first-deck.md) · [在线插件索引](https://jasonyzzz.github.io/ppt-master-dsh/index.json)
@@ -26,10 +32,10 @@ npm 带 `@` 的 scope 既可以属于个人，也可以属于组织。个人 sco
 
 ## 2. 当前可用的 GitHub 安装方式
 
-在 macOS Desktop 的 **插件 → 添加插件** 中粘贴 [0.2.1 安装包地址](https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.1/ppt-master-dsh-0.2.1.tgz)，安装后在插件列表启用「ppt-master-dsh · PPT 制作」。本地 Web profile 可以直接运行：
+在 macOS Desktop 的 **插件 → 添加插件** 中粘贴 [0.2.2 安装包地址](https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.2/ppt-master-dsh-0.2.2.tgz)，安装后在插件列表启用「ppt-master-dsh · PPT 制作」。本地 Web profile 可以直接运行：
 
 ```bash
-dsh plugin --profile web add https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.1/ppt-master-dsh-0.2.1.tgz
+dsh plugin --profile web add https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.2/ppt-master-dsh-0.2.2.tgz
 ```
 
 安装包自带插件、技能、通用模板和导出引擎。准备 Python 3.12，在新会话输入 `/ppt-master-dsh` 并请求初始化。首次安装需要联网下载 Python 依赖。 [安装、配置与兼容性](installation.md#install)
@@ -60,15 +66,15 @@ dsh plugin --profile web add https://github.com/JasonYZzz/ppt-master-dsh/release
 
 1. 在个人 GitHub 账号启用双因素认证，确认有现有仓库的维护权限。注册或登录个人 npm 账号，验证邮箱并启用双因素认证。用 `npm whoami` 确认当前发布身份。 [npm 双因素认证](https://docs.npmjs.com/configuring-two-factor-authentication/)
 2. 在发布分支完成第 3 节的包名和打包改动，运行 `tools/regression.sh` 及浏览器检查。对打包目录运行 `npm pack --dry-run`，再生成实际 `.tgz`。第 7 节的安装、导出和迁移验证均使用这个待发布包。
-3. 把验证通过的提交推送到 GitHub，创建 `v0.2.1` tag 和 Release 草稿，上传同一份 `.tgz` 与示例 `.pptx`。版本说明写清用户能做什么、运行环境、安装、旧版迁移和已知限制。 [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
+3. 把验证通过的提交推送到 GitHub，创建 `v0.2.2` tag 和 Release 草稿，上传同一份 `.tgz` 与示例 `.pptx`。版本说明写清用户能做什么、运行环境、安装、旧版迁移和已知限制。 [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
 4. 用个人 npm 账号交互式首发。以下命令适用于选用 `ppt-master-dsh` 且已经生成并验收该路径下安装包的情况。使用个人 scope 时，发行物文件名和最后一条查询命令按实际包名调整，仍使用 `--access public`。 [无 scope 发布](https://docs.npmjs.com/creating-and-publishing-unscoped-public-packages/) · [个人 scope 发布](https://docs.npmjs.com/creating-and-publishing-scoped-public-packages/)
 
    ```bash
    npm login --registry=https://registry.npmjs.org
    npm whoami --registry=https://registry.npmjs.org
    npm view ppt-master-dsh version --registry=https://registry.npmjs.org
-   npm publish ./dist/ppt-master-dsh-0.2.1.tgz --access public --registry=https://registry.npmjs.org
-   npm view ppt-master-dsh@0.2.1 version dist.integrity --registry=https://registry.npmjs.org
+   npm publish ./dist/ppt-master-dsh-0.2.2.tgz --access public --registry=https://registry.npmjs.org
+   npm view ppt-master-dsh@0.2.2 version dist.integrity --registry=https://registry.npmjs.org
    ```
 
    首发前的查询如果是 `404`，表示公开注册表没有可见版本。若已有其他维护者的同名包，选自己的个人 scope 并重新执行打包与验证。`npm publish` 由维护者在通过发布前验收后执行。
@@ -78,7 +84,7 @@ dsh plugin --profile web add https://github.com/JasonYZzz/ppt-master-dsh/release
 发布后的用户入口为 **DSH → 插件 → 添加插件**，填写 `ppt-master-dsh`。用于复现问题的 Web 安装命令可以固定版本。
 
 ```bash
-dsh plugin --profile web add ppt-master-dsh@0.2.1
+dsh plugin --profile web add ppt-master-dsh@0.2.2
 ```
 
 首发后在 npm 包的 Settings 中绑定 GitHub Actions Trusted Publishing，填写 `JasonYZzz`、`ppt-master-dsh` 和实际工作流文件名。在发布工作流中配置 `id-token: write`。如果流程直接运行 `npm publish`，在可信发布配置中明确启用这个操作。CI 检查 tag 与包版本一致，将同一个已测试的 `.tgz` 发布到 npm 并作为 GitHub Release 附件。 [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
@@ -134,7 +140,7 @@ dsh plugin --profile web add ppt-master-dsh@0.2.1
 
 后续版本保持 npm 包名固定。每次新版本保留对应的 Git tag、`.tgz` 和变更说明。发现首发问题时优先发修复版本并更新索引推荐版本，同时在说明中标明可回退的版本。打算引入第二位维护者时，可以在 GitHub 添加协作者，再按 npm 的包所有者管理授予发布权限。 [npm 包所有者管理](https://docs.npmjs.com/cli/v11/commands/npm-owner/)
 
-## 7. 发布验收清单
+## 7. 首发 0.2.1 验收记录
 
 - [x] 发布包、GitHub 标签和 DSH 索引的版本均为 0.2.1。Release 提供安装包与五页可编辑样稿。
 - [x] GitHub CI 通过 1,368 项 Python 测试、64 项 Node 测试与 250 项浏览器检查，并核对了提交的 `client.js`。 [回归记录](https://github.com/JasonYZzz/ppt-master-dsh/actions/runs/46609251104)

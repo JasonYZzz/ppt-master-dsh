@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "ppt-master-dsh · PPT 制作",
-    "description": "在对话里确认演示方案、浏览模板封面、预览页面并提交修改要求。回执由技能的服务端校验写出，确认与预览都不需要打开浏览器。"
+    "description": "在 DeepSeek Harness 对话里选择 18 种整稿风格，预览封面与正文配色，逐页审阅并导出可编辑的 PowerPoint。"
   }
 }

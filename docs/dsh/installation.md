@@ -31,7 +31,7 @@ The skill owns every decision: [`docs/dsh/host-contract.md`](host-contract.md) i
 
 ### Public package
 
-In DSH, open **Plugins → Add plugin** and enter `ppt-master-dsh`. To install the first release in a local Web profile, run `dsh plugin --profile web add ppt-master-dsh@0.2.1`. The same tarball is available from [GitHub Releases](https://github.com/JasonYZzz/ppt-master-dsh/releases/tag/v0.2.1). You can also enable Custom plugin indexes and add `https://jasonyzzz.github.io/ppt-master-dsh/index.json` in **Plugins → Discover**. The tested host version is `0.2.2-rc.5`. Enable PPT Master DSH in the installed plugins list.
+In DSH, open **Plugins → Add plugin** and enter `ppt-master-dsh`. To install the 0.2.2 release in a local Web profile, run `dsh plugin --profile web add ppt-master-dsh@0.2.2`. The same tarball is available from [GitHub Releases](https://github.com/JasonYZzz/ppt-master-dsh/releases/tag/v0.2.2). You can also enable Custom plugin indexes and add `https://jasonyzzz.github.io/ppt-master-dsh/index.json` in **Plugins → Discover**. The tested host version is `0.2.2-rc.5`. Enable PPT Master DSH in the installed plugins list.
 
 Install standalone Python 3.12, then invoke `/ppt-master-dsh` in a new DSH session and ask it to initialize PPT Master DSH. Run the printed setup command or authorize the session to do so. Setup creates a private environment under `$DSH_HOME/ppt-master-dsh/runtime/<version>` (default `~/.dsh`). Retry the command after resolving a failed pip download. Custom profiles can supply a preconfigured interpreter using `python` below. For a project confirmed with a previous template catalog, set `skillDir` to the original skill checkout so the plugin can validate the original receipt.
 
