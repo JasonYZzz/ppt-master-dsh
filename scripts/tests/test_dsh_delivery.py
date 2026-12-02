@@ -33,6 +33,7 @@ class DeliveryTest(unittest.TestCase):
             approve(b, [])
         approve(b, [1])
         self.assertEqual(delivery.check_approval(self.project), b['review_revision'])
+        self.assertTrue(delivery.begin_review(self.project, resume_approved=True)['approved'])
         (self.project / 'notes').mkdir()
         (self.project / 'notes/01_intro.md').write_text('revised')
         with self.assertRaises(ValueError):

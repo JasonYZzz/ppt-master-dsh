@@ -30,6 +30,7 @@ One JSON request on stdin (or as the first argument), one JSON line on stdout, d
 | `preview.slides` | `project`, `purpose?` | Slide parse states, required-image statuses, and saved review drafts. With `purpose: "final"` and slides present, starts a review and returns `revision` and `review_id` |
 | `preview.slide` | `project`, `names[]`, `max_dimension?`, `write?`, `cwd?` | A self-contained SVG per page |
 | `preview.approve` | `project`, `revision`, `receipt`, `pages`, `review_id` | Records approval for the reviewed project revision and full page list |
+| `delivery.publish` | `project`, `revision`, `publish` | Runs native export for the approved revision, or returns its matching successful publication. Returns the PPTX path, report path and postflight status. |
 | `assets.claim` | `project`, `filename` | A claim for a required image and a `dispatch` flag. Call the provider only when the flag is true |
 | `assets.finish` | `project`, `filename`, `claim`, `source` or `error`, optional `provider_task` | Settles the claim using the project-local provider output or the provider error |
 | `draft.read` | `project`, `kind`, `key?` | One stored draft document, or `null` |
@@ -77,7 +78,7 @@ Stage 2:
 }
 ```
 
-Use catalog IDs for `visual_style_override` and `rendering_override`. With AI enabled, `ai_requirement` can be `allowed` or `required`. Required assets use unique `ai-…` IDs, one-based page numbers, and a purpose. The skill assigns `<id>.png` as the filename. `image_notes_origin` can be `recommended` or `user`. When sources change, the skill clears obsolete recommended notes and keeps user notes. Stage 2 advertises `design_version: 2`. A client with an older version that attempts to submit a saved draft containing new required-image or style overrides receives `version_mismatch`.
+Use catalog IDs for `visual_style_override` and `rendering_override`. With AI enabled, `ai_requirement` can be `allowed` or `required`. Required assets use unique `ai-…` IDs, one-based page numbers, and a purpose. The skill assigns `<id>.png` as the filename. `image_notes_origin` can be `recommended` or `user`. When sources change, the skill clears obsolete recommended notes and keeps user notes. Stage 2 advertises `design_version: 3`. A tile selection may include `palette_source` (`sample` or `direction`). The sample supplies the six slide roles. Direction mode keeps the candidate colors and recolors the preview. Installed templates and explicitly designated colors retain the direction palette. With a source set, an enabled AI source inherits the catalog paired rendering unless its direction marks an explicit preference. A rendering preset overrides that default, and `rendering_override: "direction"` selects the original strategy. Omitting `palette_source` preserves the previous independent choices. A client with an older version that attempts to submit a saved draft containing new required-image or style overrides receives `version_mismatch`.
 
 Unknown fields are refused. `generation_mode: "split"` or `refine_spec: true` forces `design_spec_depth: "complete"`, as on the page.
 
@@ -184,6 +185,13 @@ One tool call drives every card round through `ctx.userQuestions`: gallery pages
 | `delivered` | for the user | “打开 PPTX 成稿” (no result), “反馈问题”, “结束查看” | `reviewed` with `revision: "new_round"`, or `closed` with `next: "none"` |
 
 With the paired skill and plugin, `export_allowed` becomes `true` when the user explicitly approves the last batch of a usable whole-deck final preview and `preview.approve` records approval for that revision. An answer carrying change requests is processed as a revision request.
+
+For an ordinary export, pass `publish` to the whole-deck final preview. It requires
+`speaker_notes` and accepts `native_charts_and_tables` and `display_sized_images` as booleans.
+The adapter publishes after approval and opens the delivered card before returning
+its decision and `publication`. A retry can consume an existing approval for identical
+inputs. Stage and subset previews cannot publish. Review-only callers retain the CLI
+export path for advanced flags. Status also returns the handoff for a current approval.
 
 Each request carries the roster page number (`index`), the file (`file`), and the words as typed (`text`); a whole-deck request carries `null` for both. The host refuses a request whose page is not one the card showed, whose file disagrees with the roster, or a whole-deck request that names a file, and returns the typed requests on a fresh card with the reason. `failed` entries carry the page number so a broken page can be repaired where it is named.
 

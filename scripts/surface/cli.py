@@ -108,11 +108,12 @@ def _submit_locked(request, project, confirm_dir, confirm_server, selection):
     evidence = request.get('evidence')
     if evidence is not None and not isinstance(evidence, dict):
         raise CommandError('bad_request', 'evidence must be an object')
-    if stage == 2 and request.get('design_version', 1) < 2:
+    if stage == 2 and request.get('design_version', 1) < 3:
         from surface import drafts
         saved = drafts.read(project, 'confirm') or {}
         fields = (saved.get('draft') or {}).get('fields') or {}
-        if fields.get('ai_requirement') == 'required' or fields.get('visual_style_override') or fields.get('rendering_override'):
+        if fields.get('palette_source') or (request.get('design_version', 1) < 2 and (
+                fields.get('ai_requirement') == 'required' or fields.get('visual_style_override') or fields.get('rendering_override'))):
             raise CommandError('version_mismatch', '此草稿含新版设置，请更新桌面插件后继续', 409)
     try:
         status, body, _payload = selection.submit(
@@ -143,6 +144,15 @@ def _submit_locked(request, project, confirm_dir, confirm_server, selection):
     # before confirming is closed, whichever channel carried the submit.
     from surface import drafts
     drafts.clear(project, 'confirm')
+    style_note = ''
+    if stage == 2 and result.get('visual_style_override'):
+        from surface.confirm_view import confirmed_style
+        preset = confirmed_style(result['visual_style_override'])
+        if preset:
+            style_note = (f" 用户明确选定整稿风格 {preset['id']}（{preset['desc']}）。"
+                          f"按 references/visual-styles/{preset['id']}.md 和已选样张"
+                          f" scripts/confirm_ui/static/style_previews/{preset['id']}.svg 制作实际页面。"
+                          "用 result.color.palette 的六个角色贯穿封面和正文，把材质落实到可编辑背景和形状。配图使用 image_strategy.rendering。")
     return {
         'status': 'confirmed',
         'stage': stage,
@@ -156,7 +166,7 @@ def _submit_locked(request, project, confirm_dir, confirm_server, selection):
             'selection_sha256, then call the host confirm tool again for Stage 2.'
             if stage == 1 else
             'Final plan confirmed. Consume result once into design_spec.md exactly as '
-            'the page branch does; do not reopen result.json.'
+            'the page branch does; do not reopen result.json.' + style_note
         ),
     }
 
@@ -178,12 +188,83 @@ def cmd_preview_slides(request: dict) -> dict:
     from surface import delivery, drafts, slide_preview
     project = project_of(request)
     listing = slide_preview.list_slides(project)
-    review = delivery.begin_review(project) if request.get('purpose') == 'final' and listing['slides'] else {}
+    review = {}
+    style = None
+    if request.get('purpose') == 'final' and listing['slides']:
+        from surface.confirm_view import confirmed_style
+        plan = delivery.read_object(project / 'confirm_ui/result.json')
+        style_id = plan.get('visual_style_override')
+        if style_id:
+            style = confirmed_style(style_id, colors=(plan.get('color') or {}).get('palette')
+                                    if plan.get('palette_source') == 'direction' else None)
+        if 'publish' in request:
+            _publication_options(request)
+        review = delivery.begin_review(project, resume_approved='publish' in request)
     return {
         **listing, 'revision': review.get('review_revision'), 'review_id': review.get('review_id'),
+        'approved': review.get('approved', False),
+        'confirmed_style': style,
         'assets': delivery.assets(project),
         'review_drafts': drafts.read_all(project, 'review'),
     }
+
+
+def _publication_options(request: dict) -> dict:
+    options = request.get('publish')
+    keys = {'speaker_notes', 'native_charts_and_tables', 'display_sized_images'}
+    if (not isinstance(options, dict) or 'speaker_notes' not in options or options.keys() - keys
+            or any(type(value) is not bool for value in options.values())):
+        raise CommandError('bad_request', 'publish requires boolean speaker_notes and supported export options')
+    return {key: options.get(key, False) for key in sorted(keys)}
+
+
+def cmd_publish(request: dict) -> dict:
+    import contextlib
+    import io
+    from spec_review.store import file_mutex
+    from surface import delivery
+    from svg_to_pptx import main as export
+    from spec_review.store import atomic_write
+
+    project = project_of(request)
+    options = _publication_options(request)
+    with file_mutex(project / 'confirm_ui' / 'publication.lock'):
+        try:
+            approved = delivery.check_approval(project)
+        except ValueError as exc:
+            raise CommandError('review', str(exc), 409) from exc
+        if request.get('revision') != approved:
+            raise CommandError('review', '已审阅版本发生变化，请检查当前版本', 409)
+        # The exporter's own postflight report remains the authority. Keep
+        # host retry metadata separately from the native project inputs.
+        cache = project / 'confirm_ui' / 'publication.json'
+        previous = delivery.read_object(cache)
+        if previous.get('revision') == approved and previous.get('options') == options:
+            existing = delivery.current_export(project, approved, name=previous['filename'])
+            if existing and delivery.file_hash(Path(existing['path'])).hex() == previous['sha256']:
+                return existing
+        args = [str(project)]
+        if not options['speaker_notes']:
+            args.append('--no-notes')
+        if options['native_charts_and_tables']:
+            args.append('--native-charts-and-tables')
+        if options['display_sized_images']:
+            args.extend(['--image-sizing', 'display'])
+        log = io.StringIO()
+        with contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
+            code = export(args)
+        print(log.getvalue(), file=sys.stderr)
+        if code:
+            raise CommandError('export_failed', log.getvalue()[-2000:])
+        filename = next((Path(line.strip().removeprefix('[PPTX] ')).name
+                         for line in reversed(log.getvalue().splitlines()) if line.strip().startswith('[PPTX] ')), '')
+        published = delivery.current_export(project, approved, name=filename)
+        if not published or delivery.revision(project) != approved:
+            raise CommandError('review', '导出回执与本次终审版本不匹配，请检查项目状态', 409)
+        record = {'revision': approved, 'options': options, 'filename': filename,
+                  'sha256': delivery.file_hash(Path(published['path'])).hex()}
+        atomic_write(cache, json.dumps(record).encode())
+        return published
 
 
 def cmd_asset_job(request: dict) -> dict:
@@ -286,6 +367,11 @@ def cmd_status(request: dict) -> dict:
     session = confirm_server._build_session_state(confirm_dir)
     result_file = confirm_dir / confirm_server.RESULT_NAME
     install_file = project / 'template_install.json'
+    review = delivery.read_object(confirm_dir / delivery.REVIEW_FILE)
+    handoff = None
+    if review.get('revision') and review['revision'] == delivery.revision(project):
+        published = delivery.current_export(project, review['revision'])
+        handoff = {'next': 'delivered' if published else 'export', 'publication': published}
     return {
         'project': str(project),
         'project_name': project.name,
@@ -307,6 +393,7 @@ def cmd_status(request: dict) -> dict:
             'result_present': result_file.is_file(),
         },
         'assets': delivery.assets(project),
+        'delivery': handoff,
         'template_install_present': install_file.is_file(),
         'design_spec_present': (project / 'design_spec.md').is_file(),
         'spec_lock_present': (project / 'spec_lock.md').is_file(),
@@ -335,6 +422,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         'assets.claim': cmd_asset_job,
         'assets.finish': cmd_asset_job,
         'preview.approve': cmd_preview_approve,
+        'delivery.publish': cmd_publish,
         'preview.slide': cmd_preview_slide,
         'draft.read': cmd_draft_read,
         'draft.write': cmd_draft_write,

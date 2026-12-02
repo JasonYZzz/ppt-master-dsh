@@ -504,6 +504,29 @@ test("the final review approves only the complete deck, and never while requests
   });
 });
 
+test("a publish review goes directly from whole-deck approval to the delivered card", async () => {
+  const baseBridge = clean();
+  const published = [];
+  const publication = { path: "/work/projects/demo/exports/approved.pptx" };
+  const bridge = { invoke(request) {
+    if (request.cmd !== "delivery.publish") return baseBridge.invoke(request);
+    published.push(request);
+    return publication;
+  } };
+  const { ask, asked } = scripted([
+    (detail) => answer(detail, { action: "approve" }),
+    (detail) => answer(detail, { action: "close" }),
+  ]);
+  const args = { project: PROJECT, purpose: "final", publish: { speaker_notes: true } };
+  const result = await runPreview({ bridge, ask, meta: META }, args);
+  assert.deepEqual(asked.map(q => q.detail.preview.purpose), ["final", "delivered"]);
+  assert.deepEqual(result.publication, publication);
+  assert.equal(published[0].revision, "fixture-revision");
+  assert.equal(result.status, "closed");
+  await runPreview({ bridge, ask: scripted([(d) => answer(d, { action: "later" })]).ask, meta: META }, args);
+  assert.equal(published.length, 1);
+});
+
 test("a subset approval, a stage preview that covers every page, and a broken page never allow export", async () => {
   const subset = await runPreview({ bridge: clean(), ask: scripted([(d) => answer(d, { action: "approve" })]).ask, meta: META }, { project: PROJECT, purpose: "final", pages: "3,4" });
   assert.deepEqual([subset.scope, subset.covers_deck, subset.export_allowed, subset.reviewed_pages], ["selected", false, false, [3, 4]]);

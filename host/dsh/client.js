@@ -108,6 +108,7 @@ function stage1Initial(model) {
 function stage2Initial(model) {
   const production = model.production || {};
   return {
+    ...model.design_version >= 3 ? { palette_source: "" } : {},
     ...model.design_version >= 2 ? {
       review_image_notes: false,
       visual_style_override: "",
@@ -130,6 +131,10 @@ function stage2Initial(model) {
     design_spec_depth: production.design_spec_depth?.value ?? "brief",
     template_application: model.template_application?.value ?? ""
   };
+}
+function effectivePaletteSource(model, draft) {
+  if (!draft.visual_style_override || !draft.palette_source) return "";
+  return model.directions.candidates[draft.direction]?.keep_palette ? "direction" : draft.palette_source;
 }
 function stageInitial(stage, model) {
   return stage === 1 ? stage1Initial(model) : stage2Initial(model);
@@ -214,7 +219,12 @@ function clearDraft(key) {
 var STRINGS = {
   zh: {
     styleSample: "\u98CE\u683C\u6837\u5F20",
+    coverPage: "\u5C01\u9762",
+    bodyPage: "\u6B63\u6587",
+    samplePalette: "\u6837\u5F20\u914D\u8272",
+    keepPalette: "\u4FDD\u7559\u65B9\u6848\u914D\u8272",
     deckStyle: "\u6574\u7A3F\u89C6\u89C9\u98CE\u683C",
+    matchIllustration: "\u914D\u56FE\u4E5F\u7528\u8FD9\u4E2A\u98CE\u683C",
     collapseStyles: "\u6536\u8D77\u56FE\u5E93",
     allStyles: "\u5168\u90E8\u98CE\u683C",
     followDirection: "\u8DDF\u968F\u65B9\u6848",
@@ -383,7 +393,12 @@ var STRINGS = {
   },
   "zh-TW": {
     styleSample: "\u98A8\u683C\u6A23\u5F35",
+    coverPage: "\u5C01\u9762",
+    bodyPage: "\u6B63\u6587",
+    samplePalette: "\u6A23\u5F35\u914D\u8272",
+    keepPalette: "\u4FDD\u7559\u65B9\u6848\u914D\u8272",
     deckStyle: "\u6574\u7A3F\u8996\u89BA\u98A8\u683C",
+    matchIllustration: "\u914D\u5716\u4E5F\u7528\u9019\u500B\u98A8\u683C",
     collapseStyles: "\u6536\u8D77\u5716\u5EAB",
     allStyles: "\u5168\u90E8\u98A8\u683C",
     followDirection: "\u8DDF\u96A8\u65B9\u6848",
@@ -549,7 +564,12 @@ var STRINGS = {
   },
   en: {
     styleSample: "Style sample",
+    coverPage: "Cover",
+    bodyPage: "Content",
+    samplePalette: "Sample colors",
+    keepPalette: "Keep direction colors",
     deckStyle: "Deck style",
+    matchIllustration: "Use this style for illustrations",
     collapseStyles: "Collapse gallery",
     allStyles: "All styles",
     followDirection: "Use direction default",
@@ -715,7 +735,12 @@ var STRINGS = {
   },
   ja: {
     styleSample: "\u30B9\u30BF\u30A4\u30EB\u898B\u672C",
+    coverPage: "\u8868\u7D19",
+    bodyPage: "\u672C\u6587",
+    samplePalette: "\u898B\u672C\u306E\u914D\u8272",
+    keepPalette: "\u63D0\u6848\u306E\u914D\u8272\u3092\u7DAD\u6301",
     deckStyle: "\u5168\u4F53\u30B9\u30BF\u30A4\u30EB",
+    matchIllustration: "\u633F\u7D75\u306B\u3082\u3053\u306E\u30B9\u30BF\u30A4\u30EB\u3092\u9069\u7528",
     collapseStyles: "\u9589\u3058\u308B",
     allStyles: "\u3059\u3079\u3066\u306E\u30B9\u30BF\u30A4\u30EB",
     followDirection: "\u65B9\u6848\u306B\u5F93\u3046",
@@ -1380,6 +1405,10 @@ function Toggle({ label, desc, checked, onChange, disabled, id }) {
     ] })
   ] });
 }
+function Swatches({ palette }) {
+  const entries = Object.entries(palette || {}).filter(([, hex]) => typeof hex === "string" && hex);
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ppt-master-dsh-swatches", "aria-hidden": "true", children: entries.map(([role, hex]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ppt-master-dsh-swatch", style: { backgroundColor: hex }, title: `${role} ${hex}` }, role)) });
+}
 function Check({ className }) {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `ppt-master-dsh-check${className ? ` ${className}` : ""}`, "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { viewBox: "0 0 16 16", width: "12", height: "12", focusable: "false", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 8.5l3.2 3.2L13 5", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round" }) }) });
 }
@@ -1692,22 +1721,63 @@ function SamplePage({ candidate, t, imageUsage }) {
 
 // src/DesignStudio.jsx
 var import_jsx_runtime4 = require("react/jsx-runtime");
+function sampleImage(image, roles, palette) {
+  if (!image || !roles || !palette) return image;
+  const svg = atob(image.split(",")[1]).replace(
+    /#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi,
+    (paint) => palette[roles[paint]] || paint
+  );
+  return "data:image/svg+xml;base64," + btoa(svg);
+}
 var featured = ["ink-wash", "pixel-art", "dark-tech", "swiss-minimal"];
 function StyleStudio({ model, draft, update, t, busy }) {
   const [expanded, setExpanded] = React.useState(false);
+  const [page, setPage] = React.useState("body");
   const entries = model.visual_styles || [];
   const selected = entries.find((item) => item.id === draft.visual_style_override);
   const direction = model.directions.candidates[draft.direction];
+  const source = effectivePaletteSource(model, draft);
+  const palette = source === "sample" ? selected?.palette : direction.palette;
+  const preview = sampleImage(
+    page === "cover" ? selected?.title_cover : selected?.cover,
+    selected?.paint_roles,
+    source === "direction" ? palette : null
+  );
   const shortlist = featured.map((id) => entries.find((item) => item.id === id)).filter(Boolean);
   if (selected && !shortlist.includes(selected)) shortlist.unshift(selected);
   return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(Section, { children: [
     /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("figure", { className: "ppt-master-dsh-paper", children: [
-      selected?.cover ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { src: selected.cover, alt: selected.label }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(SamplePage, { candidate: direction, t, imageUsage: draft.image_usage }),
+      preview ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { src: preview, alt: selected.label }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(SamplePage, { candidate: direction, t, imageUsage: draft.image_usage }),
       /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("figcaption", { children: [
         selected ? t.styleSample : t.layoutSample,
         " \xB7 ",
         selected?.label || direction?.name
       ] })
+    ] }),
+    selected && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "ppt-master-dsh-card-note", children: selected.desc }),
+    selected?.title_cover && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "ppt-master-dsh-row", children: [["cover", t.coverPage], ["body", t.bodyPage]].map(([id, label]) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { small: true, pressed: page === id, onClick: () => setPage(id), children: label }, id)) }),
+    selected && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Swatches, { palette }),
+    selected?.palette && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh-row", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        Button,
+        {
+          small: true,
+          disabled: busy || direction.keep_palette,
+          pressed: source === "sample",
+          onClick: () => update({ palette_source: "sample" }),
+          children: t.samplePalette
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        Button,
+        {
+          small: true,
+          disabled: busy,
+          pressed: source !== "sample",
+          onClick: () => update({ palette_source: "direction" }),
+          children: t.keepPalette
+        }
+      )
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh-row-between", children: [
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("strong", { children: t.deckStyle }),
@@ -1725,7 +1795,7 @@ function StyleStudio({ model, draft, update, t, busy }) {
         className: "ppt-master-dsh-tile",
         "aria-pressed": item.id === selected?.id,
         disabled: busy,
-        onClick: () => update({ visual_style_override: item.id }),
+        onClick: () => update({ visual_style_override: item.id, ...item.palette ? { palette_source: draft.palette_source || "sample" } : {} }),
         children: [
           item.cover && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { loading: "lazy", src: item.cover, alt: "" }),
           /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("strong", { children: [
@@ -1736,7 +1806,7 @@ function StyleStudio({ model, draft, update, t, busy }) {
       },
       item.id
     )) }),
-    selected && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { small: true, disabled: busy, onClick: () => update({ visual_style_override: "" }), children: t.followDirection })
+    selected && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { small: true, disabled: busy, onClick: () => update({ visual_style_override: "", palette_source: "", ...draft.rendering_override === "direction" ? { rendering_override: "" } : {} }), children: t.followDirection })
   ] });
 }
 function ImageIntent({ model, draft, update, busy, t, setUsage }) {
@@ -1745,6 +1815,14 @@ function ImageIntent({ model, draft, update, busy, t, setUsage }) {
   const rows = draft.required_assets || [];
   const [showRenderings, setShowRenderings] = React.useState(false);
   const rendering = model.renderings.find((item) => item.id === draft.rendering_override);
+  const direction = model.directions.candidates[draft.direction];
+  const strategy = direction?.image_strategy;
+  const selected = model.visual_styles.find((item) => item.id === draft.visual_style_override);
+  const paired = model.renderings.find((item) => item.id === (selected?.rendering || selected?.id));
+  const theme = effectivePaletteSource(model, draft);
+  const automatic = theme && !direction.keep_rendering && !draft.rendering_override ? paired : null;
+  const inherited = strategy?.name || model.renderings.find((item) => item.id === strategy?.rendering)?.label;
+  const active = rendering?.id || automatic?.id || strategy?.rendering;
   function newAsset() {
     return { id: "ai-" + Array.from(crypto.getRandomValues(new Uint8Array(12)), (v) => v.toString(16).padStart(2, "0")).join(""), page: 1, purpose: t.coverImage };
   }
@@ -1800,21 +1878,26 @@ function ImageIntent({ model, draft, update, busy, t, setUsage }) {
           Button,
           {
             small: true,
-            disabled: busy,
+            disabled: busy || direction.locked_rendering,
             "aria-expanded": showRenderings,
             onClick: () => setShowRenderings(!showRenderings),
-            children: rendering?.label || t.followDirection
+            children: rendering?.label || automatic?.label || inherited || t.followDirection
           }
         )
       ] }),
-      showRenderings && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [
+      paired && !direction.locked_rendering && paired.id !== active && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(Button, { small: true, disabled: busy, onClick: () => update({ rendering_override: theme && !direction.keep_rendering ? "" : paired.id }), children: [
+        t.matchIllustration,
+        " \xB7 ",
+        paired.label
+      ] }),
+      showRenderings && !direction.locked_rendering && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "ppt-master-dsh-style-grid", children: model.renderings.map((item) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "button",
           {
             type: "button",
             className: "ppt-master-dsh-tile",
             disabled: busy,
-            "aria-pressed": rendering?.id === item.id,
+            "aria-pressed": active === item.id,
             onClick: () => update({ rendering_override: item.id }),
             children: [
               item.cover && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { src: item.cover, loading: "lazy", alt: "" }),
@@ -1824,7 +1907,7 @@ function ImageIntent({ model, draft, update, busy, t, setUsage }) {
           item.id
         )) }),
         /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { small: true, disabled: busy, onClick: () => {
-          update({ rendering_override: "" });
+          update({ rendering_override: theme ? "direction" : "" });
           setShowRenderings(false);
         }, children: t.followDirection })
       ] })
@@ -1973,6 +2056,8 @@ function ConfirmCard({ detail, pending, question }) {
       design_spec_depth: lockedDepth ? "complete" : draft.design_spec_depth ?? "brief"
     };
     if (model.design_version >= 2) {
+      const paletteSource = effectivePaletteSource(model, draft);
+      if (paletteSource) selection.palette_source = paletteSource;
       selection.visual_style_override = draft.visual_style_override || "";
       selection.image_notes_origin = draft.image_notes_origin || "recommended";
       if (selection.image_usage.includes("ai")) {
@@ -2250,7 +2335,7 @@ function DirectionCards({ candidates, value, onChange, disabled, label, t, image
             /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(SamplePage, { candidate, t, imageUsage }),
             /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "ppt-master-dsh-sample-caption", children: t.layoutSample })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Swatches, { palette: candidate.palette }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Swatches2, { palette: candidate.palette }),
           /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "ppt-master-dsh-card-note", children: candidate.note })
         ]
       },
@@ -2296,7 +2381,7 @@ function Stage2({ model, labels, t, draft, busy, update }) {
       {
         candidates: model.directions?.candidates || [],
         value: draft.direction,
-        onChange: (direction) => update({ direction }),
+        onChange: (direction) => update({ direction, ...model.directions.candidates[direction]?.locked_rendering ? { rendering_override: "" } : {} }),
         disabled: busy,
         label: labels.sec_design_directions,
         t,
@@ -2469,7 +2554,7 @@ function Stage2({ model, labels, t, draft, busy, update }) {
     ] })
   ] });
 }
-function Swatches({ palette }) {
+function Swatches2({ palette }) {
   const entries = Object.entries(palette || {}).filter(([, hex]) => typeof hex === "string" && hex);
   return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "ppt-master-dsh-swatches", "aria-hidden": "true", children: entries.map(([role, hex]) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "ppt-master-dsh-swatch", style: { backgroundColor: hex } }, role)) });
 }
@@ -2736,6 +2821,17 @@ function PreviewCard({ detail, pending, question }) {
       ] }) : preview.budget_s ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "ppt-master-dsh-mono", children: format(t.budgetHint, { seconds: preview.budget_s }) }) : null,
       children: [
         restoredBanner,
+        purpose === "final" && preview.confirmedStyle && /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("details", { className: "ppt-master-dsh-details", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("summary", { className: "ppt-master-dsh-summary", children: [
+            t.styleSample,
+            " \xB7 ",
+            preview.confirmedStyle.label
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("figure", { className: "ppt-master-dsh-paper", children: [
+            preview.confirmedStyle.cover && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("img", { src: preview.confirmedStyle.cover, alt: preview.confirmedStyle.label }),
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("figcaption", { children: preview.confirmedStyle.desc })
+          ] })
+        ] }),
         preview.assets?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { "aria-label": t.aiPictures, children: [
           /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("strong", { children: t.aiPictures }),
           preview.assets.map((asset) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("p", { children: [

@@ -75,7 +75,7 @@ export function apply(ctx, config = {}) {
     const deps = {
       bridge,
       ask: createAsker(ctx, exec, String(exec.agent.session.id)),
-      meta: metaFor(project, cwd, exec),
+      meta: { ...metaFor(project, cwd, exec), signal: exec.signal },
     };
     return run(deps, { ...args, project });
   }
@@ -106,6 +106,7 @@ export function apply(ctx, config = {}) {
       + "final（整稿终审）在最终质量门之后审阅全部页面，一直等到用户表态，只有整稿范围、最后一批、没有失败页且用户明确批准时 export_allowed=true，"
       + "其余任何结局（提交修改、暂停、关闭、过期）都保持 review=pending 且 export_allowed=false，不得导出；"
       + "delivered（成稿查看）在导出后传 delivered 指向成稿 PPTX，卡片可以打开它，反馈问题会开始新一轮修订。"
+      + "常规成稿在终审时传 publish（含 speaker_notes），此调用在批准后直接导出并打开成稿卡。返回 publication 后报告其 path，只有用户要求修改才再修订。"
       + "省略 purpose 时按参数判断：有 delivered 是成稿查看，有 budget_s 是阶段预览，否则是整稿终审。"
       + "返回 decision：approve、revise（带逐页 requests，每条含全稿页号 index、文件名 file 和原文 text）或 none。"
       + "status=reviewed 是明确决定；skipped（continue=true）表示跳过或超时，可以继续；paused（continue=false）表示用户暂停、关闭或回答无法采信，"
@@ -124,6 +125,17 @@ export function apply(ctx, config = {}) {
         pages: {
           type: "string",
           description: "要预览的页，例如 1-5、3,7 或 all。默认 all。",
+        },
+        publish: {
+          type: "object",
+          description: "常规终审批准后立即生成并展示 PPTX。按最终方案填写。自定义命令行动效等高级导出仍走原导出命令。",
+          properties: {
+            speaker_notes: { type: "boolean" },
+            native_charts_and_tables: { type: "boolean" },
+            display_sized_images: { type: "boolean" },
+          },
+          required: ["speaker_notes"],
+          additionalProperties: false,
         },
         budget_s: {
           type: "integer",
@@ -165,6 +177,11 @@ export function apply(ctx, config = {}) {
 /** Where each saved draft leads, in the model's own terms. */
 function resumeHints(status) {
   const hints = [];
+  if (status.delivery?.next === "delivered") {
+    hints.push(`当前已批准版本已导出。使用 purpose=delivered 打开 ${status.delivery.publication.path}。`);
+  } else if (status.delivery?.next === "export") {
+    hints.push("当前版本已经通过整稿终审，继续已确认的导出。");
+  }
   for (const draft of status.drafts || []) {
     if (draft.kind === "confirm") {
       hints.push(`有第 ${draft.stage} 阶段的确认草稿（${draft.edited_fields} 个字段未提交）：调用 ppt_master_dsh_confirm(project) 恢复。`);

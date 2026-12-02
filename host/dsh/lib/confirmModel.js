@@ -24,6 +24,7 @@ export function stage1Initial(model) {
 export function stage2Initial(model) {
   const production = model.production || {};
   return {
+    ...(model.design_version >= 3 ? { palette_source: "" } : {}),
     ...(model.design_version >= 2 ? {
       review_image_notes: false, visual_style_override: "", rendering_override: "", ai_requirement: "allowed",
       required_assets: [], image_notes_origin: "recommended",
@@ -42,6 +43,11 @@ export function stage2Initial(model) {
     design_spec_depth: production.design_spec_depth?.value ?? "brief",
     template_application: model.template_application?.value ?? "",
   };
+}
+
+export function effectivePaletteSource(model, draft) {
+  if (!draft.visual_style_override || !draft.palette_source) return "";
+  return model.directions.candidates[draft.direction]?.keep_palette ? "direction" : draft.palette_source;
 }
 
 export function stageInitial(stage, model) {
@@ -132,6 +138,8 @@ export function droppedEdits(selection, draft, model, stage) {
   }
   if (stage === 2 && model?.design_version >= 2) {
     const keys = ["image_usage", "image_notes", "image_notes_origin", "visual_style_override"];
+    if (model.design_version >= 3 && (chosen.palette_source || fields.palette_source) &&
+        effectivePaletteSource(model, fields) !== chosen.palette_source) lost.push("palette_source");
     if (fields.image_usage?.includes("ai")) {
       keys.push("ai_requirement", "rendering_override");
       if (fields.ai_requirement === "required") keys.push("required_assets");

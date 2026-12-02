@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import base64
 import sys
+from xml.etree import ElementTree as ET
 from pathlib import Path
 from typing import Optional
 
@@ -31,7 +32,7 @@ if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
 from confirm_ui import server as confirm_server  # noqa: E402
-from surface import covers, messages  # noqa: E402
+from surface import covers, messages, themes  # noqa: E402
 from surface._io import CommandError  # noqa: E402
 from surface.selection import (  # noqa: E402
     PROSE_FIELDS,
@@ -40,6 +41,7 @@ from surface.selection import (  # noqa: E402
     _lang_field,
     _localized,
     _norm_palette,
+    theme_locks, theme_preference,
     stage1_payload,
     stage2_payload,
 )
@@ -213,14 +215,55 @@ def _direction_view(candidate: object, index: int, recommended: bool, lang: str)
     }
 
 
-def _style_previews(catalogs: dict, lang: str) -> list[dict]:
+def _image_url(svg):
+    return 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode()).decode()
+
+
+def _title_sample(svg, label, palette):
+    # Reuse the artwork and material of the body illustration on the title page.
+    root = ET.fromstring(svg)
+    ns = '{http://www.w3.org/2000/svg}'
+    for group in root.iter():
+        for node in list(group):
+            if node.tag == ns + 'text':
+                group.remove(node)
+    ET.SubElement(root, ns + 'rect', x='0', y='0', width='740', height='720',
+                  fill=palette['background'], opacity='0.94')
+    ET.SubElement(root, ns + 'rect', x='82', y='290', width='90', height='8', fill=palette['accent'])
+    title = ET.SubElement(root, ns + 'text', x='80', y='402', fill=palette['primary'],
+                          attrib={'font-size': '64', 'font-weight': '700', 'font-family': 'sans-serif'})
+    title.text = label
+    return ET.tostring(root, encoding='unicode')
+
+
+def _style_previews(catalogs: dict, lang: str, selected: str | None = None) -> list[dict]:
     directory = _SCRIPTS_DIR / 'confirm_ui' / 'static' / 'style_previews'
-    entries = _options(catalogs, 'visual_styles', lang, desc=False)
+    entries = _options(catalogs, 'visual_styles', lang)
+    if selected is not None:
+        entries = [item for item in entries if item['id'] == selected]
     for item in entries:
         sample = directory / (item['id'] + '.svg')
-        item['cover'] = ('data:image/svg+xml;base64,' + base64.b64encode(sample.read_bytes()).decode()
-                         if sample.is_file() else None)
+        item['cover'] = None
+        if sample.is_file():
+            svg = sample.read_text(encoding='utf-8')
+            item['cover'] = _image_url(svg)
+            if item['id'] in themes.SAMPLES:
+                anchors = themes.palette(item['id'])
+                title = _title_sample(svg, item['label'], anchors)
+                item.update(palette=anchors, rendering=themes.SAMPLES[item['id']][1],
+                            title_cover=_image_url(title), paint_roles=themes.color_roles(svg, anchors))
     return entries
+
+
+def confirmed_style(style_id: str, lang: str = 'zh', colors=None) -> dict | None:
+    entries = _style_previews(confirm_server._build_catalogs(), lang, style_id)
+    if not entries:
+        return None
+    item = entries[0]
+    if colors and item.get('paint_roles'):
+        svg = base64.b64decode(item['cover'].split(',', 1)[1]).decode()
+        item['cover'] = _image_url(themes.recolor(svg, item['paint_roles'], colors))
+    return {key: item[key] for key in ('id', 'label', 'desc', 'cover')}
 
 
 def _stage2_model(
@@ -246,8 +289,20 @@ def _stage2_model(
         template_required = confirm_server._template_confirmation_required(project_path)
     except (OSError, ValueError):
         template_required = False
+    stage1 = confirm_server._read_result_object(confirm_dir / confirm_server.RESULT_NAME)
+    locks = theme_locks(rec, stage1)
+    for direction, candidate in zip(directions, candidates):
+        candidate = candidate if isinstance(candidate, dict) else {}
+        direction['keep_palette'] = bool(template_required or locks.get('color') or theme_preference(candidate, 'color'))
+        direction['keep_rendering'] = bool(locks.get('image_strategy') or theme_preference(candidate, 'image_strategy'))
+        direction['locked_rendering'] = bool(locks.get('image_strategy'))
+        if locks.get('color'):
+            direction['palette'] = _norm_palette(locks['color'])
+            direction['color_name'] = _localized(locks['color'], 'name', lang)
+        if locks.get('image_strategy'):
+            direction['image_strategy'] = _direction_view({'image_strategy': locks['image_strategy']}, 0, False, lang)['image_strategy']
     return {
-        'design_version': 2,
+        'design_version': 3,
         'visual_styles': _style_previews(catalogs, lang),
         'renderings': [dict(id=item['id'], label=item['label'],
                             cover=covers.cover_data_url(confirm_server._AI_IMAGE_COMPARISON_DIR /

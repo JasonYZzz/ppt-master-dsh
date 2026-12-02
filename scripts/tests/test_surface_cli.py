@@ -139,6 +139,55 @@ class SurfaceCliTests(unittest.TestCase):
         refused = self._refused({'cmd': 'confirm.view', 'project': str(self.project)}, 'not_ready')
         self.assertIn('complete', refused['message'])
 
+    def test_explicit_glass_page_style_preserves_independent_image_and_color_choices(self) -> None:
+        first = self._ok({'cmd': 'confirm.submit', 'project': str(self.project), 'stage': 1})
+        rec = surface_fixtures.stage2_recommendation(first['template_selection']['selection_sha256'])
+        self._write(self.confirm / 'recommendations.stage2.json', rec)
+        submitted = self._ok({'cmd': 'confirm.submit', 'project': str(self.project), 'stage': 2,
+                              'selection': {'direction': 0, 'visual_style_override': 'glassmorphism'}})
+        result = submitted['result']
+        self.assertIn('visual-styles/glassmorphism.md', submitted['next'])
+        self.assertEqual(result['visual_style'], 'glassmorphism')
+        self.assertEqual(result['image_strategy']['rendering'], 'custom')
+        self.assertEqual(result['color']['palette'], rec['design_directions']['candidates'][0]['color']['palette'])
+        self._write(self.project / 'svg_output/01_intro.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>')
+        review = self._ok({'cmd': 'preview.slides', 'project': str(self.project), 'purpose': 'final'})
+        self.assertEqual(review['confirmed_style']['id'], 'glassmorphism')
+        self.assertTrue(review['confirmed_style']['cover'].startswith('data:image/svg+xml;base64,'))
+
+    def test_tile_palette_and_rendering_reach_the_receipt(self):
+        from surface import selection, themes
+        from confirm_ui import server
+        first = self._ok({'cmd': 'confirm.submit', 'project': str(self.project), 'stage': 1})
+        rec = surface_fixtures.stage2_recommendation(first['template_selection']['selection_sha256'])
+        self._write(self.confirm / 'recommendations.stage2.json', rec)
+        model = self._ok({'cmd': 'confirm.view', 'project': str(self.project)})['model']
+        styles = {item['id']: item for item in model['visual_styles'] if item['cover']}
+        self.assertEqual(set(styles), set(themes.SAMPLES))
+        self.assertTrue(all(item['rendering'] in server._ai_rendering_ids() for item in styles.values()))
+        opts = {'direction': 0, 'visual_style_override': 'glassmorphism', 'palette_source': 'sample'}
+
+        def project(**extra):
+            return selection.stage2_payload(self.project, self.confirm, {**opts, **extra}, rec)
+
+        candidate = rec['design_directions']['candidates'][0]
+        self.assertEqual(project(palette_source='direction')['color']['palette'], candidate['color']['palette'])
+        self.assertEqual(project(rendering_override='direction')['image_strategy']['rendering'], 'custom')
+        self.assertEqual(project(rendering_override='ink-notes')['image_strategy']['rendering'], 'ink-notes')
+        self.assertNotIn('image_strategy', project(image_usage=['none']))
+        candidate['color']['locked'] = True
+        with self.assertRaises(selection.SelectionError):
+            project()
+        candidate['color'].pop('locked')
+        candidate['image_strategy']['locked'] = True
+        self.assertEqual(project()['image_strategy']['rendering'], 'custom')
+        result = self._ok({'cmd': 'confirm.submit', 'project': str(self.project), 'stage': 2,
+                           'design_version': 3, 'selection': opts})['result']
+        self.assertEqual(result['color']['palette'], styles['glassmorphism']['palette'])
+        self.assertEqual(result['color']['palette']['background'], '#4F46E5')
+        self.assertEqual(result['palette_source'], 'sample')
+        self.assertEqual(result['image_strategy']['rendering'], 'glassmorphism')
+
     def test_old_cards_cannot_confirm_replaced_recommendations(self) -> None:
         for stage in (1, 2):
             request = {'project': str(self.project), 'stage': stage}

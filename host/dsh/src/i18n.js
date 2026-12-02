@@ -7,7 +7,9 @@
 export const STRINGS = {
   zh: {
     styleSample: "风格样张",
+    coverPage: "封面", bodyPage: "正文", samplePalette: "样张配色", keepPalette: "保留方案配色",
     deckStyle: "整稿视觉风格",
+    matchIllustration: "配图也用这个风格",
     collapseStyles: "收起图库",
     allStyles: "全部风格",
     followDirection: "跟随方案",
@@ -163,7 +165,9 @@ export const STRINGS = {
   },
   "zh-TW": {
     styleSample: "風格樣張",
+    coverPage: "封面", bodyPage: "正文", samplePalette: "樣張配色", keepPalette: "保留方案配色",
     deckStyle: "整稿視覺風格",
+    matchIllustration: "配圖也用這個風格",
     collapseStyles: "收起圖庫",
     allStyles: "全部風格",
     followDirection: "跟隨方案",
@@ -316,7 +320,9 @@ export const STRINGS = {
   },
   en: {
     styleSample: "Style sample",
+    coverPage: "Cover", bodyPage: "Content", samplePalette: "Sample colors", keepPalette: "Keep direction colors",
     deckStyle: "Deck style",
+    matchIllustration: "Use this style for illustrations",
     collapseStyles: "Collapse gallery",
     allStyles: "All styles",
     followDirection: "Use direction default",
@@ -469,7 +475,9 @@ export const STRINGS = {
   },
   ja: {
     styleSample: "スタイル見本",
+    coverPage: "表紙", bodyPage: "本文", samplePalette: "見本の配色", keepPalette: "提案の配色を維持",
     deckStyle: "全体スタイル",
+    matchIllustration: "挿絵にもこのスタイルを適用",
     collapseStyles: "閉じる",
     allStyles: "すべてのスタイル",
     followDirection: "方案に従う",

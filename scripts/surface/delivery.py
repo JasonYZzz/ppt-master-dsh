@@ -34,6 +34,14 @@ def managed(project: Path) -> bool:
     return (receipt.get('evidence') or {}).get('host') == 'dsh'
 
 
+def file_hash(path: Path) -> bytes:
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return digest.digest()
+
+
 def revision(project: Path) -> str:
     """Hash input bytes and relative names; ignore exports and review bookkeeping."""
     inputs = {p for p in project.iterdir() if p.is_file() and p.suffix in ('.json', '.md')}
@@ -43,9 +51,7 @@ def revision(project: Path) -> str:
                   ('confirmation.json', 'result.json', 'template_selection.json'))
     digest = hashlib.sha256()
     for path in sorted(inputs):
-        with path.open('rb') as stream:
-            checksum = hashlib.file_digest(stream, 'sha256') if hasattr(hashlib, 'file_digest') else hashlib.sha256(stream.read())
-        digest.update(path.relative_to(project).as_posix().encode() + b'\0' + checksum.digest())
+        digest.update(path.relative_to(project).as_posix().encode() + b'\0' + file_hash(path))
     return digest.hexdigest()
 
 
@@ -105,11 +111,15 @@ def assets(project: Path) -> list[dict]:
     return result
 
 
-def begin_review(project: Path) -> dict:
+def begin_review(project: Path, *, resume_approved: bool = False) -> dict:
     target = project / 'confirm_ui' / REVIEW_FILE
     target.parent.mkdir(exist_ok=True)
     with file_mutex(target.with_suffix('.lock')):
-        state = dict(review_id=uuid.uuid4().hex, review_revision=revision(project))
+        current = revision(project)
+        previous = read_object(target)
+        if resume_approved and previous.get('revision') == current and previous.get('receipt', '').startswith('dsh-answer/'):
+            return {'review_revision': current, 'approved': True}
+        state = dict(review_id=uuid.uuid4().hex, review_revision=current)
         atomic_write(target, json.dumps(state).encode())
     return state
 
@@ -144,6 +154,28 @@ def check_approval(project: Path) -> str:
     if receipt.get('revision') != current:
         raise ValueError('当前版本尚未通过整稿终审。请调用 ppt_master_dsh_preview（purpose=final）并批准整稿。')
     return current
+
+
+def current_export(project: Path, approved: str, *, name: str | None = None) -> dict | None:
+    reports = project / 'validation'
+    if name is not None:
+        if Path(name).name != name or not name.endswith('.pptx'):
+            return None
+        candidates = [reports / (Path(name).stem + '.report.json')]
+    else:
+        candidates = sorted(reports.glob('*.report.json'), reverse=True)
+    for report in candidates:
+        try:
+            audit = read_object(report)
+            if audit.get('review_revision') != approved or audit.get('status') not in ('passed', 'passed-with-warnings'):
+                continue
+            deck = project / 'exports' / (report.name.removesuffix('.report.json') + '.pptx')
+            if deck.is_file() and deck.stat().st_size == audit['output']['bytes']:
+                warnings = [key for key, value in audit['checks'].items() if value == 'warning']
+                return {'path': str(deck), 'report': str(report), 'status': audit['status'], 'warnings': warnings}
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return None
 
 
 def verify_pictures(project: Path, package: Path) -> None:

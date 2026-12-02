@@ -28,6 +28,27 @@ Never confirm for the user, never assemble a confirmation payload, and never wri
 
 ### Step 4–5: confirmed design and required images
 
+When preparing Stage 2 for the DSH card, carry a user-specified brand or palette into each
+affected direction's six color roles and set `candidate.color.locked: true`. Likewise carry
+an explicitly requested illustration treatment into `candidate.image_strategy` and set
+`candidate.image_strategy.locked: true`. Ordinary suggestions need neither flag.
+Installed templates retain their direction palette. For a free design, choosing a style tile
+applies its sample colors unless the user keeps the direction palette. The receipt's
+`color.palette` supplies the actual anchors in either case. Apply the visual material on
+content pages even when the page includes no illustrations. For glass sample colors the
+field transitions from background through secondary_bg to accent, with secondary_accent light,
+translucent panels and bright edges. Check a cover and an ordinary text/data page against
+the card sample before requesting final review.
+
+An explicit `visual_style_override` comes from the user's style tile. Use the selected
+style's material, light and depth throughout the SVGs and the confirmed rendering in
+the image prompts. For glassmorphism, build the dark field and luminous
+gradients with the confirmed color anchors, and use translucent, light-edged shapes on the pages.
+Apply illustration rendering only to the illustration. Keep its paper texture or hatching inside
+the image when the user selects that treatment separately. Consult the actual selected card sample
+at `scripts/confirm_ui/static/style_previews/<id>.svg` for appearance and use supported
+editable SVG primitives for the deck. The direction still supplies content structure.
+
 If an installed template specifies a binding visual treatment that conflicts with an explicit preset, surface the specific conflict before authoring and obtain the applicable template or style choice. Read the selected visual style and rendering references. Carry the final style ID into the design spec and lock. Each `required_assets` entry is binding: keep its filename, target page and purpose. Write an AI row in §VIII and a prompt item with the same filename. Run project validation before dispatch. When entering Step 6, place that exact image on its target slide with `<image id="<asset.id>" href="../images/<filename>" .../>`. The page's editable titles and body stay native.
 
 Follow the confirmed acquisition path. For host-native jobs under “生成并使用”, run the surface CLI with JSON on stdin, `{"cmd":"assets.claim","project":"<absolute project>","filename":"<filename>"}`. Only `dispatch:true` starts a new native tool call. Use the matching manifest prompt and aspect ratio with `generate_image`, omit provider/model unless specifically confirmed. Copy its output inside the project. Settle using `{"cmd":"assets.finish","project":"...","filename":"...","claim":"<claim>","source":"<project-relative output>","provider_task":"<tool call or task id>"}`; the engine verifies and writes the PNG and updates the manifest. On a definitive provider failure settle with `error` instead of `source`. An interrupted claim is resumable: inspect the original tool result before retrying, settle the existing claim with the recovered file or definitive failure. Never repeat a request with an unknown outcome. Path A continues through the existing API manifest runner. Check required files through surface status before final review.
@@ -35,6 +56,14 @@ Follow the confirmed acquisition path. For host-native jobs under “生成并�
 ### Step 6: preview
 
 Every preview names its `purpose`. The card and the result follow it, and so does what you do next.
+
+For ordinary delivery, complete notes, assets, final checks and preview preparation,
+then use `purpose: "final", publish: { speaker_notes: true }` (set the boolean to the
+confirmed plan). Approval opens the exported deck in the delivered card within the
+same call. On interruption retry the call with the same options. Report the returned
+`publication.path` and any material postflight warnings. Additional Office renders
+and visual re-passes run only on explicit request. Use the review-only sequence below
+when export needs additional CLI flags.
 
 - **Stage preview — `ppt_master_dsh_preview({ project, purpose: "stage", pages: "1-5", budget_s: 90 })`** after the early gate, or whenever the user asks to see pages while production continues. `status: "skipped"` (`continue: true`) means the user chose “继续制作” or nobody responded within the budget: carry on without waiting. `decision: "revise"` carries per-page `requests`: apply them to the named pages, then preview again. `status: "paused"` (`continue: false`) means the user chose “保存并稍后继续” or closed the card: stop here and end the turn; their requests are saved when `draft_saved` is `true`.
 - **Final review — `ppt_master_dsh_preview({ project, purpose: "final" })`** after the final quality gate and after notes, assets and animation inputs have reached their export form; it waits for the user. Long decks span several cards. `decision: "revise"`: apply the requests, rerun the round's gates, and request the review again. **Export only when `export_allowed` is `true`** — the whole deck was requested, this was the last batch, no page failed, and the user approved. Every other outcome leaves it `false`: `paused` (the review stays pending; the user can return and the same call restores their saved requests), `incomplete` (repair the pages in `failed`, then request the review again), and an approval of a subset. Never export on a pause, a close, or a subset approval.

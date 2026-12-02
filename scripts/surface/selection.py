@@ -35,6 +35,7 @@ if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
 from confirm_ui import server as confirm_server  # noqa: E402
+from surface import themes
 
 
 class SelectionError(ValueError):
@@ -57,7 +58,7 @@ STAGE2_KEYS = frozenset({
     'proactive_custom_animations', 'proactive_narration_audio',
     'generation_mode', 'refine_spec', 'design_spec_depth',
     'template_application', 'visual_style_override', 'rendering_override',
-    'ai_requirement', 'required_assets', 'image_notes_origin',
+    'ai_requirement', 'required_assets', 'image_notes_origin', 'palette_source',
 })
 PROACTIVE_DEFAULTS = {
     'proactive_speaker_notes': True,
@@ -470,6 +471,21 @@ def _requested_bool(selection: dict, key: str, rec: dict, fallback: bool) -> boo
     return _bool_value(rec.get(key), fallback)
 
 
+def theme_locks(rec, stage1):
+    locks = dict(stage1.get('_locked_recommendations') or {})
+    for field in ('color', 'image_strategy'):
+        spec = rec.get(field)
+        if isinstance(spec, dict) and spec.get('locked') is True and isinstance(spec.get('value'), dict):
+            locks[field] = spec['value']
+    return {key: value for key, value in locks.items() if isinstance(value, dict)}
+
+
+def theme_preference(candidate, field):
+    # The strategist records an explicit brief constraint on each affected candidate.
+    spec = candidate.get(field)
+    return isinstance(spec, dict) and spec.get('locked') is True
+
+
 def stage2_payload(
     project_path: Path,
     confirm_dir: Path,
@@ -547,13 +563,25 @@ def stage2_payload(
         payload['visual_style_override'] = style
         payload.pop('visual_style_behavior', None)
 
-    color = candidate.get('color')
+    locked = theme_locks(rec, stage1)
+    color = locked.get('color') or candidate.get('color')
     payload['color'] = {
         'name': _localized(color, 'name', lang) or str(
             (color or {}).get('name') if isinstance(color, dict) else ''
         ),
         'palette': _norm_palette(color),
     }
+    source = selection.get('palette_source')
+    if source is not None:
+        if style not in themes.SAMPLES or source not in ('sample', 'direction'):
+            raise SelectionError('Choose a catalog sample and a valid palette source')
+        if source == 'sample':
+            if locked.get('color') or theme_preference(candidate, 'color') or confirm_server._template_confirmation_required(project_path):
+                raise SelectionError('This design uses the specified or template palette')
+            entries = (entry for group in catalogs['visual_styles'] for entry in group.get('items', [group]))
+            entry = next(item for item in entries if item.get('id') == style)
+            payload['color'] = {'name': _localized(entry, 'label', lang) or style, 'palette': themes.palette(style)}
+        payload['palette_source'] = source
     payload['typography'] = _project_typography(
         candidate.get('typography'),
         canvas=canvas,
@@ -615,7 +643,7 @@ def stage2_payload(
             raise SelectionError('no AI acquisition path is available')
         payload['image_ai_path'] = str(path)
         payload['image_strategy'] = _norm_image_strategy(
-            candidate.get('image_strategy'), lang,
+            locked.get('image_strategy') or candidate.get('image_strategy'), lang,
         )
 
     requirement = selection.get('ai_requirement')
@@ -645,7 +673,14 @@ def stage2_payload(
     elif assets:
         raise SelectionError('必需配图必须启用“生成并使用”')
     rendering = selection.get('rendering_override')
+    if source and rendering == 'direction':
+        rendering = None
+    elif source and not rendering and 'ai' in usage and not (
+            locked.get('image_strategy') or theme_preference(candidate, 'image_strategy')):
+        rendering = themes.SAMPLES[style][1]
     if rendering:
+        if locked.get('image_strategy') and rendering != locked['image_strategy'].get('rendering'):
+            raise SelectionError('This design uses a locked image rendering')
         if 'ai' not in usage or rendering not in confirm_server._ai_rendering_ids():
             raise SelectionError('Invalid AI rendering preset')
         payload['image_strategy'] = {'rendering': rendering, 'name': rendering}

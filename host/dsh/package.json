@@ -1,6 +1,6 @@
 {
   "name": "ppt-master-dsh",
-  "version": "0.2.1",
+  "version": "0.2.2-rc.2",
   "description": "Create, review, and export editable PowerPoint decks inside DeepSeek Harness.",
   "license": "MIT",
   "repository": {

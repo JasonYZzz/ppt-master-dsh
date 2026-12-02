@@ -324,6 +324,13 @@ export function PreviewCard({ detail, pending, question }) {
       ) : null}
     >
       {restoredBanner}
+      {purpose === "final" && preview.confirmedStyle && <details className="ppt-master-dsh-details">
+        <summary className="ppt-master-dsh-summary">{t.styleSample} · {preview.confirmedStyle.label}</summary>
+        <figure className="ppt-master-dsh-paper">
+          {preview.confirmedStyle.cover && <img src={preview.confirmedStyle.cover} alt={preview.confirmedStyle.label} />}
+          <figcaption>{preview.confirmedStyle.desc}</figcaption>
+        </figure>
+      </details>}
       {preview.assets?.length > 0 && <section aria-label={t.aiPictures}>
         <strong>{t.aiPictures}</strong>
         {preview.assets.map(asset => <p key={asset.id}>{format(t.page, {index: asset.page})} · {asset.purpose} · {t.assetStates?.[asset.status] || asset.status}</p>)}

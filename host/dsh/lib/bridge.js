@@ -87,7 +87,7 @@ export function createBridge(runtime, { spawnImpl = spawn, env = process.env } =
     for (const candidate of candidates) {
       let outcome;
       try {
-        outcome = await run(candidate, { ...request, design_version: 2 }, { signal, timeoutMs, extraEnv });
+        outcome = await run(candidate, { ...request, design_version: 3 }, { signal, timeoutMs, extraEnv });
       } catch (error) {
         if (error?.code === "ENOENT") continue; // not installed: try the next one
         throw error;
@@ -100,7 +100,7 @@ export function createBridge(runtime, { spawnImpl = spawn, env = process.env } =
       }
       python = candidate;
       if (response.ok) {
-        if (request.cmd === "confirm.view" && response.data.stage === 2 && !response.data.model?.design_version) {
+        if (request.cmd === "confirm.view" && response.data.stage === 2 && !(response.data.model?.design_version >= 3)) {
           throw new BridgeError("version_mismatch", "配套技能版本过旧，无法确认独立风格和必需配图。请同步更新技能和桌面插件。");
         }
         return response.data;

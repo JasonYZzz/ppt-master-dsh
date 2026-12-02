@@ -1,6 +1,6 @@
 import { React } from "./host.js";
 import { answer, envelope } from "./protocol.js";
-import { editedKeys, stageInitial } from "../lib/confirmModel.js";
+import { editedKeys, effectivePaletteSource, stageInitial } from "../lib/confirmModel.js";
 import { clearDraft, draftKey, readDraft, writeDraft } from "./draft.js";
 import { format, joinList, kindName, strings } from "./i18n.js";
 import { Button, CardShell, Choices, Check, Notice, Section, TextField, Toggle, focusSoon, useRoving } from "./ui.jsx";
@@ -157,6 +157,8 @@ export function ConfirmCard({ detail, pending, question }) {
       design_spec_depth: lockedDepth ? "complete" : (draft.design_spec_depth ?? "brief"),
     };
     if (model.design_version >= 2) {
+      const paletteSource = effectivePaletteSource(model, draft);
+      if (paletteSource) selection.palette_source = paletteSource;
       selection.visual_style_override = draft.visual_style_override || "";
       selection.image_notes_origin = draft.image_notes_origin || "recommended";
       if (selection.image_usage.includes("ai")) {
@@ -488,7 +490,7 @@ function Stage2({ model, labels, t, draft, busy, update }) {
         <DirectionCards
           candidates={model.directions?.candidates || []}
           value={draft.direction}
-          onChange={(direction) => update({ direction })}
+          onChange={(direction) => update({ direction, ...(model.directions.candidates[direction]?.locked_rendering ? { rendering_override: "" } : {}) })}
           disabled={busy}
           label={labels.sec_design_directions}
           t={t}

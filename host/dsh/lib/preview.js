@@ -188,6 +188,22 @@ export function restoreReview(stored, { purpose, requested, slides }) {
 }
 
 export async function runPreview(deps, args) {
+  if (args.publish === undefined) return runCards(deps, args);
+  if (resolvePurpose(args) !== "final" || (args.pages ?? "all") !== "all") {
+    throw new ToolError("bad_request", "批准并交付需要 purpose=final 和全稿页范围 all。");
+  }
+  const review = await runCards(deps, args);
+  if (!review.export_allowed) return review;
+  const publication = await deps.bridge.invoke({
+    cmd: "delivery.publish", project: args.project, revision: review.revision, publish: args.publish,
+  }, { timeoutMs: 900_000, signal: deps.meta.signal });
+  const delivered = await runCards(deps, {
+    project: args.project, purpose: "delivered", delivered: publication.path,
+  });
+  return { ...delivered, publication };
+}
+
+async function runCards(deps, args) {
   const { bridge, ask, meta } = deps;
   const { project } = args;
   const purpose = resolvePurpose(args);
@@ -197,7 +213,8 @@ export async function runPreview(deps, args) {
   const delivered = deliveredOf(args);
   const pages = args.pages ?? "all";
 
-  const listing = await bridge.invoke({ cmd: "preview.slides", project, purpose });
+  const listing = await bridge.invoke({ cmd: "preview.slides", project, purpose,
+    ...(args.publish === undefined ? {} : { publish: args.publish }) });
   const slides = listing.slides || [];
   const empty = (reason) => ({
     status: "empty", decision: "none", purpose, reason, continue: purpose === "stage", export_allowed: false,
@@ -208,6 +225,9 @@ export async function runPreview(deps, args) {
   }
   const requested = parsePages(pages, slides.length);
   if (!requested.length) return empty("no_matching_pages");
+  if (args.publish !== undefined && listing.approved && listing.revision) {
+    return { export_allowed: true, revision: listing.revision };
+  }
 
   const roster = new Map(slides.map((slide, position) => [slide.index ?? position + 1, slide.file]));
   const byPage = new Map(slides.map((slide, position) => [slide.index ?? position + 1, slide]));
@@ -265,6 +285,7 @@ export async function runPreview(deps, args) {
         projectName: path.basename(project),
         focus: state.focus,
         preview: {
+          confirmedStyle: listing.confirmed_style || null,
           assets: listing.assets || [], purpose, slides: rendered, failed, more, total: slides.length, requested: pages,
           batch: base.batch, signature,
           budget_s: batchBudget,
@@ -295,7 +316,10 @@ export async function runPreview(deps, args) {
         consume: (every) => clearReview(bridge, project, { key, version: restore.version, every }),
       });
       if (verdict.type === "next") break;
-      if (verdict.type !== "reask") return compact({ ...verdict.result, ...base });
+      if (verdict.type !== "reask") return compact({
+        ...verdict.result, ...base,
+        ...(args.publish && verdict.result.export_allowed ? { revision: listing.revision } : {}),
+      });
       state.error = REFUSALS[verdict.reason] || null;
       state.errorKind = verdict.reason || null;
       state.note = verdict.note || null;

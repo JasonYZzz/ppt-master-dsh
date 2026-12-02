@@ -471,6 +471,23 @@ def stage2_checks(page, h: Harness, c: Checks, stage2_view: dict) -> None:
     selection = h.answers()[0]["selection"]
     c.ok(selection["image_usage"] == ["none"] and "image_ai_path" not in selection, "no images is exclusive")
 
+    h.mount(confirm_detail(stage2_view, "s2-glass"))
+    page.get_by_role("button", name=re.compile("全部风格")).click()
+    page.get_by_role("button", name="玻璃拟态", exact=True).click()
+    sample = page.locator("figure.ppt-master-dsh-paper img").first
+    body = sample.get_attribute("src")
+    page.get_by_role("button", name="封面", exact=True).click()
+    c.ok(sample.get_attribute("src") != body, "cover and body show different compositions")
+    page.get_by_role("button", name="正文", exact=True).click()
+    page.get_by_role("button", name="保留方案配色", exact=True).click()
+    c.ok(sample.get_attribute("src") != body, "keeping direction colors recolors the selected artwork")
+    page.get_by_role("button", name="样张配色", exact=True).click()
+    c.ok(sample.get_attribute("src") == body, "sample color mode restores the original artwork")
+    page.get_by_role("button", name="确认方案并开始制作").click()
+    selection = h.answers()[0]["selection"]
+    c.ok(selection["visual_style_override"] == "glassmorphism" and selection["palette_source"] == "sample"
+         and selection["rendering_override"] == "", "the card submits the tile with automatic image pairing")
+
 
 def preview_checks(page, h: Harness, c: Checks, slides: list) -> None:
     failed = [{"index": 4, "file": "P04.svg", "error": "XML parse error"}]
