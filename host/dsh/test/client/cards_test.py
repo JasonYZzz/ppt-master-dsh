@@ -300,16 +300,17 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
 
     page.fill(f"#ppt-master-dsh-prose-{core['key']}", "先做试点再推广")
     c.ok("已修改 1 项" in page.locator(".ppt-master-dsh-bar-status").inner_text(), "the bar counts the edits")
-    page.get_by_role("radio", name=re.compile(labels["template_use_title"])).click()
-    c.ok(page.get_attribute("[data-ppt-master-dsh-option='templates']", "aria-checked") == "true", "template mode is chosen")
-    page.get_by_role("button", name="确认需求与模板").click()
-    c.ok(h.answers() == [], "a submit without a template sends nothing")
-    error = page.locator("[data-ppt-master-dsh-template-error]")
-    c.ok(error.count() == 1 and labels["template_selection_required"] in error.inner_text(), "the reason sits on the template block")
-    c.ok(focused(page, "a.closest('[data-ppt-master-dsh-template-error]') !== null", "focus moves to the reason"), "focus moves to the reason")
-    c.ok(_on_screen(page, "[data-ppt-master-dsh-template-error]"), "the reason is in view without scrolling back")
-
-    page.get_by_role("button", name="选择整套模板").click()
+    page.get_by_role("button", name="更改设计基础").click()
+    directions = page.get_by_role("radiogroup", name="选择设计基础")
+    directions.get_by_role("radio", name="自由设计").focus()
+    page.keyboard.press("End")
+    c.ok(directions.get_by_role("radio", name="整套模板").is_checked(), "keyboard browsing moves to the deck basis")
+    c.ok("自由设计" in page.locator(".ppt-master-dsh-bar-status").inner_text(), "browsing leaves the draft unchanged")
+    page.keyboard.press("Escape")
+    c.ok(focused(page, "a.hasAttribute('data-basis-edit')", "back in brief"), "leaving the fan restores focus")
+    page.locator("[data-basis-edit]").click()
+    directions.get_by_role("radio", name="整套模板").click()
+    page.locator("[data-basis-browse]").click()
     sent = h.answers()
     c.ok(sent[0]["action"] == "catalog" and sent[0]["kind"] == "deck" and sent[0]["offset"] == 0, "asks for a gallery page")
     c.ok(sent[0]["draft"]["prose"][core["key"]] == "先做试点再推广", "the draft travels with the request")
@@ -321,12 +322,18 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
     page.wait_for_selector("[data-ppt-master-dsh-template]")
     page.wait_for_function("document.querySelector('.ppt-master-dsh-gallery img')?.naturalWidth > 0")
     c.ok(page.locator(".ppt-master-dsh-gallery img").first.evaluate("img => img.naturalWidth") == 800, "a cover renders")
-    c.ok(page.locator(".ppt-master-dsh-kind-tabs").inner_text().replace("\n", " ") == "全部 品牌规范 视觉风格 页面版式 整套模板",
-         "the categories read as purposes in the reader's language")
+    c.ok(page.locator("[data-ppt-master-dsh-kind-select] option").all_text_contents() ==
+         ["全部", "品牌规范", "风格模板", "页面版式", "整套模板"], "the category selector lists the available kinds")
     tile = page.locator(f"[data-ppt-master-dsh-template='{key}']")
     c.ok("整套模板" in tile.inner_text() and "Deck" not in tile.inner_text(), "a tile names its kind's purpose")
     tile.click()
-    c.ok(page.get_attribute(f"[data-ppt-master-dsh-template='{key}']", "aria-pressed") == "true", "the tile is selected")
+    c.ok(page.locator(".ppt-master-dsh-h h2").inner_text() == "模板预览", "clicking a tile opens its preview")
+    page.keyboard.press("Escape")
+    c.ok(focused(page, "a.hasAttribute('data-ppt-master-dsh-template')", "back to tile"), "preview returns focus to the tile")
+    c.ok(tile.get_attribute("data-selected") == "false", "preview alone leaves the template unselected")
+    tile.click()
+    page.locator("[data-choose-template]").click()
+    c.ok(page.get_attribute(f"[data-ppt-master-dsh-template='{key}']", "data-selected") == "true", "the tile is selected")
     c.ok(opacity_settles(page, f"[data-ppt-master-dsh-template='{key}'] .ppt-master-dsh-check"), "and shows its check")
     c.ok("已选：中国电信" in page.locator(".ppt-master-dsh-bar-status").inner_text(), "the bar names what is selected")
     page.get_by_role("button", name="使用所选模板").click()
@@ -343,8 +350,8 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
     page.evaluate("document.body.style.setProperty('--card', '360px')")
     h.mount(confirm_detail(stage1, "s1d", panel=panel, draft=picked))
     page.wait_for_selector("[data-ppt-master-dsh-template]")
-    c.ok(not page.locator(".ppt-master-dsh-kind-tabs").is_visible() and page.locator("[data-ppt-master-dsh-kind-select]").is_visible(),
-         "a narrow gallery folds the categories into a selector")
+    c.ok(page.locator("[data-ppt-master-dsh-kind-select]").is_visible(),
+         "the category selector fits a narrow gallery")
     page.select_option("[data-ppt-master-dsh-kind-select]", "style")
     c.ok(h.answers()[0]["kind"] == "style", "the selector still filters")
     page.evaluate("document.body.style.removeProperty('--card')")
@@ -355,10 +362,40 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
     page.get_by_role("button", name="清除搜索").click()
     c.ok(h.answers()[0]["query"] == "" and h.answers() == [], "clearing the search asks for the unfiltered page")
 
+    matched = {**panel, "query": "电信"}
+    h.mount(confirm_detail(stage1, "s1-query", panel=matched, draft=picked))
+    page.get_by_role("searchbox").fill("")
+    page.get_by_role("searchbox").press("Enter")
+    c.ok(h.answers()[0]["query"] == "", "clearing a successful search restores the first page")
+    h.mount(confirm_detail(stage1, "s1-kind", panel=matched, draft=picked))
+    page.select_option("[data-ppt-master-dsh-kind-select]", "brand")
+    c.ok(h.answers()[0]["query"] == "电信", "changing category retains the submitted term")
+
+    h.mount(confirm_detail(stage1, "s1-old-empty", draft={**picked, "template": {"mode": "templates", "selection_keys": []}}))
+    page.get_by_role("button", name="确认需求与模板").click()
+    c.ok(not h.answers() and page.locator("[data-ppt-master-dsh-template-error]").is_visible(),
+         "legacy empty template mode is recoverable and cannot submit")
+    brand_key = "library:brand:old"
+    with_brand = {**picked, "template": {"mode": "templates", "selection_keys": [brand_key, key],
+                                         "labels": {brand_key: "Original brand", key: "中国电信"}}}
+    new_brand = {**panel_item, "key": "library:brand:new", "label": "New brand", "kind": "brand"}
+    h.mount(confirm_detail(stage1, "s1-replace", panel={**panel, "kind": "brand", "items": [new_brand]}, draft=with_brand))
+    page.locator("[data-ppt-master-dsh-template='library:brand:new']").click()
+    c.ok("Original brand" in page.locator(".ppt-master-dsh-detail").inner_text(), "preview names the item it will replace")
+    page.locator("[data-choose-template]").click()
+    page.get_by_role("button", name="使用所选模板").click()
+    c.ok(h.answers()[0]["draft"]["template"]["selection_keys"] == [key, new_brand["key"]],
+         "replacing one category preserves the other category")
+    h.mount(confirm_detail(stage1, "s1-remove", draft=picked))
+    page.get_by_role("button", name="移除 · 整套模板").click()
+    page.get_by_role("button", name="确认需求与模板").click()
+    c.ok(h.answers()[0]["selection"]["template"] == {"mode": "free_design", "selection_keys": []},
+         "removing the last template submits a valid free-design receipt")
+
     h.mount(confirm_detail(stage1, "s1f", draft=picked, focus="template:deck"))
-    page.wait_for_selector("[data-ppt-master-dsh-selected-kind='deck'] .ppt-master-dsh-badge")
+    page.wait_for_selector("[data-ppt-master-dsh-selected-kind='deck'] strong")
     c.ok("中国电信" in page.locator("[data-ppt-master-dsh-selected-kind='deck']").inner_text(), "the choice is visible after returning")
-    c.ok(focused(page, "a.dataset.pptMasterDshPick === 'deck'", "focus lands on the template row the user left"),
+    c.ok(focused(page, "a.hasAttribute('data-basis-edit')", "focus lands on the template row the user left"),
          "focus lands on the template row the user left")
     page.get_by_role("button", name="确认需求与模板").click()
     sent = h.answers()
@@ -777,6 +814,8 @@ def contrast_checks(page, h: Harness, c: Checks, stage1: dict, slides: list) -> 
         c.ok(contrast(text, bg) >= 4.5, f"{theme}: title text {contrast(text, bg):.2f}:1")
         c.ok(contrast(muted, bg) >= 4.5, f"{theme}: caption text {contrast(muted, bg):.2f}:1")
         primary = colors_of(page, ".ppt-master-dsh-btn-primary")
+        expected = (34, 34, 34) if theme == "light" else (238, 238, 238)
+        c.ok(_rgb(primary["background"])[:3] == expected, f"{theme}: primary uses the approved neutral palette")
         c.ok(contrast(_rgb(primary["color"]), _rgb(primary["background"])) >= 4.5,
              f"{theme}: primary button {contrast(_rgb(primary['color']), _rgb(primary['background'])):.2f}:1")
         page.locator(".ppt-master-dsh-summary").focus()
@@ -806,6 +845,16 @@ def contrast_checks(page, h: Harness, c: Checks, stage1: dict, slides: list) -> 
 
 
 def layout_checks(page, h: Harness, c: Checks, stage1: dict, stage2_view: dict, slides: list) -> None:
+    for width, font, lang in ((688, 14, "zh"), (520, 22, "en"), (360, 14, "en")):
+        page.evaluate("([w,f]) => {document.body.style.setProperty('--card',w+'px'); document.body.style.setProperty('--harness-fs',f+'px')}", [width, font])
+        h.mount(confirm_detail(stage1, f"basis-{width}", lang=lang))
+        page.locator("[data-basis-edit]").click()
+        card = page.locator(".ppt-master-dsh")
+        c.ok(card.evaluate("n => n.scrollWidth <= n.clientWidth + 1"), f"foundation at {width}/{font}/{lang}: fits the card")
+        posters = page.locator(".ppt-master-dsh-fan img:visible")
+        c.ok(posters.count() == (1 if width == 360 else 5), f"{width}: responsive poster count")
+        c.ok(page.get_by_role("radio").count() == 5, f"{width}: all five directions remain available")
+    page.evaluate("document.body.style.removeProperty('--harness-fs')")
     for width in (360, 520, 720):
         page.evaluate("w => document.body.style.setProperty('--card', w + 'px')", width)
         for name, detail in (

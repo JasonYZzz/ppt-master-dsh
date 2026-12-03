@@ -4,12 +4,13 @@ import { editedKeys, effectivePaletteSource, stageInitial } from "../lib/confirm
 import { clearDraft, draftKey, readDraft, writeDraft } from "./draft.js";
 import { format, joinList, kindName, strings } from "./i18n.js";
 import { Button, CardShell, Choices, Check, Notice, Section, TextField, Toggle, focusSoon, useRoving } from "./ui.jsx";
-import { Gallery, galleryBar, kindOfKey } from "./Gallery.jsx";
+import { BasisGallery } from "./BasisGallery.jsx";
+import { Gallery, galleryBar, kindOfKey, KINDS } from "./Gallery.jsx";
 import { SamplePage } from "./SamplePage.jsx";
 
 import { ImageIntent, StyleStudio } from "./DesignStudio.jsx";
 
-const KINDS = ["brand", "style", "layout", "deck"];
+
 // Stage 1 answers one question; three fields carry it, the rest is on demand.
 const STAGE1_CORE = ["audience", "communication_intent", "core_message"];
 const PROSE_LABEL = {
@@ -66,11 +67,46 @@ export function ConfirmCard({ detail, pending, question }) {
   const templateRef = React.useRef(null);
   const errorRef = React.useRef(null);
 
+  const [origin, originKind, originControl] = String(detail.focus || "").split(":");
+  const [basis, setBasis] = React.useState(() =>
+    origin === "basis" && ["free", ...KINDS].includes(originKind) ? originKind : null);
+  const [preview, setPreview] = React.useState(null);
+  const shell = React.useRef(null);
+  const listPosition = React.useRef(null);
+  const selectionKeys = draft.template?.selection_keys || [];
+  const totalTemplates = Object.values(model.template?.counts || {}).reduce((a, b) => a + b, 0)
+    + (model.template?.explicit?.length || 0);
+  const focusInCard = selector => focusSoon(() => shell.current?.querySelector(selector));
+  function closeBasis() {
+    setBasis(null);
+    focusInCard("[data-basis-edit]");
+  }
+  function showPreview(item) {
+    listPosition.current = { top: shell.current.scrollTop, key: item.key };
+    setPreview(item);
+  }
+  function closePreview() {
+    setPreview(null);
+  }
+  React.useLayoutEffect(() => {
+    const card = shell.current;
+    if (preview) {
+      card.scrollTop = 0;
+      card.querySelector(".ppt-master-dsh-h h2")?.focus({ preventScroll: true });
+    } else if (listPosition.current) {
+      const { top, key } = listPosition.current;
+      card.scrollTop = top;
+      card.querySelector(`[data-ppt-master-dsh-template="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+      listPosition.current = null;
+    }
+  }, [preview]);
+
   const edited = editedKeys(draft, initial);
   React.useEffect(() => {
+    if (detail.panel) return;
     if (edited.length) writeDraft(key, draft);
     else clearDraft(key);
-  }, [key, draft, edited.length]);
+  }, [key, draft, edited.length, detail.panel]);
 
   const update = (patch) => setDraft((previous) => ({ ...previous, ...patch }));
 
@@ -94,6 +130,7 @@ export function ConfirmCard({ detail, pending, question }) {
 
   // One workspace per kind: selecting one of a kind replaces its predecessor.
   function selectTemplate(item) {
+    if (selectionKeys.includes(item.key)) return;
     const kind = item.kind || kindOfKey(item.key);
     const label = item.label || item.id || kind;
     const kept = (draft.template.selection_keys || []).filter((existing) => kindOfKey(existing) !== kind);
@@ -108,10 +145,12 @@ export function ConfirmCard({ detail, pending, question }) {
   }
 
   function clearTemplateKind(kind) {
+    const keys = selectionKeys.filter(existing => kindOfKey(existing) !== kind);
     update({
       template: {
         ...draft.template,
-        selection_keys: (draft.template.selection_keys || []).filter((existing) => kindOfKey(existing) !== kind),
+        mode: keys.length ? "templates" : "free_design",
+        selection_keys: keys,
       },
     });
   }
@@ -205,7 +244,7 @@ export function ConfirmCard({ detail, pending, question }) {
     <Button disabled={busy} onClick={() => send({ action: "later" }, "later")} data-ppt-master-dsh-leave>{t.leaveNoSave}</Button>
   ) : null;
 
-  const bar = detail.panel
+  const formBar = detail.panel
     ? galleryBar({ detail, t, labels, draft, busy, onNavigate: navigate })
     : {
       status: !isStage1 && model.design_version >= 2
@@ -217,6 +256,36 @@ export function ConfirmCard({ detail, pending, question }) {
       label: t.settingsLabel,
       actions: [leave, saveLater, primary],
     };
+
+  const browse = kind => navigate({
+    action: "catalog", kind, offset: 0, query: "",
+    origin: basis ? `basis:${basis}:${kind === "all" ? "all" : "browse"}` : "template:all",
+  });
+  const allTemplates = <Button className="ppt-master-dsh-link" disabled={busy} onClick={() => browse("all")}
+    data-ppt-master-dsh-focus={["template:all", `basis:${basis}:all`].includes(detail.focus) ? "" : undefined}>
+    {t.allTemplates} ({totalTemplates})
+  </Button>;
+  let bar = formBar;
+  if (basis && !detail.panel) {
+    bar = {
+      label: t.currentDraft,
+      status: <><small>{t.currentDraft}</small>{selectionKeys.length
+        ? selectionKeys.map(k => draft.template.labels?.[k] || k.split(":").at(-1)).join(" · ") : t.freeBasis}</>,
+      actions: <Button onClick={closeBasis} disabled={busy}>{t.backBrief}</Button>,
+    };
+  } else if (preview) {
+    bar = null;
+  }
+  if (busyAction === "navigate" && bar) bar = { ...bar, status: t.opening };
+
+  function escape(event) {
+    if (event.key !== "Escape" || event.nativeEvent.isComposing || busy || (!basis && !detail.panel)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (preview) closePreview();
+    else if (detail.panel) navigate({ action: "back", restore: true });
+    else closeBasis();
+  }
 
   const errorNode = nearAction || failure ? (
     <Notice tone="error" title={t.errorTitleConfirm} focusRef={errorRef} data-ppt-master-dsh-error>
@@ -246,13 +315,15 @@ export function ConfirmCard({ detail, pending, question }) {
     <CardShell
       detail={detail}
       view="confirm"
-      kicker={kicker}
-      title={title}
-      meta={detail.projectName}
+      cardRef={shell} onKeyDown={escape}
+      kicker={basis || detail.panel ? null : kicker}
+      title={preview ? t.previewTemplate : detail.panel ? t.catalogTitle : basis ? t.basisTitle : title}
+      meta={basis || detail.panel ? null : detail.projectName}
+      headerExtra={preview ? <Button onClick={closePreview}>{t.backResults}</Button> : basis && !detail.panel ? allTemplates : null}
       error={errorNode}
       bar={bar}
     >
-      {restoredBanner}
+      {!basis && !detail.panel && restoredBanner}
       {detail.projectionOk === false ? (
         <Notice tone="warn">
           <p>{t.projectionBroken}</p>
@@ -261,14 +332,25 @@ export function ConfirmCard({ detail, pending, question }) {
       ) : null}
 
       {detail.panel ? (
-        <Gallery detail={detail} t={t} labels={labels} draft={draft} busy={busy} onSelect={selectTemplate} onNavigate={navigate} />
+        <Gallery detail={detail} t={t} draft={draft} busy={busy} onSelect={selectTemplate} onNavigate={navigate}
+          preview={preview} showPreview={showPreview} closePreview={closePreview} />
+      ) : basis ? (
+        <BasisGallery t={t} kind={basis} setKind={setBasis} counts={model.template?.counts} selectedCount={selectionKeys.length}
+          returnToBrowse={originControl === "browse"} busy={busy} onBrowse={browse} onUseFree={() => {
+            update({ template: { ...draft.template, mode: "free_design", selection_keys: [], labels: {} } });
+            closeBasis();
+          }} />
       ) : isStage1 ? (
         <Stage1
           model={model} labels={labels} t={t} draft={draft} busy={busy} update={update}
           invalid={invalid || templateError}
           focusKind={String(detail.focus || "").startsWith("template:") ? detail.focus.slice("template:".length) : null}
           templateRef={templateRef}
-          onSelectKind={(kind) => send({ action: "catalog", kind, query: "", offset: 0, draft }, "navigate")}
+          allTemplates={allTemplates} onEdit={() => {
+            const kind = kindOfKey(selectionKeys[0] || "");
+            setBasis(KINDS.includes(kind) ? kind : "free");
+            focusInCard(".ppt-master-dsh-rail [aria-checked=true]");
+          }}
           onSelectTemplate={selectTemplate}
           onClearKind={clearTemplateKind}
         />
@@ -279,15 +361,12 @@ export function ConfirmCard({ detail, pending, question }) {
   );
 }
 
-function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, templateRef, onSelectKind, onSelectTemplate, onClearKind }) {
+function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, templateRef, allTemplates, onEdit, onSelectTemplate, onClearKind }) {
   const template = draft.template || { mode: "free_design", selection_keys: [], labels: {} };
   const explicit = model.template?.explicit || [];
   const selectedKeys = template.selection_keys || [];
   const usesTemplates = template.mode === "templates";
   const templateErrorRef = React.useRef(null);
-  const setMode = (mode) => update({
-    template: { ...template, mode, selection_keys: mode === "templates" ? selectedKeys : [] },
-  });
   const name = (kind) => kindName(t, kind);
   const core = (model.prose || []).filter((field) => STAGE1_CORE.includes(field.key));
   const extra = (model.prose || []).filter((field) => !STAGE1_CORE.includes(field.key));
@@ -313,7 +392,7 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, tem
     <>
       <section className="ppt-master-dsh-sec" ref={templateRef} data-ppt-master-dsh-template aria-labelledby="pptmdsh-template-title">
         <h3 className="ppt-master-dsh-sec-title" id="pptmdsh-template-title">
-          {t.templateTitle}
+          {t.basisTitle}
           {" "}
           <span className="ppt-master-dsh-badge" data-ppt-master-dsh-template-summary>{summary}</span>
         </h3>
@@ -322,72 +401,29 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, tem
             <p data-ppt-master-dsh-focus tabIndex={-1}>{invalid}</p>
           </Notice>
         ) : null}
-        {model.template?.featured?.length > 0 && <>
-          <div className="ppt-master-dsh-style-grid">
-            {model.template.featured.map(item => <button type="button" className="ppt-master-dsh-tile"
-              key={item.key} disabled={busy} onClick={() => onSelectKind(item.kind)}>
-              {item.cover && <img src={item.cover} alt="" />}<strong>{item.label}</strong>
-            </button>)}
-          </div>
-          <Button small data-ppt-master-dsh-focus={focusKind === "all" ? "" : undefined} disabled={busy} onClick={() => onSelectKind("all")}>{t.allTemplates}
-            {" (" + (Object.values(model.template.counts).reduce((a,b) => a+b,0) + explicit.length) + ")"}</Button>
+        <div className="ppt-master-dsh-row">
+          <Button onClick={onEdit} disabled={busy} data-basis-edit
+            data-ppt-master-dsh-focus={focusKind && focusKind !== "all" ? "" : undefined}>{t.editBasis}</Button>
+          {allTemplates}
+        </div>
+        {selectedKeys.map(key => <div className="ppt-master-dsh-row-between ppt-master-dsh-picked" key={key}
+          data-ppt-master-dsh-selected-kind={kindOfKey(key)}>
+          <span>{name(kindOfKey(key))} · <strong>{template.labels?.[key] || key.split(":").at(-1)}</strong></span>
+          <Button small disabled={busy} onClick={() => onClearKind(kindOfKey(key))}
+            aria-label={t.removeAsset + " · " + name(kindOfKey(key))}>{t.removeAsset}</Button>
+        </div>)}
+        {explicit.length > 0 && <>
+          <p className="ppt-master-dsh-hint">{labels.template_explicit_hint}</p>
+          {explicit.map(item => <Toggle
+            key={item.key}
+            id={`ppt-master-dsh-explicit-${item.key.replace(/[^A-Za-z0-9_-]/g, "_")}`}
+            label={`${item.label} · ${name(item.kind)} (${labels.template_source_explicit})`}
+            desc={item.path}
+            checked={selectedKeys.includes(item.key)}
+            disabled={busy}
+            onChange={checked => checked ? onSelectTemplate(item) : onClearKind(item.kind)}
+          />)}
         </>}
-        <Choices
-          cards
-          label={labels.sec_template_choice}
-          value={usesTemplates ? "templates" : "free_design"}
-          onChange={setMode}
-          disabled={busy}
-          options={[
-            { id: "free_design", label: labels.template_free_title, desc: labels.template_free_desc },
-            { id: "templates", label: labels.template_use_title, desc: labels.template_use_desc },
-          ]}
-        />
-        {usesTemplates ? (
-          <div className="ppt-master-dsh-stage" data-ppt-master-dsh-kinds>
-            <p className="ppt-master-dsh-hint">{labels.template_library_hint}</p>
-            {KINDS.map((kind) => {
-              const item = selectedKeys.find((entry) => kindOfKey(entry) === kind);
-              return (
-                <div className="ppt-master-dsh-row-between" key={kind}>
-                  <span data-ppt-master-dsh-selected-kind={kind}>
-                    {name(kind)}
-                    {item ? <span className="ppt-master-dsh-badge">{t.selected} · {template.labels?.[item] || item.split(":").at(-1)}</span> : null}
-                  </span>
-                  <span className="ppt-master-dsh-row">
-                    {item ? (
-                      <Button small disabled={busy} onClick={() => onClearKind(kind)} aria-label={`${labels.template_select_none} · ${name(kind)}`}>
-                        {labels.template_select_none}
-                      </Button>
-                    ) : null}
-                    <Button small disabled={busy} onClick={() => onSelectKind(kind)} data-ppt-master-dsh-pick={kind}
-                      data-ppt-master-dsh-focus={focusKind === kind ? "" : undefined}>
-                      {format(item ? t.changeKind : t.selectKind, { kind: name(kind) })}
-                    </Button>
-                  </span>
-                </div>
-              );
-            })}
-            {explicit.length ? (
-              <>
-                <p className="ppt-master-dsh-hint">{labels.template_explicit_hint}</p>
-                {explicit.map((item) => (
-                  <Toggle
-                    key={item.key}
-                    id={`ppt-master-dsh-explicit-${item.key.replace(/[^A-Za-z0-9_-]/g, "_")}`}
-                    label={`${item.label} · ${name(item.kind)} (${labels.template_source_explicit})`}
-                    desc={item.path}
-                    checked={selectedKeys.includes(item.key)}
-                    disabled={busy}
-                    onChange={(checked) => (checked
-                      ? onSelectTemplate({ key: item.key, kind: item.kind, label: item.label })
-                      : onClearKind(item.kind))}
-                  />
-                ))}
-              </>
-            ) : null}
-          </div>
-        ) : null}
       </section>
 
       <Section title={t.goalSection}>

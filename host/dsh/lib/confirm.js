@@ -145,30 +145,29 @@ export async function runConfirm(deps, { project }) {
     if (reply.draft && typeof reply.draft === "object") draft = reply.draft;
 
     if (reply.action === "catalog") {
-      const page = await bridge.invoke({
-        cmd: "catalog.covers",
-        project,
-        kind: String(reply.kind || "all"),
-        query: String(reply.query || ""),
-        offset: Math.max(0, Number(reply.offset) || 0),
-        limit: CATALOG_LIMIT,
-      });
-      panel = {
-        kind: page.kind,
-        query: page.query,
-        offset: page.offset,
-        limit: page.limit,
-        total: page.total,
-        items: page.items,
-        // What was selected when the gallery opened, so "取消" can put it back.
-        entry: panel?.entry ?? { ...(draft.template || {}) },
+      const request = {
+        kind: String(reply.kind || "all"), query: String(reply.query || ""),
+        offset: Math.max(0, Number(reply.offset) || 0), limit: CATALOG_LIMIT,
       };
+      const entry = panel?.entry ?? draft.template ?? initial().template;
+      const origin = panel?.origin || (typeof reply.origin === "string" && reply.origin) || `template:${request.kind}`;
+      try {
+        const page = await bridge.invoke({ cmd: "catalog.covers", project, ...request });
+        panel = { ...page, entry, origin };
+        focus = "catalog";
+      } catch (error) {
+        panel = { ...(panel || { ...request, total: 0, items: [] }), entry, origin, retry: request };
+        notice = error.message || String(error);
+        noticeKind = "catalog_failed";
+        focus = "error";
+      }
       continue;
     }
     if (reply.action === "back") {
       if (reply.restore && panel?.entry) draft = { ...draft, template: panel.entry };
       // Coming back from the gallery lands on the template row the user left.
-      focus = `template:${panel?.kind || "all"}`;
+      focus = panel?.origin || "template:all";
+      if (!reply.restore && focus.startsWith("basis:")) focus = "template:edit";
       panel = null;
       continue;
     }

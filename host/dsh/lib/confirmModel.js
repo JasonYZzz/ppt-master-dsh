@@ -16,7 +16,9 @@ export function stage1Initial(model) {
     template: {
       mode: template.mode ?? "free_design",
       selection_keys: preselected,
-      labels: Object.fromEntries(preselected.map((key) => [key, key.split(":").at(-1)])),
+      labels: Object.fromEntries(preselected.map(key => [
+        key, template.explicit?.find(item => item.key === key)?.label || key.split(":").at(-1),
+      ])),
     },
   };
 }

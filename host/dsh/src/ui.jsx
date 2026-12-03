@@ -260,9 +260,10 @@ export function Notice({ tone, children, focusRef, title, ...rest }) {
  * that names the task, the body, and one floating action bar at the bottom
  * that stays reachable while the body scrolls under it.
  */
-export function CardShell({ detail, view, kicker, title, meta, headerExtra, error, children, bar }) {
+export function CardShell({ detail, view, kicker, title, meta, headerExtra, error, children, bar, cardRef, onKeyDown }) {
   const tier = useMaterialTier();
-  const root = React.useRef(null);
+  const fallbackRef = React.useRef(null);
+  const root = cardRef || fallbackRef;
   const errorRef = React.useRef(null);
   const [under, setUnder] = React.useState(false);
   const [topUnder, setTopUnder] = React.useState(false);
@@ -307,13 +308,14 @@ export function CardShell({ detail, view, kicker, title, meta, headerExtra, erro
       data-ppt-master-dsh-top-under={topUnder ? "1" : "0"}
       data-ppt-master-dsh-nonce={detail.nonce}
       ref={root}
+      onKeyDown={onKeyDown}
       onScroll={measure}
     >
       <style>{CSS}</style>
       <header className="ppt-master-dsh-h">
         <div className="ppt-master-dsh-h-text">
           {kicker ? <p className="ppt-master-dsh-kicker">{kicker}</p> : null}
-          <h2>{title}</h2>
+          <h2 tabIndex={-1}>{title}</h2>
           {meta ? <p className="ppt-master-dsh-meta">{meta}</p> : null}
         </div>
         {headerExtra ? <div className="ppt-master-dsh-row">{headerExtra}</div> : null}
@@ -323,7 +325,7 @@ export function CardShell({ detail, view, kicker, title, meta, headerExtra, erro
 
       {/* The footer sticks to the bottom: a reason for a failure and the
           actions stay together on screen, however long the body is. */}
-      <div className="ppt-master-dsh-footer" data-under={under ? "1" : "0"}>
+      {(bar || error) && <div className="ppt-master-dsh-footer" data-under={under ? "1" : "0"}>
         {error ? <div ref={errorRef} className="ppt-master-dsh-footer-error">{error}</div> : null}
         {bar ? (
           <div
@@ -337,7 +339,7 @@ export function CardShell({ detail, view, kicker, title, meta, headerExtra, erro
             <div className="ppt-master-dsh-row ppt-master-dsh-bar-actions">{bar.actions}</div>
           </div>
         ) : null}
-      </div>
+      </div>}
     </div>
   );
 }

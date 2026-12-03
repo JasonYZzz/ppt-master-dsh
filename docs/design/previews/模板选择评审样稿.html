@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPT Master · 模板选择评审样稿</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --paper:#fff;--canvas:#ededed;--stage:#f8f8f8;--ink:#191919;--muted:#616161;
+  --line:#dedede;--control-edge:#b0b0b0;--accent:#222;--on:#fff;--wash:#efefef;
+  --switch-track:#ededed;--button-hover:#383838;--bar:#fafafa;--glass:rgb(250 250 250 / 92%);
+  --rim:rgb(255 255 255 / 85%);--elevation:rgb(0 0 0 / 7%);--glass-edge:rgb(0 0 0 / 10%);
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  accent-color:var(--accent);
+}
+@media(prefers-color-scheme:dark){:root{
+  --paper:#1e1e1e;--canvas:#121212;--stage:#242424;--ink:#f5f5f5;--muted:#b5b5b5;
+  --line:#383838;--control-edge:#737373;--accent:#eee;--on:#191919;--wash:#303030;
+  --switch-track:#2c2c2c;--button-hover:#fff;--bar:#282828;--glass:rgb(40 40 40 / 92%);
+  --rim:rgb(255 255 255 / 6%);--elevation:rgb(0 0 0 / 22%);--glass-edge:rgb(255 255 255 / 12%);
+}}
+::selection{color:var(--on);background:var(--accent)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.5 var(--font);min-height:100vh;display:grid;align-content:start;justify-items:center;padding:clamp(10px,5vh,54px) 10px}
+main{width:min(100%,688px);border:1px solid var(--line);border-radius:16px;background:var(--paper);overflow:clip;container-type:inline-size}
+header,footer,.info,.tools,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:20px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1,h2,h3,p,figure{margin:0}h1{font-size:21px;font-weight:600;letter-spacing:-.025em}h2{font-size:20px;font-weight:600}p,small{color:var(--muted)}small{font-size:12px}
+button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button{min-height:36px;padding:6px 12px;background:var(--paper);border:1px solid var(--line);border-radius:8px}button:hover:enabled{background:var(--wash)}button:active:enabled{filter:brightness(.94)}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex="-1"]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.primary,.primary:hover:enabled{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
+.primary:hover:enabled{background:var(--button-hover)}
+.link{background:none;border-color:transparent;color:var(--accent);font-weight:600}.block{padding:18px 22px}
+main:has(.stage)>header{border-bottom:0}
+.stage{background:linear-gradient(var(--paper),var(--stage) 45%,var(--paper));padding:2px 16px 14px}
+.fan{position:relative;height:224px;isolation:isolate}
+.art{cursor:pointer;--dx:calc(var(--d)*clamp(40px,11cqw,76px));position:absolute;top:19px;left:50%;width:146px;height:166px;padding:0;border:0;border-radius:12px;transform:translateX(calc(-50% + var(--dx))) translateY(var(--rise)) rotate(var(--tilt)) scale(var(--scale));z-index:var(--z);box-shadow:0 8px 15px #0000001c;transition:transform 190ms cubic-bezier(.2,.7,.2,1)}
+.art[aria-current="true"]{box-shadow:0 10px 20px #0000001c}
+.poster{position:relative;height:100%;width:100%;border-radius:16px;overflow:hidden;container-type:inline-size;text-align:left;isolation:isolate;border:1px solid #ffffff3d;box-shadow:inset 0 1px 1px #ffffff38;font-family:Arial,'Helvetica Neue',var(--font);display:flex;flex-direction:column;padding:8%}
+.poster-header{font-size:4.2cqw;letter-spacing:.13em;font-weight:650;display:flex;justify-content:space-between;align-items:center;line-height:1.15;z-index:2}
+.poster-header span:last-child{font-size:3.7cqw;letter-spacing:0}
+.poster-title{font-size:18cqw;letter-spacing:-.105em;font-weight:800;line-height:.87;display:block;margin:auto 0 0;position:relative;z-index:2}
+.poster-bottom{font-size:4cqw;font-weight:600;letter-spacing:.08em;display:flex;justify-content:space-between;align-items:center;margin-top:auto;z-index:2}
+.poster-free{background:#ffd848;color:#272821}
+.poster-free .poster-title{font-size:23cqw;letter-spacing:-.11em;line-height:.83}
+.poster-free .poster-title em{display:block;font:italic 600 17cqw Georgia,serif;letter-spacing:-.09em}
+.poster-free .poster-bottom{padding-top:8%;border-top:1px solid #29281c66}
+.poster-free .free-index{position:absolute;right:10%;top:20%;font-family:Georgia,serif;font-size:44cqw;line-height:1;color:#e5a944;letter-spacing:-.15em;transform:rotate(-13deg);z-index:0}
+.poster-brand{background:#185a43;color:#e8f1d6}
+.poster-brand .brandmark{font-family:Georgia,serif;font-size:38cqw;line-height:.9;letter-spacing:-.16em;font-style:italic;align-self:center;transform:translateX(-6%);margin:auto 0 0;z-index:2}
+.poster-brand .poster-title{font-size:10.4cqw;letter-spacing:-.07em;margin:8% 0 0;line-height:.95}
+.poster-brand .brand-swatches{display:flex;height:8%;margin:7% 0 0}
+.poster-brand .brand-swatches i{flex:1}
+.poster-style{background:#e5e4ff;color:#292460}
+.poster-style .poster-title{font-family:Georgia,'Times New Roman',serif;font-size:19cqw;letter-spacing:-.08em;font-weight:400;line-height:.86;margin-top:auto}
+.poster-style .style-number{font-size:28cqw;position:absolute;right:7%;top:15%;font-family:Georgia,serif;font-style:italic;color:#a49ee5;font-weight:400;line-height:1}
+.poster-style .style-sub{font-size:4.5cqw;line-height:1.3;margin:8% 0 6%;max-width:85%}
+.poster-layout{background:#f5f2e9;color:#194ab9}
+.poster-layout .poster-title{font-size:16cqw;letter-spacing:-.07em;margin:12% 0 5%;line-height:.9}
+.layout-spec{display:grid;grid-template-columns:1fr 1fr;gap:5%;height:43%;flex:1;margin:1% 0 6%}
+.layout-spec>div{border:1px solid #194ab94a;padding:9%;display:flex;flex-direction:column;justify-content:space-between;background:#ffffff65}
+.layout-spec>div:nth-child(2){background:#204cc3;color:white}
+.layout-spec>div:nth-child(3){grid-column:span 2;display:grid;grid-template-columns:1fr 1.6fr;gap:9%;align-items:center}
+.layout-spec b{font-size:10cqw;line-height:1}
+.layout-spec small{font-size:3.6cqw;letter-spacing:.05em}
+.layout-spec .layout-text{font-size:3.7cqw;line-height:1.4;letter-spacing:.01em}
+.poster-deck{background:#e76f51;color:#2d1719}
+.poster-deck .poster-title{font-size:16cqw;line-height:.94;margin:8% 0 0;letter-spacing:-.085em}
+.deck-mini{display:grid;gap:5%;grid-template-columns:1fr 1fr;align-content:center;flex:1;margin:6% 0 5%;transform:rotate(-5deg)}
+.deck-mini div{aspect-ratio:16/10;padding:8%;font-size:5cqw;font-weight:750;line-height:.95;box-shadow:1px 2px 3px #371a1b30}
+.deck-mini div:nth-child(1){background:#f7d8c8}
+.deck-mini div:nth-child(2){background:#302320;color:#f5bc93}
+.deck-mini div:nth-child(3){background:#f1d25e}
+.deck-mini div:nth-child(4){background:#f6eece}
+
+.poster{border-radius:12px;pointer-events:none}
+.rail{display:flex;width:fit-content;max-width:100%;margin:0 auto;justify-content:center;align-items:center;gap:2px;flex-wrap:wrap;background:var(--switch-track);padding:3px;border-radius:10px}
+.rail button{min-height:34px;border:0;border-radius:7px;background:transparent;color:var(--muted);padding:5px 10px}
+.rail button:hover:enabled{color:var(--ink)}
+.rail button[aria-checked=true]{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 1px 3px var(--elevation)}
+.info{padding:14px 24px 20px;min-height:92px}.info p{margin-top:4px}.info button{flex-shrink:0}
+footer{position:sticky;bottom:10px;z-index:8;margin:0 12px 12px;padding:9px 12px;border:1px solid var(--glass-edge);border-radius:12px;background:var(--bar);box-shadow:inset 0 1px var(--rim),0 2px 6px var(--elevation);flex-wrap:wrap}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  footer{background:var(--glass);-webkit-backdrop-filter:grayscale(1) blur(12px);backdrop-filter:grayscale(1) blur(12px)}
+}
+footer button:not(.primary){background:transparent;border-color:transparent;color:var(--ink)}
+footer button:not(.primary):hover:enabled{background:var(--wash)}
+footer .actions{display:flex;gap:6px;flex-wrap:wrap}.selection{min-width:0;flex:1;overflow-wrap:anywhere}.selection small{display:block}.selection b{font-size:14px}
+.tools{justify-content:start;flex-wrap:wrap;margin-bottom:12px}select,input{background:var(--paper);border:1px solid var(--control-edge);border-radius:8px;padding:7px 10px;min-height:36px}input{min-width:120px;flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(144px,100%),1fr));gap:14px;margin:12px 0 16px}
+.tile{border:1px solid var(--line);text-align:left;min-width:0;padding:7px 7px 9px;border-radius:10px}.tile img,.plate{width:100%;object-fit:contain;background:var(--stage);border-radius:5px}.tile img{aspect-ratio:16/10;display:block;margin-bottom:6px}.tile span,.tile small{display:block;overflow-wrap:anywhere}.tile[data-selected=true]{border:2px solid var(--accent);padding:6px 6px 8px}
+.plate{display:block;height:clamp(125px,32cqw,250px);margin:8px 0 14px}.detail h2{overflow-wrap:anywhere}.detail p{margin:5px 0 16px}.note{padding:14px 0}
+.empty{padding:26px 0}.applied{margin:12px 0;padding:0;list-style:none}.applied li{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.applied b{flex:1}
+@container(max-width:500px){header,.info,.block,footer{padding:14px}.art{width:120px;height:139px}.fan{height:184px}.rail{gap:0}.rail button{padding:5px}.info{align-items:flex-start;flex-wrap:wrap}.grid{gap:8px}}
+@container(max-width:430px){.art:not([aria-current="true"]){visibility:hidden}.art{top:12px}.fan{height:164px}.rail button{font-size:13px;min-height:36px}.info button{width:100%}footer .actions{max-width:100%}footer{margin:0 8px 8px;bottom:8px;padding:9px 10px}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+  footer{background:var(--bar);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(forced-colors:active){button[aria-checked=true],.tile[data-selected=true]{outline:2px solid Highlight}}
+</style>
+<main id="app" aria-label="PPT Master 模板选择评审样稿"></main>
+<script>
+const posters = {"free": "<div class=\"poster poster-free\"><div class=\"poster-header\"><span>FREE DESIGN<br>DESIGN STUDY</span><span>01 / 05</span></div><div class=\"free-index\" aria-hidden=\"true\">&amp;</div><strong class=\"poster-title\">Make<br>it<em>yours.</em></strong><div class=\"poster-bottom\"><span>PPT MASTER</span><span>2026</span></div></div>", "brand": "<div class=\"poster poster-brand\"><div class=\"poster-header\"><span>BRAND<br>DESIGN STUDY</span><span>02 / 05</span></div><div class=\"brandmark\">Aa.</div><strong class=\"poster-title\">Identity<br>in motion.</strong><div class=\"brand-swatches\"><i style=\"background:#e8f1d6\"></i><i style=\"background:#92b58a\"></i><i style=\"background:#d6ae77\"></i><i style=\"background:#173e35\"></i></div><div class=\"poster-bottom\"><span>PPT MASTER</span><span>2026</span></div></div>", "style": "<div class=\"poster poster-style\"><div class=\"poster-header\"><span>STYLE<br>DESIGN STUDY</span><span>03 / 05</span></div><div class=\"style-number\">01.</div><strong class=\"poster-title\">A new<br><i>point</i><br>of view.</strong><div class=\"style-sub\">An editorial language for ideas, stories and new perspectives.</div><div class=\"poster-bottom\"><span>PPT MASTER</span><span>2026</span></div></div>", "layout": "<div class=\"poster poster-layout\"><div class=\"poster-header\"><span>LAYOUT<br>DESIGN STUDY</span><span>04 / 05</span></div><strong class=\"poster-title\">Grid<br>systems.</strong><div class=\"layout-spec\"><div><small>01 / DATA</small><b>72%</b></div><div><small>02 / TEXT</small><b>Aa</b></div><div><b>03</b><span class=\"layout-text\">Hierarchy.<br>Clarity.<br>Precision.</span></div></div><div class=\"poster-bottom\"><span>PPT MASTER</span><span>2026</span></div></div>", "deck": "<div class=\"poster poster-deck\"><div class=\"poster-header\"><span>DECK<br>DESIGN STUDY</span><span>05 / 05</span></div><strong class=\"poster-title\">Better<br>together.</strong><div class=\"deck-mini\"><div>01<br>Intro.</div><div>02<br>Ideas.</div><div>03<br>Data.</div><div>04<br>Next.</div></div><div class=\"poster-bottom\"><span>PPT MASTER</span><span>2026</span></div></div>"};
+const catalog = [
+  {
+    "kind": "brand",
+    "label": "accenture",
+    "id": "accenture",
+    "summary": "Accenture-style consulting and technology-services identity — violet accent on black for transformation, technology, and delivery decks",
+    "cover": "../../../assets/template-covers/brand/accenture/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "alibaba",
+    "id": "alibaba",
+    "summary": "Alibaba-style commerce and cloud identity — signature orange on black for platform, merchant, and cloud solution decks",
+    "cover": "../../../assets/template-covers/brand/alibaba/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "anthropic",
+    "id": "anthropic",
+    "summary": "Anthropic / Claude brand family — AI research, product talks, developer conferences, technical training, and launches",
+    "cover": "../../../assets/template-covers/brand/anthropic/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "aws",
+    "id": "aws",
+    "summary": "AWS-style cloud identity — signature orange on deep navy for cloud architecture, migration, and well-architected review decks",
+    "cover": "../../../assets/template-covers/brand/aws/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "bain",
+    "id": "bain",
+    "summary": "Bain-style consulting identity — scarlet red on restrained neutrals for results-oriented strategy and performance decks",
+    "cover": "../../../assets/template-covers/brand/bain/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "bcg",
+    "id": "bcg",
+    "summary": "BCG-style consulting identity — forest green and warm neutrals for growth strategy, transformation, and advantage decks",
+    "cover": "../../../assets/template-covers/brand/bcg/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "deloitte",
+    "id": "deloitte",
+    "summary": "Deloitte-style professional-services identity — signature green on black and neutrals for audit, tax, risk, and advisory decks",
+    "cover": "../../../assets/template-covers/brand/deloitte/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "google",
+    "id": "google",
+    "summary": "Google brand identity — multi-product corporate decks, developer events (Google I/O style), education and training in the Google ecosystem",
+    "cover": "../../../assets/template-covers/brand/google/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "huawei",
+    "id": "huawei",
+    "summary": "Huawei-style enterprise identity — restrained red accent on near-black and gray for ICT solution, product, and partner decks",
+    "cover": "../../../assets/template-covers/brand/huawei/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "ibm",
+    "id": "ibm",
+    "summary": "IBM-style enterprise identity — Carbon blue on a disciplined gray scale for hybrid cloud, AI, and enterprise consulting decks",
+    "cover": "../../../assets/template-covers/brand/ibm/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "jpmorgan",
+    "id": "jpmorgan",
+    "summary": "JPMorgan Chase-style financial-institution identity — corporate blue on navy and neutrals for research, banking, and internal governance decks",
+    "cover": "../../../assets/template-covers/brand/jpmorgan/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "mckinsey",
+    "id": "mckinsey",
+    "summary": "McKinsey-style consulting identity — deep navy and electric blue for strategy, diagnostic, and executive decision decks",
+    "cover": "../../../assets/template-covers/brand/mckinsey/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "microsoft",
+    "id": "microsoft",
+    "summary": "Microsoft-style enterprise technology identity — four-square product spectrum on neutral grays for Microsoft 365, Azure, and IT program decks",
+    "cover": "../../../assets/template-covers/brand/microsoft/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "nvidia",
+    "id": "nvidia",
+    "summary": "NVIDIA-style accelerated-computing identity — signature green on near-black for AI, GPU, and data-center technical decks",
+    "cover": "../../../assets/template-covers/brand/nvidia/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "pwc",
+    "id": "pwc",
+    "summary": "PwC-style professional-services identity — warm orange-to-rose spectrum on black for assurance, tax, and advisory decks",
+    "cover": "../../../assets/template-covers/brand/pwc/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "tencent",
+    "id": "tencent",
+    "summary": "Tencent-style internet and cloud identity — measured blue on light neutrals for platform, cloud, and ecosystem decks",
+    "cover": "../../../assets/template-covers/brand/tencent/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "xiaomi",
+    "id": "xiaomi",
+    "summary": "Xiaomi-style consumer-technology identity — signature orange on clean white for product launches, ecosystem, and retail decks",
+    "cover": "../../../assets/template-covers/brand/xiaomi/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "zcare-rescue",
+    "id": "zcare-rescue",
+    "summary": "子鹊救援（Z-CARE）水域应急救援队的身份预设，用于队内技术材料、训练课件与对外科普协作材料",
+    "cover": "../../../assets/template-covers/brand/zcare-rescue/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "中国电信",
+    "id": "中国电信",
+    "summary": "China Telecom brand identity for digital infrastructure, government-enterprise solutions, transformation planning, and corporate reporting",
+    "cover": "../../../assets/template-covers/brand/中国电信/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "中国电建",
+    "id": "中国电建",
+    "summary": "POWERCHINA brand identity for engineering project reports, technical proposals, business negotiations, and corporate promotion",
+    "cover": "../../../assets/template-covers/brand/中国电建/cover.webp"
+  },
+  {
+    "kind": "brand",
+    "label": "中汽研",
+    "id": "中汽研",
+    "summary": "CATARC brand identity for product certification, evaluation reports, automotive technology promotion, and business visits",
+    "cover": "../../../assets/template-covers/brand/中汽研/cover.webp"
+  },
+  {
+    "kind": "style",
+    "label": "academic-research",
+    "id": "academic-research",
+    "summary": "Research-reporting method that builds a defensible claim from question, method, and result while keeping limitations visible.",
+    "cover": "../../../assets/template-covers/style/academic-research/cover.webp"
+  },
+  {
+    "kind": "style",
+    "label": "consulting-decision",
+    "id": "consulting-decision",
+    "summary": "Answer-first, evidence-led decision-document method with restrained analytical design defaults.",
+    "cover": "../../../assets/template-covers/style/consulting-decision/cover.webp"
+  },
+  {
+    "kind": "style",
+    "label": "creative-pitch",
+    "id": "creative-pitch",
+    "summary": "Creative-work presentation method that grounds one idea in a real insight and shows it living across every place it will appear.",
+    "cover": "../../../assets/template-covers/style/creative-pitch/cover.webp"
+  },
+  {
+    "kind": "style",
+    "label": "duty-manual",
+    "id": "duty-manual",
+    "summary": "Technical-manual method that gathers scattered rules onto one judgment axis — dark-field grid, mechanism before rule, every rule traceable to its mechanism page.",
+    "cover": "../../../assets/template-covers/style/duty-manual/cover.webp"
+  },
+  {
+    "kind": "style",
+    "label": "incident-postmortem",
+    "id": "incident-postmortem",
+    "summary": "Blameless incident review method that reconstructs a timeline, separates contributing factors from blame, and commits to verifiable actions.",
+    "cover": "../../../assets/template-covers/style/incident-postmortem/cover.webp"
+  },
+  {
+    "kind": "style",
+    "label": "investor-pitch",
+    "id": "investor-pitch",
+    "summary": "Fundraising narrative method that carries an investor from why now to why this team, on evidence rather than adjectives.",
+    "cover": "../../../assets/template-covers/style/investor-pitch/cover.webp"
+  },
+  {
+    "kind": "style",
+    "label": "mbb-consulting",
+    "id": "mbb-consulting",
+    "summary": "Strategy-document method in the MBB consulting convention — answer-first argument at document density with numbered exhibits, a key-message column, footnotes, and action titles on every page.",
+    "cover": "../../../assets/template-covers/style/mbb-consulting/cover.webp"
+  },
+  {
+    "kind": "style",
+    "label": "narrative-keynote",
+    "id": "narrative-keynote",
+    "summary": "Story-driven keynote method that earns one idea through tension, turn, and concrete human detail.",
+    "cover": "../../../assets/template-covers/style/narrative-keynote/cover.webp"
+  },
+  {
+    "kind": "style",
+    "label": "operating-review",
+    "id": "operating-review",
+    "summary": "Recurring business-review method that separates result, variance, cause, and owned commitment without softening bad numbers.",
+    "cover": "../../../assets/template-covers/style/operating-review/cover.webp"
+  },
+  {
+    "kind": "style",
+    "label": "product-launch",
+    "id": "product-launch",
+    "summary": "Value-first launch method where every capability claim is earned by a demonstrable moment before it is named.",
+    "cover": "../../../assets/template-covers/style/product-launch/cover.webp"
+  },
+  {
+    "kind": "style",
+    "label": "science-explainer",
+    "id": "science-explainer",
+    "summary": "Public-explanation method that builds understanding from familiar ground through visual analogy, without trading accuracy for accessibility.",
+    "cover": "../../../assets/template-covers/style/science-explainer/cover.webp"
+  },
+  {
+    "kind": "style",
+    "label": "solution-proposal",
+    "id": "solution-proposal",
+    "summary": "Client-facing proposal method that proves understanding first, then earns the work through a specific, costed plan.",
+    "cover": "../../../assets/template-covers/style/solution-proposal/cover.webp"
+  },
+  {
+    "kind": "style",
+    "label": "technical-deepdive",
+    "id": "technical-deepdive",
+    "summary": "Mechanism-first technical explanation method that grounds every claim in constraints, trade-offs, and observable behavior.",
+    "cover": "../../../assets/template-covers/style/technical-deepdive/cover.webp"
+  },
+  {
+    "kind": "style",
+    "label": "workshop-teaching",
+    "id": "workshop-teaching",
+    "summary": "Learn-by-doing training method that sequences objective, worked demonstration, practice, and honest checks for understanding.",
+    "cover": "../../../assets/template-covers/style/workshop-teaching/cover.webp"
+  },
+  {
+    "kind": "layout",
+    "label": "editorial_bleed",
+    "id": "editorial_bleed",
+    "summary": "A structure-only 16:9 system with 10 authored PowerPoint Layouts whose images bleed to the canvas edge and whose text sits on the image behind a scrim.",
+    "cover": "../../../assets/template-covers/layout/editorial_bleed/cover.webp"
+  },
+  {
+    "kind": "layout",
+    "label": "moments_square",
+    "id": "moments_square",
+    "summary": "A structure-only 1:1 system with 8 authored PowerPoint Layouts that use both horizontal and vertical division on a square canvas.",
+    "cover": "../../../assets/template-covers/layout/moments_square/cover.webp"
+  },
+  {
+    "kind": "layout",
+    "label": "presentation_core",
+    "id": "presentation_core",
+    "summary": "A structure-only 16:9 system with 20 authored PowerPoint Layouts for general, editorial, image, process, and data presentations.",
+    "cover": "../../../assets/template-covers/layout/presentation_core/cover.webp"
+  },
+  {
+    "kind": "layout",
+    "label": "presentation_core_43",
+    "id": "presentation_core_43",
+    "summary": "A structure-only 4:3 system with 16 authored PowerPoint Layouts for projector, classroom, academic, and meeting-room presentations.",
+    "cover": "../../../assets/template-covers/layout/presentation_core_43/cover.webp"
+  },
+  {
+    "kind": "layout",
+    "label": "report_core",
+    "id": "report_core",
+    "summary": "A structure-only 16:9 system with 13 authored PowerPoint Layouts across two Masters, carrying persistent page chrome and page-number placeholders.",
+    "cover": "../../../assets/template-covers/layout/report_core/cover.webp"
+  },
+  {
+    "kind": "layout",
+    "label": "story_vertical",
+    "id": "story_vertical",
+    "summary": "A structure-only 9:16 system with 9 authored PowerPoint Layouts whose text geometry respects the top and bottom story safe zones.",
+    "cover": "../../../assets/template-covers/layout/story_vertical/cover.webp"
+  },
+  {
+    "kind": "layout",
+    "label": "xiaohongshu_post",
+    "id": "xiaohongshu_post",
+    "summary": "A structure-only 3:4 vertical system with 10 authored PowerPoint Layouts for single-column image-text posts on tall social canvases.",
+    "cover": "../../../assets/template-covers/layout/xiaohongshu_post/cover.webp"
+  },
+  {
+    "kind": "deck",
+    "label": "中国电信",
+    "id": "中国电信",
+    "summary": "中国电信政企数字化方案、转型规划与内部评审，用于说明方案并对齐决策和下一步；采用克制的红灰品牌视觉。",
+    "cover": "../../../assets/template-covers/deck/中国电信/cover.webp"
+  },
+  {
+    "kind": "deck",
+    "label": "中汽研",
+    "id": "中汽研",
+    "summary": "中汽研认证展示、评测汇报与技术交流，用于建立可信理解并推进评审或合作；采用专业的深蓝工程视觉。",
+    "cover": "../../../assets/template-covers/deck/中汽研/cover.webp"
+  }
+];
+const kinds = [
+  ['free','自由设计','根据内容设计每一页，稍后可单独选择整稿风格。'],
+  ['brand','品牌规范','沿用品牌配色、字体和标识，可搭配页面版式。'],
+  ['style','风格模板','复用已有工作区的视觉规范，保持系列演示的一致性。'],
+  ['layout','页面版式','沿用页面结构，组织标题、正文、图片与数据。'],
+  ['deck','整套模板','参考一整套演示，让封面、内页和收尾保持一致。']
+];
+const app = document.querySelector('#app');
+let galleryTrigger = 'browse';
+let screen = 'home', active = 0, filter = 'all', query = '', page = 0, inspecting = null, saved = {}, pending = {};
+const byId = id => document.getElementById(id);
+const escapeText = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kindName = id => kinds.find(k => k[0] === id)?.[1] || '全部类别';
+const matches = () => catalog.filter(item => (filter === 'all' || item.kind === filter) && [item.label,item.id,item.summary].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+function summary(selection, fallback = '自由设计') {
+  return Object.values(selection).map(item => escapeText(item.label)).join(' · ') || fallback;
+}
+function footer(label, selection, actions) {
+  return '<footer><div class="selection" role="status"><small>'+label+'</small><b>'+summary(selection,label==='待应用'?'尚未选择模板':'自由设计')+'</b></div><div class="actions">'+actions+'</div></footer>';
+}
+function paintFan() {
+  const [id,name,description] = kinds[active];
+  app.querySelectorAll('.art').forEach((button,index) => {
+    const d = (index-active+7)%5-2;
+    button.style.setProperty('--d',d);
+    button.style.setProperty('--tilt',d*6+'deg');
+    button.style.setProperty('--rise',Math.abs(d)*11+'px');
+    button.style.setProperty('--scale',1-Math.abs(d)*.055);
+    button.style.setProperty('--z',3-Math.abs(d));
+    button.setAttribute('aria-current',String(d === 0));
+  });
+  app.querySelectorAll('[data-kind]').forEach((button,index) => {
+    button.setAttribute('aria-checked',String(index === active));
+    button.tabIndex=index===active?0:-1;
+  });
+  byId('explain').innerHTML='<h2>'+name+'</h2><p>'+description+'</p>'+(id==='free' && Object.keys(saved).length ? '<small>采用后将移除草稿中的 '+Object.keys(saved).length+' 个模板。</small>' : '');
+  byId('browse').textContent=id==='free'?'采用自由设计':'浏览'+name+'（'+catalog.filter(item=>item.kind===id).length+'）';
+}
+function home() {
+  screen='home';
+  app.innerHTML='<header><h1>选择设计基础</h1><button class="link" data-action="all">全部模板（'+catalog.length+'）</button></header>'+
+    '<section class="stage"><div class="fan" aria-hidden="true">'+kinds.map(([id],i)=>'<span class="art" data-art="'+i+'">'+posters[id]+'</span>').join('')+'</div>'+
+    '<div class="rail" role="radiogroup" aria-label="浏览设计基础">'+kinds.map(([,name],i)=>'<button role="radio" data-kind="'+i+'">'+name+'</button>').join('')+'</div></section>'+
+    '<div class="info"><div id="explain" aria-live="polite"></div><button id="browse" class="primary" data-action="browse"></button></div>'+
+    footer('当前需求草稿',saved,'<button data-action="brief">返回需求</button>');
+  paintFan();
+}
+function openCatalog(kind) {
+  galleryTrigger=kind==='all'?'all':'browse'; screen='catalog'; filter=kind; query=''; page=0; pending={...saved}; drawCatalog(); byId('heading').focus();
+}
+function drawCatalog() {
+  screen='catalog';
+  app.innerHTML='<header><h1 tabindex="-1" id="heading">选择模板</h1></header><section class="block"><div class="tools"><select id="filter" aria-label="模板类别">'+[['all','全部类别'],...kinds.slice(1)].map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('')+'</select>'+
+    '<input id="search" type="search" placeholder="搜索模板名称或用途" aria-label="搜索模板名称或用途"></div><div id="results"></div></section>'+
+    footer('待应用',pending,'<button data-action="cancel">取消</button><button class="primary" data-action="apply" '+(Object.keys(pending).length?'':'disabled')+'>使用所选模板</button>');
+  byId('filter').value=filter; byId('search').value=query; drawResults();
+}
+function drawResults() {
+  const result=matches(), slice=result.slice(page*12,page*12+12);
+  byId('results').innerHTML='<small role="status">'+(slice.length?(page*12+1)+'–'+(page*12+slice.length)+' / '+result.length+' 个模板':'没有匹配的模板')+'</small>'+
+    (slice.length?'<div class="grid">'+slice.map(item=>{
+      const selected=pending[item.kind]===item;
+      return '<button class="tile" data-item="'+catalog.indexOf(item)+'" data-selected="'+selected+'" aria-label="查看 '+escapeText(item.label)+(selected?'，已选':'')+'"><img alt="" loading="lazy" src="'+escapeText(item.cover)+'"><span>'+escapeText(item.label)+'</span><small>'+kindName(item.kind)+(selected?' · 已选':'')+'</small></button>';
+    }).join('')+'</div>':'<div class="empty"><p>试试其他名称，或切换模板类别。</p><button data-action="clear">清除筛选</button></div>')+
+    (result.length>12?'<div class="row"><button data-action="prev" '+(!page?'disabled':'')+'>上一页</button><button data-action="next" '+((page+1)*12>=result.length?'disabled':'')+'>下一页</button></div>':'');
+}
+function showItem(item) {
+  screen='detail'; inspecting=item;
+  const previous=pending[item.kind];
+  app.innerHTML='<header><h1 tabindex="-1" id="heading">模板预览</h1><button data-action="results">返回结果</button></header><div class="block detail"><img class="plate" alt="'+escapeText(item.label)+'封面" src="'+escapeText(item.cover)+'"><small>'+kindName(item.kind)+'</small><h2>'+escapeText(item.label)+'</h2><p>'+escapeText(item.summary)+'</p>'+
+    (previous && previous!==item?'<p>选用后将替换同类的 '+escapeText(previous.label)+'。</p>':'')+
+    '<button class="primary" data-action="choose">'+(previous===item?'保留此模板':'选用此模板')+'</button></div>';
+  byId('heading').focus();
+}
+function returnToResults() {
+  drawCatalog(); app.querySelector('[data-item="'+catalog.indexOf(inspecting)+'"]')?.focus();
+}
+function brief() {
+  screen='brief';
+  app.innerHTML='<header><h1 tabindex="-1" id="heading">需求与模板</h1></header><section class="block"><h2>设计基础</h2>'+
+    (Object.keys(saved).length?'<ul class="applied">'+Object.values(saved).map(item=>'<li><small>'+kindName(item.kind)+'</small><b>'+escapeText(item.label)+'</b><button data-remove="'+item.kind+'">移除</button></li>').join('')+'</ul>':'<p class="note">自由设计 · 根据当前内容设计</p>')+
+    '<button data-action="home">更改设计基础</button></section>';
+  byId('heading').focus();
+}
+function switchKind(index,focus=false){active=(index+5)%5; paintFan(); if(focus) app.querySelector('[data-kind="'+active+'"]').focus();}
+app.addEventListener('click',event=>{
+  const button=event.target.closest('button,[data-art]'); if(!button) return;
+  const {action,kind,art,item,remove}=button.dataset;
+  if(kind!==undefined || art!==undefined){switchKind(Number(kind??art),true);return;}
+  if(item!==undefined){showItem(catalog[Number(item)]);return;}
+  if(remove){delete saved[remove];brief();return;}
+  switch(action){
+    case 'all':openCatalog('all');break;
+    case 'browse':if(active===0){saved={};brief();}else{openCatalog(kinds[active][0]);}break;
+    case 'prev':case 'next':page+=action==='next'?1:-1;drawResults();byId('heading').focus();break;
+    case 'clear':query='';filter='all';page=0;drawCatalog();byId('search').focus();break;
+    case 'results':returnToResults();break;
+    case 'choose':pending[inspecting.kind]=inspecting;returnToResults();break;
+    case 'apply':saved={...pending};brief();break;
+    case 'brief':brief();break;
+    case 'cancel':home();app.querySelector('[data-action="'+galleryTrigger+'"]').focus();break;
+    case 'home':home();app.querySelector('[data-kind="'+active+'"]').focus();break;
+  }
+});
+app.addEventListener('change',e=>{if(e.target.id==='filter'){filter=e.target.value;page=0;drawResults();}});
+app.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;page=0;drawResults();}});
+app.addEventListener('keydown',e=>{
+  if(e.target.closest('.rail') && ['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){
+    e.preventDefault();switchKind(e.key==='Home'?0:e.key==='End'?4:active+(e.key==='ArrowRight'?1:-1),true);
+  }else if(e.key==='Escape' && screen==='detail'){e.preventDefault();returnToResults();}
+  else if(e.key==='Escape' && screen==='catalog'){e.preventDefault();home();app.querySelector('[data-action="'+galleryTrigger+'"]').focus();}
+});
+home();
+</script>
+</html>

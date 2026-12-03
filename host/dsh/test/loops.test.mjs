@@ -892,3 +892,30 @@ test("stage2Initial and stage1Initial build the same defaults the page would sub
     template: { mode: "templates", selection_keys: ["library:deck:a"], labels: { "library:deck:a": "a" } },
   });
 });
+
+test("catalog retry preserves the successful page, entry selection and original direction", async () => {
+  const initial = stage1Initial(VIEW.model);
+  const picked = { ...initial, template: { mode: "templates", selection_keys: ["library:deck:a"] } };
+  let attempts = 0;
+  const b = bridge({
+    ...HANDLERS,
+    "catalog.covers": request => {
+      if (++attempts === 2) throw new Error("Catalog unavailable");
+      return HANDLERS["catalog.covers"](request);
+    },
+  });
+  const { ask, asked } = scripted([
+    d => answer(d, { action: "catalog", kind: "deck", origin: "basis:deck:browse", draft: initial }),
+    d => answer(d, { action: "catalog", kind: "brand", draft: picked, query: "a" }),
+    d => answer(d, { action: "catalog", ...d.panel.retry, draft: picked }),
+    d => answer(d, { action: "back", restore: true, draft: picked }),
+    d => answer(d, { action: "later" }),
+  ]);
+  await runConfirm({ bridge: b, ask, meta: META }, { project: PROJECT });
+  assert.equal(asked[2].detail.errorKind, "catalog_failed");
+  assert.equal(asked[2].detail.panel.kind, "deck");
+  assert.equal(asked[3].detail.panel.kind, "brand");
+  assert.equal(asked[3].detail.panel.retry, undefined);
+  assert.deepEqual(asked[4].detail.draft.template, initial.template);
+  assert.equal(asked[4].detail.focus, "basis:deck:browse");
+});

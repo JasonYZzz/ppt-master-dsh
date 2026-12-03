@@ -1,6 +1,6 @@
 import { React } from "./host.js";
 import { format, kindName } from "./i18n.js";
-import { Button, Check, Notice, useRoving } from "./ui.jsx";
+import { Button, Check, Notice } from "./ui.jsx";
 export const KINDS = ["brand", "style", "layout", "deck"];
 
 /** Kind of a server-owned candidate key: `library:<kind>:<id>`, `library:local:<kind>:<id>`, `explicit:<digest>:<kind>`. */
@@ -10,17 +10,7 @@ export function kindOfKey(key) {
   return parts.at(-1);
 }
 
-/**
- * One page of the template catalog. The host half serves each page; the
- * card only reports where to go next and carries the draft along.
- *
- * Categories and search form one toolbar (the one place in this view that
- * carries the material). "使用所选模板" returns to the card with whatever was
- * picked here; "取消" returns with the selection as it was before the
- * gallery opened. In a narrow column the categories fold into a selector
- * that keeps the current kind and search term.
- */
-export function Gallery({ detail, t, labels, draft, busy, onSelect, onNavigate }) {
+export function Gallery({ detail, t, draft, busy, onSelect, onNavigate, preview, showPreview, closePreview }) {
   const panel = detail.panel || {};
   const items = panel.items || [];
   const [query, setQuery] = React.useState(panel.query || "");
@@ -31,36 +21,31 @@ export function Gallery({ detail, t, labels, draft, busy, onSelect, onNavigate }
   const range = items.length ? `${panel.offset + 1}–${panel.offset + items.length}` : "0";
 
   const kinds = [{ id: "all", label: t.allKinds }, ...KINDS.map((id) => ({ id, label: kindName(t, id) }))];
-  const tabRefs = React.useRef([]);
-  // The categories are one radio group: arrows move between them.
-  const onKindKey = useRoving(kinds.length, Math.max(0, kinds.findIndex((item) => item.id === kind)), (next) => {
-    go(kinds[next].id, "", 0);
-  }, tabRefs);
-
+  const composing = React.useRef(false);
+  if (preview) {
+    const old = selectedKeys.find(key => kindOfKey(key) === preview.kind && key !== preview.key);
+    return <section className="ppt-master-dsh-detail">
+      {preview.cover && <img src={preview.cover} alt={format(t.coverAlt, { label: preview.label })} />}
+      <p>{kindName(t, preview.kind)}</p><h3>{preview.label}</h3>
+      {preview.summary && <p>{preview.summary}</p>}
+      {old && <p>{format(t.previousTemplate, { name: draft.template.labels?.[old] || old.split(":").at(-1) })}</p>}
+      <Button primary disabled={busy} data-choose-template onClick={() => {
+        onSelect(preview);
+        closePreview();
+      }}>{t.chooseTemplate}</Button>
+    </section>;
+  }
   return (
-    <div data-ppt-master-dsh-view="gallery" data-ppt-master-dsh-kind={kind} onKeyDown={event => {
-      if (!busy && event.key === "Escape") { event.preventDefault(); onNavigate({action:"back", restore:true}); }
-    }}>
+    <div data-ppt-master-dsh-view="gallery" data-ppt-master-dsh-kind={kind} aria-busy={busy}>
       <div className="ppt-master-dsh-toolbar" data-ppt-master-dsh-toolbar>
-        <div className="ppt-master-dsh-kind-tabs" role="radiogroup" aria-label={t.kindLabel} onKeyDown={onKindKey}>
-          {kinds.map((item, index) => (
-            <Button key={item.id} role="radio" aria-checked={kind === item.id ? "true" : "false"}
-              tabIndex={kind === item.id ? 0 : -1} disabled={busy}
-              buttonRef={(node) => { tabRefs.current[index] = node; }}
-              onClick={() => go(item.id, "", 0)} data-ppt-master-dsh-kind-tab={item.id}>
-              {item.label}
-            </Button>
-          ))}
-        </div>
         <label className="ppt-master-dsh-kind-select">
-          <span>{t.kindLabel}</span>
-          <select value={kind} disabled={busy} onChange={(event) => go(event.target.value, "", 0)} data-ppt-master-dsh-kind-select>
+          <select aria-label={t.kindLabel} data-ppt-master-dsh-focus={detail.focus === "catalog" ? "" : undefined} value={kind} disabled={busy} onChange={(event) => go(event.target.value, panel.query, 0)} data-ppt-master-dsh-kind-select>
             {kinds.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
           </select>
         </label>
         <form className="ppt-master-dsh-search" data-ppt-master-dsh-search onSubmit={(event) => {
           event.preventDefault();
-          go(kind, query, 0);
+          if (!busy && !composing.current && query.trim() !== panel.query) go(kind, query.trim(), 0);
         }}>
           <input
             type="search"
@@ -69,14 +54,20 @@ export function Gallery({ detail, t, labels, draft, busy, onSelect, onNavigate }
             placeholder={t.search}
             value={query}
             disabled={busy}
+            onCompositionStart={() => { composing.current = true; }}
+            onCompositionEnd={() => { composing.current = false; }}
+            onKeyDown={event => {
+              if (event.key === "Enter" && (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229)) event.preventDefault();
+            }}
             onChange={(event) => setQuery(event.target.value)}
           />
-          <button type="submit" className="ppt-master-dsh-btn" disabled={busy || !query.trim() || query.trim() === panel.query}>
+          <button type="submit" className="ppt-master-dsh-btn" disabled={busy || query.trim() === panel.query}>
             {t.search}
           </button>
         </form>
       </div>
 
+      {panel.retry && <Button disabled={busy} onClick={() => onNavigate({ action: "catalog", ...panel.retry })}>{t.retry}</Button>}
       <p className="ppt-master-dsh-mono" data-ppt-master-dsh-range>
         {range} / {panel.total}
       </p>
@@ -90,11 +81,11 @@ export function Gallery({ detail, t, labels, draft, busy, onSelect, onNavigate }
                 type="button"
                 key={item.key}
                 className="ppt-master-dsh-tile"
-                aria-pressed={pressed}
-                aria-label={`${item.label} · ${kindName(t, item.kind)}`}
+                data-selected={pressed}
+                aria-label={`${item.label} · ${kindName(t, item.kind)}${pressed ? " · " + t.selected : ""}`}
                 disabled={busy}
                 data-ppt-master-dsh-template={item.key}
-                onClick={() => onSelect(item)}
+                onClick={() => showPreview(item)}
               >
                 <Check />
                 {item.cover ? (
@@ -103,12 +94,12 @@ export function Gallery({ detail, t, labels, draft, busy, onSelect, onNavigate }
                   <span className="ppt-master-dsh-ph" aria-hidden="true">{(item.label || "?").slice(0, 1)}</span>
                 )}
                 <strong>{item.label}</strong>
-                <span>{kindName(t, item.kind)}</span>
+                <span>{kindName(t, item.kind)}{pressed && " · " + t.selected}</span>
               </button>
             );
           })}
         </div>
-      ) : (
+      ) : panel.retry ? null : (
         <Notice>
           <p>{panel.query ? format(t.emptyWithQuery, { query: panel.query }) : t.empty}</p>
           {panel.query ? (
@@ -121,7 +112,7 @@ export function Gallery({ detail, t, labels, draft, busy, onSelect, onNavigate }
         </Notice>
       )}
 
-      <div className="ppt-master-dsh-row-between" data-ppt-master-dsh-pager>
+      {panel.total > panel.limit && <div className="ppt-master-dsh-row-between" data-ppt-master-dsh-pager>
         <span className="ppt-master-dsh-row">
           <Button small disabled={busy || !panel.offset} onClick={() => go(kind, panel.query, Math.max(0, panel.offset - panel.limit))}>
             {t.prev}
@@ -131,13 +122,13 @@ export function Gallery({ detail, t, labels, draft, busy, onSelect, onNavigate }
             {t.next}
           </Button>
         </span>
-      </div>
+      </div>}
     </div>
   );
 }
 
 /** The gallery's actions: what is picked here is what "use" means. */
-export function galleryBar({ detail, t, labels, draft, busy, onNavigate }) {
+export function galleryBar({ t, labels, draft, busy, onNavigate }) {
   const selectedNames = (draft.template?.selection_keys || [])
     .map((key) => draft.template?.labels?.[key] || key.split(":").at(-1))
     .filter(Boolean);
@@ -148,7 +139,7 @@ export function galleryBar({ detail, t, labels, draft, busy, onNavigate }) {
       <Button key="cancel" disabled={busy} onClick={() => onNavigate({ action: "back", restore: true })} data-ppt-master-dsh-cancel>
         {t.cancel}
       </Button>,
-      <Button key="use" primary disabled={busy} onClick={() => onNavigate({ action: "back" })} data-ppt-master-dsh-use-selected>
+      <Button key="use" primary disabled={busy || !selectedNames.length} onClick={() => onNavigate({ action: "back" })} data-ppt-master-dsh-use-selected>
         {t.useSelected}
       </Button>,
     ],
