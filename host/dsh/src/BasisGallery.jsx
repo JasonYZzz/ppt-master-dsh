@@ -3,13 +3,13 @@ import { Button } from "./ui.jsx";
 import { format, kindName } from "./i18n.js";
 import { kindOfKey } from "./Gallery.jsx";
 
-export function BasisGallery({ items, focusActive, activeKey, setActive, template, styleMode, selectedStyle, onClearStyle, busy, t, onSelect, onDetails }) {
+export function BasisGallery({ items, focusActive, activeKey, setActive, template, busy, t, onSelect, onDetails }) {
   const centerButton = React.useRef(null);
   const keys = template?.selection_keys || [];
   const index = Math.max(0, items.findIndex(item => item.key === activeKey));
   const active = items[index];
-  const selected = active && (styleMode ? selectedStyle === active.id : keys.includes(active.key));
-  const previous = !styleMode && active && keys.find(key => kindOfKey(key) === active.kind && key !== active.key);
+  const selected = active && keys.includes(active.key);
+  const previous = active && keys.find(key => kindOfKey(key) === active.kind && key !== active.key);
   const step = delta => setActive(items[(index + delta + items.length) % items.length].key);
   function move(event) {
     if (busy || items.length < 2) return;
@@ -19,12 +19,7 @@ export function BasisGallery({ items, focusActive, activeKey, setActive, templat
     else if (event.key === "End") setActive(items.at(-1).key);
     else return;
     event.preventDefault();
-    const group = event.currentTarget;
-    if (group.classList.contains("ppt-master-dsh-style-index")) {
-      requestAnimationFrame(() => group.querySelector("[aria-pressed=true]")?.focus());
-    } else if (group.contains(centerButton.current)) {
-      requestAnimationFrame(() => centerButton.current?.focus());
-    }
+    requestAnimationFrame(() => centerButton.current?.focus());
   }
 
   return <section className="ppt-master-dsh-basis">
@@ -36,7 +31,7 @@ export function BasisGallery({ items, focusActive, activeKey, setActive, templat
           const distance = Math.abs(delta);
           const center = i === index;
           return <button key={item.key} ref={center ? centerButton : undefined} type="button" disabled={busy} tabIndex={center ? 0 : -1}
-            data-ppt-master-dsh-focus={focusActive && center ? "" : undefined} data-featured-key={item.key} data-center={center} aria-current={center ? "true" : undefined} aria-label={styleMode ? item.label : item.label + " · " + kindName(t, item.kind)}
+            data-ppt-master-dsh-focus={focusActive && center ? "" : undefined} data-featured-key={item.key} data-center={center} aria-current={center ? "true" : undefined} aria-label={item.label + " · " + kindName(t, item.kind)}
             style={{ "--d": delta, "--angle": delta * 6 + "deg", "--rise": distance * 10 + "px",
               "--scale": 1 - distance * 0.065, zIndex: items.length - distance }}
             onClick={() => center ? onDetails(item) : setActive(item.key)}>
@@ -46,19 +41,14 @@ export function BasisGallery({ items, focusActive, activeKey, setActive, templat
           </button>;
         })}
       </div>
-      {styleMode && <div className="ppt-master-dsh-style-index" role="group" aria-label={t.styleSample} onKeyDown={move}>
-        {items.map(item => <Button small key={item.id} pressed={active.id === item.id} disabled={busy}
-          onClick={() => setActive(item.key)}>{item.label}</Button>)}
-      </div>}
-      {!styleMode && items.length > 1 && <div className="ppt-master-dsh-switcher" onKeyDown={move}>
+      {items.length > 1 && <div className="ppt-master-dsh-switcher" onKeyDown={move}>
         <Button disabled={busy} aria-label={t.prevTemplate} onClick={() => step(-1)}>‹</Button>
         <span>{index + 1} / {items.length}</span>
         <Button disabled={busy} aria-label={t.nextTemplate} onClick={() => step(1)}>›</Button>
       </div>}
       <div className="ppt-master-dsh-basis-info">
-        <div aria-live="polite"><h3>{active.label}</h3>{!styleMode && <p>{kindName(t, active.kind)}</p>}
+        <div aria-live="polite"><h3>{active.label}</h3><p>{kindName(t, active.kind)}</p>
           {active.summary && <p>{active.summary}</p>}
-          {keys.length > 0 && (styleMode || selectedStyle) && <p>{t.projectPalette}</p>}
           {previous && <p>{format(t.previousTemplate, { name: template.labels?.[previous] || previous.split(":").at(-1) })}</p>}
         </div>
         <div className="ppt-master-dsh-row">
@@ -66,12 +56,11 @@ export function BasisGallery({ items, focusActive, activeKey, setActive, templat
             onSelect(active);
             centerButton.current?.focus({ preventScroll: true });
           }}>
-            {selected ? t.selected : styleMode ? t.useStyle : t.chooseTemplate}
+            {selected ? t.selected : t.chooseTemplate}
           </Button>
-          <Button disabled={busy} data-featured-details onClick={() => onDetails(active)}>{styleMode ? t.enlargeSample : t.viewDetails}</Button>
+          <Button disabled={busy} data-featured-details onClick={() => onDetails(active)}>{t.viewDetails}</Button>
         </div>
       </div>
     </> : <p className="ppt-master-dsh-hint">{t.emptyFeatured}</p>}
-    {styleMode && selectedStyle && <Button small disabled={busy} onClick={onClearStyle}>{t.followDirection}</Button>}
   </section>;
 }

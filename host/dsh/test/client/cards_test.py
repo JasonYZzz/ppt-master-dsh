@@ -300,29 +300,16 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
 
     page.fill(f"#ppt-master-dsh-prose-{core['key']}", "先做试点再推广")
     c.ok("已修改 1 项" in page.locator(".ppt-master-dsh-bar-status").inner_text(), "the bar counts the edits")
-    c.ok(page.locator("[data-featured-key]").count() == 4, "the first brief renders four style samples immediately")
-    center = page.locator("[data-center=true]")
-    c.ok(center.get_attribute("data-featured-key") == "visual:pixel-art", "the actual picker opens on a style sample")
-    page.get_by_role("button", name="玻璃拟态", exact=True).last.click()
-    page.locator("[data-featured-details]").click()
-    c.ok("玻璃拟态" in page.locator(".ppt-master-dsh-detail").inner_text(), "enlargement shows the browsed style")
-    page.keyboard.press("Escape")
-    c.ok("玻璃拟态" not in page.locator("[data-ppt-master-dsh-template-summary]").inner_text(), "browsing never applies a style")
-    page.locator("[data-all-styles]").click()
-    c.ok(page.locator("[data-style-id]").count() == len(stage1["model"]["visual_styles"]), "full style library opens inside the picker")
-    page.locator("[data-style-id=blueprint]").click()
-    c.ok(center.get_attribute("data-featured-key") == "visual:blueprint", "a library item returns to the fan for review")
-    page.locator(".ppt-master-dsh-style-index").get_by_text("玻璃拟态").click()
-    page.get_by_role("button", name="采用此风格").click()
-    c.ok("玻璃拟态" in page.locator("[data-ppt-master-dsh-template-summary]").inner_text(), "applying returns the selection to the brief")
-    c.ok(center.get_attribute("data-featured-key") == "visual:glassmorphism", "reopening centers the applied style")
+    c.ok(page.locator("[data-featured-key], .ppt-master-dsh-style-grid img").count() == 0,
+         "the brief starts on recommendations, with templates closed")
+    c.ok("三套设计方案" in card.inner_text(), "the brief explains the next decision")
     page.locator("[data-project-mode]").click()
     featured = stage1["model"]["template"]["featured"]
     center = page.locator("[data-center=true]")
     center.focus()
     page.keyboard.press("End")
     c.ok(center.get_attribute("data-featured-key") == featured[-1]["key"], "keyboard browsing centers the actual candidate")
-    c.ok("玻璃拟态" in page.locator(".ppt-master-dsh-bar-status").inner_text(), "browsing leaves the draft unchanged")
+    c.ok("自由设计" in page.locator("[data-ppt-master-dsh-template-summary]").inner_text(), "browsing preserves free design")
     page.locator("[data-featured-details]").click()
     c.ok(page.locator(".ppt-master-dsh-detail h3").inner_text() == featured[-1]["label"], "details match the centered template")
     page.keyboard.press("Escape")
@@ -330,7 +317,7 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
     page.get_by_role("button", name="选用此模板", exact=True).click()
     c.ok(featured[-1]["label"] in page.locator(".ppt-master-dsh-bar-status").inner_text(), "quick selection updates the draft")
     page.locator("[data-use-free]").click()
-    c.ok(focused(page, "a.dataset.center==='true'", "back in brief"), "free design returns to the brief")
+    c.ok(focused(page, "a.hasAttribute('data-project-mode')", "back in brief"), "free design returns to the brief")
     page.locator("[data-project-mode]").click()
     page.get_by_role("button", name=re.compile("全部模板")).click()
     sent = h.answers()
@@ -430,7 +417,7 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
     c.ok(selection["template"] == {"mode": "templates", "selection_keys": [key]}, "template choice")
     c.ok(selection["prose"] == {core["key"]: "先做试点再推广"}, "only edited prose is sent")
     c.ok(selection["canvas"] == "ppt169", "canvas default")
-    c.ok(selection["preferred_visual_style"] == "glassmorphism", "project template browsing preserves the aesthetic choice")
+    c.ok(not selection.get("preferred_visual_style"), "project browsing never sets a visual style")
 
     h.mount(confirm_detail(stage1, "s1g", draft=picked))
     page.get_by_role("button", name="保存并稍后继续").click()
@@ -468,7 +455,6 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
         panel_item, {**new_brand, "cover": None},
     ]}}
     h.mount(confirm_detail(stage1, "s1-style-reset", draft={**with_brand, "preferred_visual_style": "ink-wash"}))
-    page.locator(".ppt-master-dsh-picker-modes").get_by_role("button", name="风格样张").click()
     page.get_by_role("button", name="跟随方案", exact=True).click()
     page.get_by_role("button", name="确认需求").click()
     cleared = h.answers()[0]["selection"]
@@ -490,10 +476,18 @@ def stage2_checks(page, h: Harness, c: Checks, stage2_view: dict) -> None:
     model = stage2_view["model"]
     labels = model["labels"]
     h.mount(confirm_detail(stage2_view, "s2a"))
+    directions = page.locator("[data-ppt-master-dsh-direction]")
+    c.ok(directions.count() == 3 and all(item.is_visible() for item in directions.all()), "three directions open immediately")
+    c.ok(not page.get_by_role("button", name="像素风", exact=True).is_visible(), "style adjustments start folded")
+    c.ok(model["directions"]["candidates"][1]["note"] in directions.nth(1).inner_text(), "the recommended card shows its rationale")
+    directions.nth(0).click()
+    c.ok(model["directions"]["candidates"][0]["name"] in page.locator(".ppt-master-dsh-paper figcaption").inner_text(),
+         "the large preview follows the selected project direction")
+    directions.nth(1).click()
+    page.get_by_text("调整视觉风格", exact=True).click()
     page.get_by_role("button", name="像素风", exact=True).click()
     page.get_by_role("button", name="生成并使用", exact=True).click()
     page.get_by_label("目标页", exact=True).fill("4")
-    page.locator(".ppt-master-dsh-summary").first.click()
     page.wait_for_selector("[data-ppt-master-dsh-direction]")
     c.ok(page.locator(".ppt-master-dsh-h h2").inner_text() == "用什么方式呈现？", "stage 2 asks its own question")
     c.ok(page.locator("[data-ppt-master-dsh-sample]").count() == 3, "every direction has a sample page")
@@ -523,6 +517,8 @@ def stage2_checks(page, h: Harness, c: Checks, stage2_view: dict) -> None:
     page.keyboard.press("ArrowDown")
     c.ok(page.get_attribute("[data-ppt-master-dsh-direction='0']", "aria-checked") == "true", "the group wraps")
 
+    c.ok(model["directions"]["candidates"][0]["name"] in page.locator(".ppt-master-dsh-paper figcaption").inner_text(),
+         "switching direction previews that design even with a saved style adjustment")
     page.fill("#ppt-master-dsh-page-count", "10")
     page.locator(".ppt-master-dsh-summary").last.click()
     c.ok(page.locator("#ppt-master-dsh-image-notes").is_visible(), "the folded group opens")
@@ -560,12 +556,14 @@ def stage2_checks(page, h: Harness, c: Checks, stage2_view: dict) -> None:
     h.mount(confirm_detail(stage2_view, "s2-inherited", model=inherited))
     c.ok("水墨" in page.locator(".ppt-master-dsh-paper figcaption").inner_text(),
          "design confirmation opens with the brief's chosen artwork")
+    page.get_by_text("调整视觉风格", exact=True).click()
     page.get_by_role("button", name="玻璃拟态", exact=True).click()
     page.get_by_role("button", name="确认方案并开始制作").click()
     c.ok(h.answers()[0]["selection"]["visual_style_override"] == "glassmorphism",
          "design confirmation may replace the brief's inherited style")
 
     h.mount(confirm_detail(stage2_view, "s2-glass"))
+    page.get_by_text("调整视觉风格", exact=True).click()
     page.get_by_role("button", name=re.compile("全部风格")).click()
     page.get_by_role("button", name="玻璃拟态", exact=True).click()
     sample = page.locator("figure.ppt-master-dsh-paper img").first
@@ -911,8 +909,10 @@ def layout_checks(page, h: Harness, c: Checks, stage1: dict, stage2_view: dict, 
         card = page.locator(".ppt-master-dsh")
         c.ok(card.evaluate("n => n.scrollWidth <= n.clientWidth + 1"), f"foundation at {width}/{font}/{lang}: fits the card")
         cards = page.locator("[data-featured-key]:visible")
-        c.ok(cards.count() == (1 if width == 360 else 4), f"{width}: responsive candidate count")
-        c.ok(page.locator(".ppt-master-dsh-style-index button").count() == 4, f"{width}: all four styles can be browsed")
+        c.ok(cards.count() == 0, f"{width}: project candidates stay behind the explicit browser action")
+        page.locator("[data-project-mode]").click()
+        expected = len(stage1["model"]["template"]["featured"])
+        c.ok(cards.count() == (1 if width == 360 else expected), f"{width}: project covers adapt to the available width")
     page.evaluate("document.body.style.removeProperty('--harness-fs')")
     for width in (360, 520, 720):
         page.evaluate("w => document.body.style.setProperty('--card', w + 'px')", width)
@@ -932,7 +932,6 @@ def layout_checks(page, h: Harness, c: Checks, stage1: dict, stage2_view: dict, 
             c.ok(page.locator(".ppt-master-dsh-bar .ppt-master-dsh-btn-primary").is_visible(), f"{name} at {width}: and not clipped")
         # Directions: three side by side when wide, a vertical list when narrow.
         h.mount(confirm_detail(stage2_view, f"w{width}d"))
-        page.locator(".ppt-master-dsh-summary").first.click()
         page.wait_for_selector("[data-ppt-master-dsh-direction]")
         tops = page.evaluate("() => [...document.querySelectorAll('[data-ppt-master-dsh-direction]')].map(n => Math.round(n.getBoundingClientRect().top))")
         if width >= 720:

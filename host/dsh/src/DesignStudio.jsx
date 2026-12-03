@@ -11,9 +11,9 @@ function sampleImage(image, roles, palette) {
   return "data:image/svg+xml;base64," + btoa(svg);
 }
 
-export const quickStyleIds = ["pixel-art", "dark-tech", "ink-wash", "glassmorphism"];
+const quickStyleIds = ["pixel-art", "dark-tech", "ink-wash", "glassmorphism"];
 
-export function StyleStudio({ model, draft, update, t, busy }) {
+export function StyleStudio({ model, draft, update, t, busy, showStyle, setShowStyle }) {
   const [expanded, setExpanded] = React.useState(false);
   const [page, setPage] = React.useState("body");
   const entries = model.visual_styles || [];
@@ -25,39 +25,49 @@ export function StyleStudio({ model, draft, update, t, busy }) {
     selected?.paint_roles, source === "direction" ? palette : null);
   const shortlist = quickStyleIds.map(id => entries.find(item => item.id === id)).filter(Boolean);
   if (selected && !shortlist.includes(selected)) shortlist.unshift(selected);
-  return <Section>
+  const showingSample = Boolean(showStyle && preview);
+  return <>
+    {selected && <div className="ppt-master-dsh-row" role="group" aria-label={t.directionsLabel}>
+      <Button pressed={!showingSample} onClick={() => setShowStyle(false)}>{t.layoutSample}</Button>
+      <Button pressed={showingSample} onClick={() => setShowStyle(true)}>{t.styleSample}</Button>
+    </div>}
     <figure className="ppt-master-dsh-paper">
-      {preview ? <img src={preview} alt={selected.label} /> :
+      {showingSample ? <img src={preview} alt={selected.label} /> :
         <SamplePage candidate={direction} t={t} imageUsage={draft.image_usage} />}
-      <figcaption>{selected ? t.styleSample : t.layoutSample} · {selected?.label || direction?.name}</figcaption>
+      <figcaption>{showingSample ? t.styleSample : t.layoutSample} · {showingSample ? selected.label : direction?.name}</figcaption>
     </figure>
-    {selected && <p className="ppt-master-dsh-card-note">{selected.desc}</p>}
-    {selected?.title_cover && <div className="ppt-master-dsh-row">
-      {[["cover", t.coverPage], ["body", t.bodyPage]].map(([id, label]) =>
-        <Button small key={id} pressed={page === id} onClick={() => setPage(id)}>{label}</Button>)}
-    </div>}
-    {selected && <Swatches palette={palette} />}
-    {selected?.palette && <div className="ppt-master-dsh-row">
-      <Button small disabled={busy || direction.keep_palette} pressed={source === "sample"}
-        onClick={() => update({palette_source:"sample"})}>{t.samplePalette}</Button>
-      <Button small disabled={busy} pressed={source !== "sample"}
-        onClick={() => update({palette_source:"direction"})}>{t.keepPalette}</Button>
-    </div>}
-    <div className="ppt-master-dsh-row-between"><strong>{t.deckStyle}</strong>
-      <Button small disabled={busy} onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
-        {expanded ? t.collapseStyles : t.allStyles + " (" + entries.length + ")"}
-      </Button></div>
-    <div className="ppt-master-dsh-style-grid" onKeyDown={event => {
-      if (event.key === "Escape") { setExpanded(false); event.currentTarget.previousElementSibling?.querySelector("button")?.focus(); }
-    }}>
-      {(expanded ? entries : shortlist).map(item => <button key={item.id} type="button"
-        className="ppt-master-dsh-tile" aria-pressed={item.id === selected?.id}
-        disabled={busy} onClick={() => update({ visual_style_override: item.id, ...(item.palette ? { palette_source: draft.palette_source || "sample" } : {}) })}>
-        {item.cover && <img loading="lazy" src={item.cover} alt="" />}
-        <strong>{item.label}{item.id === selected?.id && " ✓"}</strong></button>)}
-    </div>
-    {selected && <Button small disabled={busy} onClick={() => update({ visual_style_override: "", palette_source: "", ...(draft.rendering_override === "direction" ? { rendering_override: "" } : {}) })}>{t.followDirection}</Button>}
-  </Section>;
+    <Section collapsible summary={t.adjustStyle} hint={selected?.label}>
+      {selected && <p className="ppt-master-dsh-card-note">{selected.desc}</p>}
+      {selected?.title_cover && <div className="ppt-master-dsh-row">
+        {[["cover", t.coverPage], ["body", t.bodyPage]].map(([id, label]) =>
+          <Button small key={id} pressed={page === id} onClick={() => { setPage(id); setShowStyle(true); }}>{label}</Button>)}
+      </div>}
+      {selected && <Swatches palette={palette} />}
+      {selected?.palette && <div className="ppt-master-dsh-row">
+        <Button small disabled={busy || direction.keep_palette} pressed={source === "sample"}
+          onClick={() => update({palette_source:"sample"})}>{t.samplePalette}</Button>
+        <Button small disabled={busy} pressed={source !== "sample"}
+          onClick={() => update({palette_source:"direction"})}>{t.keepPalette}</Button>
+      </div>}
+      <div className="ppt-master-dsh-row-between"><strong>{t.deckStyle}</strong>
+        <Button small disabled={busy} onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
+          {expanded ? t.collapseStyles : t.allStyles + " (" + entries.length + ")"}
+        </Button></div>
+      <div className="ppt-master-dsh-style-grid" onKeyDown={event => {
+        if (event.key === "Escape") { setExpanded(false); event.currentTarget.previousElementSibling?.querySelector("button")?.focus(); }
+      }}>
+        {(expanded ? entries : shortlist).map(item => <button key={item.id} type="button"
+          className="ppt-master-dsh-tile" aria-pressed={item.id === selected?.id}
+          disabled={busy} onClick={() => {
+            setShowStyle(true);
+            update({ visual_style_override: item.id, ...(item.palette ? { palette_source: draft.palette_source || "sample" } : {}) });
+          }}>
+          {item.cover && <img loading="lazy" src={item.cover} alt="" />}
+          <strong>{item.label}{item.id === selected?.id && " ✓"}</strong></button>)}
+      </div>
+      {selected && <Button small disabled={busy} onClick={() => update({ visual_style_override: "", palette_source: "", ...(draft.rendering_override === "direction" ? { rendering_override: "" } : {}) })}>{t.followDirection}</Button>}
+    </Section>
+  </>;
 }
 
 export function ImageIntent({ model, draft, update, busy, t, setUsage }) {
