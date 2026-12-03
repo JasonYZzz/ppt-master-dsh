@@ -6,7 +6,8 @@
  */
 export const STRINGS = {
   zh: {
-    basisTitle: "项目模板", noProjectTemplate: "未指定",
+    designChoice: "设计选择", useStyle: "采用此风格", clearProjects: "移除项目模板",
+    projectPalette: "组合使用时，整稿风格沿用项目方案的配色。", basisTitle: "项目模板", noProjectTemplate: "未指定",
     editBasis: "模板速选",
     freeBasis: "自由设计",
     useFree: "采用自由设计",
@@ -181,7 +182,8 @@ export const STRINGS = {
     fieldAnimations: "自定义动画", fieldNarration: "旁白音频", fieldApplication: "模板套用说明",
   },
   "zh-TW": {
-    basisTitle: "專案範本", noProjectTemplate: "未指定",
+    designChoice: "設計選擇", useStyle: "採用此風格", clearProjects: "移除專案範本",
+    projectPalette: "組合使用時，整稿風格沿用專案方案的配色。", basisTitle: "專案範本", noProjectTemplate: "未指定",
     editBasis: "範本速選",
     freeBasis: "自由設計",
     useFree: "採用自由設計",
@@ -353,7 +355,8 @@ export const STRINGS = {
     fieldAnimations: "自訂動畫", fieldNarration: "旁白音訊", fieldApplication: "範本套用說明",
   },
   en: {
-    basisTitle: "Project templates", noProjectTemplate: "None selected",
+    designChoice: "Design choice", useStyle: "Use this style", clearProjects: "Remove project templates",
+    projectPalette: "When combined, the style uses the project plan’s palette.", basisTitle: "Project templates", noProjectTemplate: "None selected",
     editBasis: "Quick template picker",
     freeBasis: "Free design",
     useFree: "Use free design",
@@ -525,7 +528,8 @@ export const STRINGS = {
     fieldAnimations: "Custom animation", fieldNarration: "Narration audio", fieldApplication: "Template application",
   },
   ja: {
-    basisTitle: "プロジェクトテンプレート", noProjectTemplate: "未指定",
+    designChoice: "デザイン選択", useStyle: "このスタイルを使う", clearProjects: "プロジェクトテンプレートを解除",
+    projectPalette: "併用時はプロジェクトの配色が適用されます。", basisTitle: "プロジェクトテンプレート", noProjectTemplate: "未指定",
     editBasis: "テンプレートを選ぶ",
     freeBasis: "自由設計",
     useFree: "自由設計を使う",

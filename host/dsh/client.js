@@ -223,6 +223,10 @@ function clearDraft(key) {
 // src/i18n.js
 var STRINGS = {
   zh: {
+    designChoice: "\u8BBE\u8BA1\u9009\u62E9",
+    useStyle: "\u91C7\u7528\u6B64\u98CE\u683C",
+    clearProjects: "\u79FB\u9664\u9879\u76EE\u6A21\u677F",
+    projectPalette: "\u7EC4\u5408\u4F7F\u7528\u65F6\uFF0C\u6574\u7A3F\u98CE\u683C\u6CBF\u7528\u9879\u76EE\u65B9\u6848\u7684\u914D\u8272\u3002",
     basisTitle: "\u9879\u76EE\u6A21\u677F",
     noProjectTemplate: "\u672A\u6307\u5B9A",
     editBasis: "\u6A21\u677F\u901F\u9009",
@@ -417,6 +421,10 @@ var STRINGS = {
     fieldApplication: "\u6A21\u677F\u5957\u7528\u8BF4\u660E"
   },
   "zh-TW": {
+    designChoice: "\u8A2D\u8A08\u9078\u64C7",
+    useStyle: "\u63A1\u7528\u6B64\u98A8\u683C",
+    clearProjects: "\u79FB\u9664\u5C08\u6848\u7BC4\u672C",
+    projectPalette: "\u7D44\u5408\u4F7F\u7528\u6642\uFF0C\u6574\u7A3F\u98A8\u683C\u6CBF\u7528\u5C08\u6848\u65B9\u6848\u7684\u914D\u8272\u3002",
     basisTitle: "\u5C08\u6848\u7BC4\u672C",
     noProjectTemplate: "\u672A\u6307\u5B9A",
     editBasis: "\u7BC4\u672C\u901F\u9078",
@@ -608,6 +616,10 @@ var STRINGS = {
     fieldApplication: "\u7BC4\u672C\u5957\u7528\u8AAA\u660E"
   },
   en: {
+    designChoice: "Design choice",
+    useStyle: "Use this style",
+    clearProjects: "Remove project templates",
+    projectPalette: "When combined, the style uses the project plan\u2019s palette.",
     basisTitle: "Project templates",
     noProjectTemplate: "None selected",
     editBasis: "Quick template picker",
@@ -799,6 +811,10 @@ var STRINGS = {
     fieldApplication: "Template application"
   },
   ja: {
+    designChoice: "\u30C7\u30B6\u30A4\u30F3\u9078\u629E",
+    useStyle: "\u3053\u306E\u30B9\u30BF\u30A4\u30EB\u3092\u4F7F\u3046",
+    clearProjects: "\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u89E3\u9664",
+    projectPalette: "\u4F75\u7528\u6642\u306F\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u306E\u914D\u8272\u304C\u9069\u7528\u3055\u308C\u307E\u3059\u3002",
     basisTitle: "\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8",
     noProjectTemplate: "\u672A\u6307\u5B9A",
     editBasis: "\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u9078\u3076",
@@ -1222,14 +1238,19 @@ background:var(--bg);border:1px solid var(--line-strong);border-radius:12px;curs
 .ppt-master-dsh-paper{display:grid;place-items:center;gap:6px;margin:0 0 12px;padding:14px;background:var(--hover);border-radius:10px}
 .ppt-master-dsh-paper>img,.ppt-master-dsh-paper>svg{display:block;width:min(100%,485px);aspect-ratio:16/9;object-fit:contain}
 .ppt-master-dsh-paper>figcaption{color:var(--muted);font-size:var(--caption);justify-self:start}
+.ppt-master-dsh-style-index{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
+.ppt-master-dsh-style-index .ppt-master-dsh-btn{border-color:transparent;background:transparent;color:var(--muted)}
+.ppt-master-dsh-style-index .ppt-master-dsh-btn[aria-pressed=true]{background:var(--hover);border-color:var(--edge);color:var(--text)}
+.ppt-master-dsh-picker-modes{display:inline-flex;gap:3px;padding:3px;margin-bottom:10px;border-radius:10px;background:var(--hover)}
+.ppt-master-dsh-picker-modes .ppt-master-dsh-btn{background:transparent;border-color:transparent}
+.ppt-master-dsh-picker-modes .ppt-master-dsh-btn[aria-pressed=true]{background:var(--bg);border-color:var(--edge);color:var(--text);font-weight:600;box-shadow:0 1px 3px #00000012}
 .ppt-master-dsh-brief-styles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:8px 0}
 .ppt-master-dsh-style-choice{display:grid;align-content:start;gap:6px;padding:4px;border:1px solid transparent;border-radius:9px;color:var(--text);background:transparent;font:inherit;text-align:start;cursor:pointer}
 .ppt-master-dsh-style-choice:hover:enabled{background:var(--hover)}
 .ppt-master-dsh-style-choice[aria-pressed=true]{border-color:var(--accent);background:var(--selected-wash)}
 .ppt-master-dsh-style-choice img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:5px;background:var(--stage)}
 .ppt-master-dsh-style-choice>span{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap;overflow-wrap:anywhere;padding:0 3px}
-.ppt-master-dsh-style-choice small,.ppt-master-dsh-style-current p{font-size:var(--caption);color:var(--muted)}
-.ppt-master-dsh-style-current p{flex:1 1 190px}
+.ppt-master-dsh-style-choice small{font-size:var(--caption);color:var(--muted)}
 @container pptmdsh (max-width:540px){.ppt-master-dsh-brief-styles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 .ppt-master-dsh-style-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:8px;margin:8px 0}
 .ppt-master-dsh-style-grid .ppt-master-dsh-tile img{aspect-ratio:16/9;object-fit:contain}
@@ -1764,13 +1785,13 @@ function galleryBar({ t, labels, draft, busy, onNavigate }) {
 
 // src/BasisGallery.jsx
 var import_jsx_runtime3 = require("react/jsx-runtime");
-function BasisGallery({ items, focusActive, activeKey, setActive, template, busy, t, onSelect, onDetails, onUseFree }) {
+function BasisGallery({ items, focusActive, activeKey, setActive, template, styleMode, selectedStyle, onClearStyle, busy, t, onSelect, onDetails, onUseFree }) {
   const centerButton = React.useRef(null);
   const keys = template?.selection_keys || [];
   const index = Math.max(0, items.findIndex((item) => item.key === activeKey));
   const active = items[index];
-  const selected = active && keys.includes(active.key);
-  const previous = active && keys.find((key) => kindOfKey(key) === active.kind && key !== active.key);
+  const selected = active && (styleMode ? selectedStyle === active.id : keys.includes(active.key));
+  const previous = !styleMode && active && keys.find((key) => kindOfKey(key) === active.kind && key !== active.key);
   const step = (delta) => setActive(items[(index + delta + items.length) % items.length].key);
   function move(event) {
     if (busy || items.length < 2) return;
@@ -1780,7 +1801,10 @@ function BasisGallery({ items, focusActive, activeKey, setActive, template, busy
     else if (event.key === "End") setActive(items.at(-1).key);
     else return;
     event.preventDefault();
-    if (event.currentTarget.contains(centerButton.current)) {
+    const group = event.currentTarget;
+    if (group.classList.contains("ppt-master-dsh-style-index")) {
+      requestAnimationFrame(() => group.querySelector("[aria-pressed=true]")?.focus());
+    } else if (group.contains(centerButton.current)) {
       requestAnimationFrame(() => centerButton.current?.focus());
     }
   }
@@ -1802,7 +1826,7 @@ function BasisGallery({ items, focusActive, activeKey, setActive, template, busy
             "data-featured-key": item.key,
             "data-center": center,
             "aria-current": center ? "true" : void 0,
-            "aria-label": item.label + " \xB7 " + kindName(t, item.kind),
+            "aria-label": styleMode ? item.label : item.label + " \xB7 " + kindName(t, item.kind),
             style: {
               "--d": delta,
               "--angle": delta * 6 + "deg",
@@ -1813,17 +1837,24 @@ function BasisGallery({ items, focusActive, activeKey, setActive, template, busy
             onClick: () => center ? onDetails(item) : setActive(item.key),
             children: item.cover ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("img", { src: item.cover, alt: "", draggable: "false" }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "ppt-master-dsh-cover-missing", children: [
               /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("strong", { children: item.label }),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { children: [
-                kindName(t, item.kind),
-                " \xB7 ",
-                t.noCover
-              ] })
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: t.noCover })
             ] })
           },
           item.key
         );
       }) }),
-      items.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "ppt-master-dsh-switcher", onKeyDown: move, children: [
+      styleMode && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "ppt-master-dsh-style-index", role: "group", "aria-label": t.styleSample, onKeyDown: move, children: items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        Button,
+        {
+          small: true,
+          pressed: active.id === item.id,
+          disabled: busy,
+          onClick: () => setActive(item.key),
+          children: item.label
+        },
+        item.id
+      )) }),
+      !styleMode && items.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "ppt-master-dsh-switcher", onKeyDown: move, children: [
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Button, { disabled: busy, "aria-label": t.prevTemplate, onClick: () => step(-1), children: "\u2039" }),
         /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { children: [
           index + 1,
@@ -1835,25 +1866,23 @@ function BasisGallery({ items, focusActive, activeKey, setActive, template, busy
       /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "ppt-master-dsh-basis-info", children: [
         /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { "aria-live": "polite", children: [
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h3", { children: active.label }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { children: kindName(t, active.kind) }),
+          !styleMode && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { children: kindName(t, active.kind) }),
           active.summary && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { children: active.summary }),
+          keys.length > 0 && (styleMode || selectedStyle) && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { children: t.projectPalette }),
           previous && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { children: format(t.previousTemplate, { name: template.labels?.[previous] || previous.split(":").at(-1) }) })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "ppt-master-dsh-row", children: [
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Button, { primary: true, disabled: busy || selected, onClick: () => {
             onSelect(active);
             centerButton.current?.focus({ preventScroll: true });
-          }, children: selected ? t.selected : t.chooseTemplate }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Button, { disabled: busy, "data-featured-details": true, onClick: () => onDetails(active), children: t.viewDetails })
+          }, children: selected ? t.selected : styleMode ? t.useStyle : t.chooseTemplate }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Button, { disabled: busy, "data-featured-details": true, onClick: () => onDetails(active), children: styleMode ? t.enlargeSample : t.viewDetails })
         ] })
       ] })
     ] }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "ppt-master-dsh-hint", children: t.emptyFeatured }),
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "ppt-master-dsh-free", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("strong", { children: t.freeBasis }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { children: keys.length ? format(t.freeReplaces, { count: keys.length }) : t.freeDesignSummary })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Button, { disabled: busy, "data-use-free": true, "data-ppt-master-dsh-focus": focusActive && !active ? "" : void 0, onClick: onUseFree, children: t.useFree })
+    styleMode ? selectedStyle && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Button, { small: true, disabled: busy, onClick: onClearStyle, children: t.followDirection }) : keys.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "ppt-master-dsh-free", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { children: format(t.freeReplaces, { count: keys.length }) }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Button, { disabled: busy, "data-use-free": true, "data-ppt-master-dsh-focus": focusActive && !active ? "" : void 0, onClick: onUseFree, children: t.clearProjects })
     ] })
   ] });
 }
@@ -1948,72 +1977,7 @@ function sampleImage(image, roles, palette) {
   );
   return "data:image/svg+xml;base64," + btoa(svg);
 }
-var featured = ["pixel-art", "dark-tech", "ink-wash", "glassmorphism"];
-function BriefStylePicker({ entries, value, onChange, busy, t }) {
-  const [expanded, setExpanded] = React.useState(false);
-  const toggle = React.useRef(null);
-  const [enlarged, setEnlarged] = React.useState(false);
-  const selected = entries.find((item) => item.id === value);
-  const quick = featured.map((id) => entries.find((item) => item.id === id)).filter(Boolean);
-  const others = entries.filter((item) => !quick.includes(item));
-  const visible = expanded ? [...quick, ...others] : selected && others.includes(selected) ? [...quick, selected] : quick;
-  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: "ppt-master-dsh-sec", "data-brief-styles": true, "aria-labelledby": "pptmdsh-brief-styles", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-row-between", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { className: "ppt-master-dsh-sec-title", id: "pptmdsh-brief-styles", children: t.deckStyle }),
-      others.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-        "button",
-        {
-          className: "ppt-master-dsh-btn ppt-master-dsh-link",
-          type: "button",
-          ref: toggle,
-          disabled: busy,
-          "aria-expanded": expanded,
-          "aria-controls": "pptmdsh-style-options",
-          onClick: () => setExpanded(!expanded),
-          children: expanded ? t.collapseStyles : t.allStyles + " (" + entries.length + ")"
-        }
-      )
-    ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "ppt-master-dsh-brief-styles", id: "pptmdsh-style-options", onKeyDown: (event) => {
-      if (expanded && event.key === "Escape") {
-        setExpanded(false);
-        toggle.current?.focus();
-      }
-    }, children: visible.map((item) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
-      "button",
-      {
-        type: "button",
-        "data-style-id": item.id,
-        className: "ppt-master-dsh-style-choice",
-        "aria-pressed": value === item.id,
-        disabled: busy,
-        onClick: () => onChange(item.id),
-        children: [
-          item.cover && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("img", { src: item.cover, alt: "", loading: quick.includes(item) ? "eager" : "lazy" }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: item.label }),
-            value === item.id && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("small", { children: t.selected })
-          ] })
-        ]
-      },
-      item.id
-    )) }),
-    selected && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-row-between ppt-master-dsh-style-current", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { role: "status", children: selected.desc }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: "ppt-master-dsh-row", children: [
-          selected.cover && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { small: true, "aria-expanded": enlarged, onClick: () => setEnlarged(!enlarged), children: enlarged ? t.hideSample : t.enlargeSample }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { small: true, disabled: busy, onClick: () => {
-            onChange("");
-            setEnlarged(false);
-            toggle.current?.focus();
-          }, children: t.followDirection })
-        ] })
-      ] }),
-      enlarged && selected.cover && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("figure", { className: "ppt-master-dsh-paper", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("img", { src: selected.cover, alt: selected.label + " \xB7 " + t.styleSample }) })
-    ] })
-  ] });
-}
+var quickStyleIds = ["pixel-art", "dark-tech", "ink-wash", "glassmorphism"];
 function StyleStudio({ model, draft, update, t, busy }) {
   const [expanded, setExpanded] = React.useState(false);
   const [page, setPage] = React.useState("body");
@@ -2027,7 +1991,7 @@ function StyleStudio({ model, draft, update, t, busy }) {
     selected?.paint_roles,
     source === "direction" ? palette : null
   );
-  const shortlist = featured.map((id) => entries.find((item) => item.id === id)).filter(Boolean);
+  const shortlist = quickStyleIds.map((id) => entries.find((item) => item.id === id)).filter(Boolean);
   if (selected && !shortlist.includes(selected)) shortlist.unshift(selected);
   return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { children: [
     /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("figure", { className: "ppt-master-dsh-paper", children: [
@@ -2258,11 +2222,22 @@ function ConfirmCard({ detail, pending, question }) {
   const sending = React.useRef(false);
   const templateRef = React.useRef(null);
   const errorRef = React.useRef(null);
-  const featured2 = model.template?.featured || [];
+  const featured = model.template?.featured || [];
   const openQuick = detail.focus?.startsWith("quick-open:");
   const returnKey = openQuick ? detail.focus.slice(11) : detail.focus?.startsWith("quick:") ? detail.focus.slice(6) : null;
   const [basis, setBasis] = React.useState(returnKey);
   const inBasis = basis !== null;
+  const styleMode = basis?.startsWith("visual:") || false;
+  const [styleList, setStyleList] = React.useState(false);
+  const styles = React.useMemo(() => (model.visual_styles || []).map((item) => ({
+    ...item,
+    key: "visual:" + item.id,
+    summary: item.desc
+  })), [model.visual_styles]);
+  const featuredStyles = quickStyleIds.map((id) => styles.find((item) => item.id === id)).filter(Boolean);
+  const [extraStyleId, setExtraStyleId] = React.useState("");
+  const extraStyle = styles.find((item) => item.id === extraStyleId);
+  if (extraStyle && !featuredStyles.includes(extraStyle)) featuredStyles.push(extraStyle);
   const [preview, setPreview] = React.useState(null);
   const shell = React.useRef(null);
   const listPosition = React.useRef(null);
@@ -2270,8 +2245,29 @@ function ConfirmCard({ detail, pending, question }) {
   const totalTemplates = Object.values(model.template?.counts || {}).reduce((a, b) => a + b, 0) + (model.template?.explicit?.length || 0);
   const focusInCard = (selector) => focusSoon(() => shell.current?.querySelector(selector));
   function closeBasis() {
+    setStyleList(false);
     setBasis(null);
     focusInCard("[data-basis-edit]");
+  }
+  function openStyles() {
+    setExtraStyleId(draft.preferred_visual_style || "");
+    setStyleList(false);
+    setBasis(styles.find((item) => item.id === draft.preferred_visual_style)?.key || featuredStyles[0]?.key || styles[0]?.key);
+    focusInCard("[data-center=true]");
+  }
+  function openProjects() {
+    setStyleList(false);
+    if (selectionKeys.some((k) => !featured.some((item) => item.key === k))) {
+      navigate({ action: "featured" });
+      return;
+    }
+    setBasis(selectionKeys[0] || featured[0]?.key || "");
+    focusInCard(featured.length ? "[data-center=true]" : "[data-project-mode]");
+  }
+  function applyStyle(id) {
+    update({ preferred_visual_style: id });
+    setPreview(null);
+    closeBasis();
   }
   function showPreview(item) {
     listPosition.current = { top: shell.current.scrollTop, trigger: document.activeElement, key: item.key };
@@ -2463,13 +2459,19 @@ function ConfirmCard({ detail, pending, question }) {
       ]
     }
   );
+  const switchList = () => {
+    setStyleList(!styleList);
+    focusInCard(styleList ? "[data-all-styles]" : "[data-style-id]");
+  };
+  const styleCatalog = /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { className: "ppt-master-dsh-link", "data-all-styles": true, disabled: busy, onClick: switchList, children: styleList ? t.back : t.allStyles + " (" + styles.length + ")" });
+  const draftNames = [briefStyle?.label, ...selectionKeys.map((k) => draft.template.labels?.[k] || k.split(":").at(-1))].filter(Boolean);
   let bar = formBar;
   if (inBasis && !detail.panel && !preview) {
     bar = {
       label: t.currentDraft,
       status: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("small", { children: t.currentDraft }),
-        selectionKeys.length ? selectionKeys.map((k) => draft.template.labels?.[k] || k.split(":").at(-1)).join(" \xB7 ") : t.freeBasis
+        draftNames.join(" \xB7 ") || t.followDirection
       ] }),
       actions: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { onClick: closeBasis, disabled: busy, children: t.backBrief })
     };
@@ -2483,6 +2485,7 @@ function ConfirmCard({ detail, pending, question }) {
     event.stopPropagation();
     if (preview) closePreview();
     else if (detail.panel) navigate({ action: "back", restore: true });
+    else if (styleList) switchList();
     else closeBasis();
   }
   const errorNode = nearAction || failure ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Notice, { tone: "error", title: t.errorTitleConfirm, focusRef: errorRef, "data-ppt-master-dsh-error": true, children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { "data-ppt-master-dsh-focus": true, tabIndex: -1, children: nearAction || failure }) }) : null;
@@ -2507,9 +2510,9 @@ function ConfirmCard({ detail, pending, question }) {
       cardRef: shell,
       onKeyDown: escape,
       kicker: inBasis || detail.panel ? null : kicker,
-      title: preview ? t.previewTemplate : detail.panel ? t.catalogTitle : inBasis ? t.basisTitle : title,
+      title: preview ? styleMode ? t.styleSample : t.previewTemplate : detail.panel ? t.basisTitle : styleList ? t.allStyles : inBasis ? t.catalogTitle : title,
       meta: inBasis || detail.panel ? null : detail.projectName,
-      headerExtra: preview ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { onClick: closePreview, children: inBasis ? t.back : t.backResults }) : inBasis && !detail.panel ? allTemplates : null,
+      headerExtra: preview ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { onClick: closePreview, children: inBasis ? t.back : t.backResults }) : inBasis && !detail.panel ? styleMode ? styleCatalog : allTemplates : null,
       error: errorNode,
       bar,
       children: [
@@ -2518,7 +2521,37 @@ function ConfirmCard({ detail, pending, question }) {
           /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { children: t.projectionBroken }),
           /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "ppt-master-dsh-mono", children: detail.projectionError })
         ] }) : null,
-        detail.panel || preview ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+        inBasis && !preview && !styleList && !detail.panel && styles.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "ppt-master-dsh-picker-modes", role: "group", "aria-label": t.catalogTitle, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { small: true, pressed: styleMode, disabled: busy, onClick: openStyles, children: t.deckStyle }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { small: true, "data-project-mode": true, pressed: !styleMode, disabled: busy, onClick: openProjects, children: t.basisTitle })
+        ] }),
+        preview && styleMode ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "ppt-master-dsh-detail", children: [
+          preview.cover && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("img", { src: preview.cover, alt: preview.label }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h3", { children: preview.label }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { children: preview.desc }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { primary: true, disabled: busy || draft.preferred_visual_style === preview.id, onClick: () => applyStyle(preview.id), children: draft.preferred_visual_style === preview.id ? t.selected : t.useStyle })
+        ] }) : styleMode && styleList ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "ppt-master-dsh-brief-styles", children: styles.map((item) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
+          "button",
+          {
+            type: "button",
+            className: "ppt-master-dsh-style-choice",
+            "data-style-id": item.id,
+            onClick: () => {
+              setExtraStyleId(item.id);
+              setBasis(item.key);
+              setStyleList(false);
+              focusInCard("[data-center=true]");
+            },
+            children: [
+              item.cover && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("img", { src: item.cover, alt: "", loading: "lazy" }),
+              /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("strong", { children: item.label }),
+                item.id === draft.preferred_visual_style && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("small", { children: t.selected })
+              ] })
+            ]
+          },
+          item.key
+        )) }) : detail.panel || preview ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
           Gallery,
           {
             detail,
@@ -2536,12 +2569,15 @@ function ConfirmCard({ detail, pending, question }) {
           {
             t,
             focusActive: openQuick,
-            items: featured2,
+            items: styleMode ? featuredStyles : featured,
+            styleMode,
+            selectedStyle: draft.preferred_visual_style,
+            onClearStyle: () => applyStyle(""),
             activeKey: basis,
             setActive: setBasis,
             template: draft.template,
             busy,
-            onSelect: selectTemplate,
+            onSelect: styleMode ? (item) => applyStyle(item.id) : selectTemplate,
             onDetails: showPreview,
             onUseFree: () => {
               update({ template: { ...draft.template, mode: "free_design", selection_keys: [], labels: {} } });
@@ -2560,15 +2596,8 @@ function ConfirmCard({ detail, pending, question }) {
             invalid: invalid || templateError,
             focusKind: String(detail.focus || "").startsWith("template:") ? detail.focus.slice("template:".length) : null,
             templateRef,
-            allTemplates,
-            onEdit: () => {
-              if (selectionKeys.some((k) => !featured2.some((item) => item.key === k))) {
-                navigate({ action: "featured" });
-                return;
-              }
-              setBasis(selectionKeys[0] || featured2[0]?.key || "");
-              focusInCard(featured2.length ? ".ppt-master-dsh-fan [data-center=true]" : "[data-use-free]");
-            },
+            briefStyle,
+            onEdit: styles.length ? openStyles : openProjects,
             onSelectTemplate: selectTemplate,
             onClearKind: clearTemplateKind
           }
@@ -2577,7 +2606,7 @@ function ConfirmCard({ detail, pending, question }) {
     }
   );
 }
-function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, templateRef, allTemplates, onEdit, onSelectTemplate, onClearKind }) {
+function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, templateRef, briefStyle, onEdit, onSelectTemplate, onClearKind }) {
   const template = draft.template || { mode: "free_design", selection_keys: [], labels: {} };
   const explicit = model.template?.explicit || [];
   const selectedKeys = template.selection_keys || [];
@@ -2586,7 +2615,7 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, tem
   const name = (kind) => kindName(t, kind);
   const core = (model.prose || []).filter((field) => STAGE1_CORE.includes(field.key));
   const extra = (model.prose || []).filter((field) => !STAGE1_CORE.includes(field.key));
-  const summary = usesTemplates ? selectedKeys.length ? format(t.templateSelectedSummary, { count: selectedKeys.length }) : t.noSelection : t.noProjectTemplate;
+  const summary = [briefStyle?.label, usesTemplates && (selectedKeys.length ? format(t.templateSelectedSummary, { count: selectedKeys.length }) : t.noSelection)].filter(Boolean).join(" \xB7 ") || t.followDirection;
   const proseField = (field) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
     TextField,
     {
@@ -2603,36 +2632,23 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, tem
     field.key
   );
   return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
-    model.visual_styles?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
-      BriefStylePicker,
-      {
-        entries: model.visual_styles,
-        value: draft.preferred_visual_style,
-        onChange: (preferred_visual_style) => update({ preferred_visual_style }),
-        busy,
-        t
-      }
-    ),
     /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "ppt-master-dsh-sec", ref: templateRef, "data-ppt-master-dsh-template": true, "aria-labelledby": "pptmdsh-template-title", children: [
       /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("h3", { className: "ppt-master-dsh-sec-title", id: "pptmdsh-template-title", children: [
-        t.basisTitle,
+        t.designChoice,
         " ",
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "ppt-master-dsh-badge", "data-ppt-master-dsh-template-summary": true, children: summary })
       ] }),
       invalid ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Notice, { tone: "error", focusRef: templateErrorRef, "data-ppt-master-dsh-template-error": true, children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { "data-ppt-master-dsh-focus": true, tabIndex: -1, children: invalid }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "ppt-master-dsh-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
-          Button,
-          {
-            onClick: onEdit,
-            disabled: busy,
-            "data-basis-edit": true,
-            "data-ppt-master-dsh-focus": focusKind && focusKind !== "all" ? "" : void 0,
-            children: t.editBasis
-          }
-        ),
-        allTemplates
-      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "ppt-master-dsh-row", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+        Button,
+        {
+          onClick: onEdit,
+          disabled: busy,
+          "data-basis-edit": true,
+          "data-ppt-master-dsh-focus": focusKind ? "" : void 0,
+          children: t.catalogTitle
+        }
+      ) }),
       selectedKeys.map((key) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
         "div",
         {
