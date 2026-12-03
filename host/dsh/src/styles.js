@@ -190,9 +190,6 @@ transition:transform 190ms cubic-bezier(.2,.7,.2,1)}
 .ppt-master-dsh-basis-info p,.ppt-master-dsh-detail p{color:var(--muted);margin-top:4px}
 .ppt-master-dsh-free{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding:12px 4px 0}
 .ppt-master-dsh-bar-status small{display:block;font-size:var(--caption);font-weight:400;color:var(--muted)}
-.ppt-master-dsh:has(.ppt-master-dsh-basis) .ppt-master-dsh-bar-status{color:var(--text);font-size:var(--fs);font-weight:600}
-.ppt-master-dsh:has(.ppt-master-dsh-basis) .ppt-master-dsh-bar-actions .ppt-master-dsh-btn{background:transparent;border-color:transparent}
-.ppt-master-dsh:has(.ppt-master-dsh-basis) .ppt-master-dsh-bar-actions .ppt-master-dsh-btn:hover{background:var(--hover)}
 .ppt-master-dsh-picked{border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
 .ppt-master-dsh-detail{display:grid;gap:8px;justify-items:start;overflow-wrap:anywhere}
 .ppt-master-dsh-detail img{display:block;width:100%;height:clamp(125px,32cqw,250px);object-fit:contain;background:var(--stage);border-radius:8px}
@@ -235,6 +232,10 @@ background:var(--bg);border:1px solid var(--line-strong);border-radius:12px;curs
 .ppt-master-dsh-style-index{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
 .ppt-master-dsh-style-index .ppt-master-dsh-btn{border-color:transparent;background:transparent;color:var(--muted)}
 .ppt-master-dsh-style-index .ppt-master-dsh-btn[aria-pressed=true]{background:var(--hover);border-color:var(--edge);color:var(--text)}
+.ppt-master-dsh .ppt-master-dsh-mode-help{color:var(--muted);font-size:var(--caption);margin:2px 0 6px}
+.ppt-master-dsh-sec:has(.ppt-master-dsh-basis) .ppt-master-dsh-fan{height:clamp(156px,29cqw,195px)}
+.ppt-master-dsh-sec:has(.ppt-master-dsh-basis) .ppt-master-dsh-fan button{width:clamp(160px,31cqw,215px);top:9px}
+.ppt-master-dsh-sec .ppt-master-dsh-basis-info{margin:8px 0}
 .ppt-master-dsh-picker-modes{display:inline-flex;gap:3px;padding:3px;margin-bottom:10px;border-radius:10px;background:var(--hover)}
 .ppt-master-dsh-picker-modes .ppt-master-dsh-btn{background:transparent;border-color:transparent}
 .ppt-master-dsh-picker-modes .ppt-master-dsh-btn[aria-pressed=true]{background:var(--bg);border-color:var(--edge);color:var(--text);font-weight:600;box-shadow:0 1px 3px #00000012}
@@ -294,6 +295,7 @@ background:var(--bg);border:1px solid var(--line-strong);border-radius:12px;curs
 .ppt-master-dsh,.ppt-master-dsh[data-ppt-master-dsh-material=glass]{--bar-bg:var(--bg);--line-strong:var(--text);--line:var(--muted);--edge:var(--text)}
 .ppt-master-dsh-btn,.ppt-master-dsh-input,.ppt-master-dsh-ta,.ppt-master-dsh-card,.ppt-master-dsh-tile,.ppt-master-dsh-thumb,
 .ppt-master-dsh-req,.ppt-master-dsh-req select,.ppt-master-dsh-kind-select select{border-width:2px}
+.ppt-master-dsh .ppt-master-dsh-btn:is([aria-pressed],.ppt-master-dsh-link){border:2px solid var(--text);transition:none}
 .ppt-master-dsh[data-ppt-master-dsh-material] .ppt-master-dsh-footer{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 }
 @media (prefers-reduced-motion:reduce){

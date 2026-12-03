@@ -231,6 +231,9 @@ var STRINGS = {
     noProjectTemplate: "\u672A\u6307\u5B9A",
     editBasis: "\u6A21\u677F\u901F\u9009",
     freeBasis: "\u81EA\u7531\u8BBE\u8BA1",
+    styleHelp: "\u6837\u5F20\u7528\u4E8E\u9009\u62E9\u89C6\u89C9\u504F\u597D\u3002\u4E5F\u53EF\u4EE5\u8DF3\u8FC7\uFF0C\u5728\u4E0B\u4E00\u8F6E\u6BD4\u8F83\u5B8C\u6574\u8BBE\u8BA1\u65B9\u6848\u3002",
+    workspaceHelp: "\u590D\u7528\u5DF2\u6709\u54C1\u724C\u3001\u7248\u5F0F\u6216\u6574\u5957\u7A3F\u3002\u6D4F\u89C8\u5C01\u9762\u53EA\u9884\u89C8\uFF0C\u9009\u7528\u540E\u624D\u52A0\u5165\u9700\u6C42\u3002",
+    chooseWorkspace: "\u5F85\u9009\u62E9\u9879\u76EE\u6A21\u677F",
     useFree: "\u91C7\u7528\u81EA\u7531\u8BBE\u8BA1",
     noCover: "\u6682\u65E0\u5C01\u9762",
     viewDetails: "\u67E5\u770B\u8BE6\u60C5",
@@ -359,7 +362,7 @@ var STRINGS = {
     // confirmation chrome
     stage1Question: "\u8FD9\u4EFD\u7A3F\u8981\u8FBE\u6210\u4EC0\u4E48\u76EE\u6807\uFF1F",
     stage2Question: "\u7528\u4EC0\u4E48\u65B9\u5F0F\u5448\u73B0\uFF1F",
-    confirmStage1: "\u786E\u8BA4\u9700\u6C42\u4E0E\u6A21\u677F",
+    confirmStage1: "\u786E\u8BA4\u9700\u6C42",
     confirmStage2: "\u786E\u8BA4\u65B9\u6848\u5E76\u5F00\u59CB\u5236\u4F5C",
     confirmStage2Split: "\u786E\u8BA4\u65B9\u6848\u5E76\u5F00\u59CB\u89C4\u5212",
     goalSection: "\u6C9F\u901A\u76EE\u6807",
@@ -429,6 +432,9 @@ var STRINGS = {
     noProjectTemplate: "\u672A\u6307\u5B9A",
     editBasis: "\u7BC4\u672C\u901F\u9078",
     freeBasis: "\u81EA\u7531\u8A2D\u8A08",
+    styleHelp: "\u4F9D\u672C\u6B21\u5167\u5BB9\u6392\u7248\u3002\u53EF\u5148\u9078\u504F\u597D\uFF0C\u6216\u7559\u5230\u4E0B\u4E00\u8F2A\u6BD4\u8F03\u5B8C\u6574\u8A2D\u8A08\u65B9\u6848\u3002",
+    workspaceHelp: "\u91CD\u7528\u54C1\u724C\u3001\u7248\u5F0F\u6216\u6574\u5957\u7BC4\u672C\u3002\u9078\u7528\u5F8C\u624D\u52A0\u5165\u9700\u6C42\u3002",
+    chooseWorkspace: "\u5F85\u9078\u64C7\u5C08\u6848\u7BC4\u672C",
     useFree: "\u63A1\u7528\u81EA\u7531\u8A2D\u8A08",
     noCover: "\u66AB\u7121\u5C01\u9762",
     viewDetails: "\u67E5\u770B\u8A73\u60C5",
@@ -554,7 +560,7 @@ var STRINGS = {
     brokenPages: "\u9019\u4E9B\u9801\u9762\u7121\u6CD5\u986F\u793A\uFF0C\u4FEE\u597D\u5F8C\u624D\u80FD\u6279\u51C6\u6574\u7A3F\uFF1A",
     stage1Question: "\u9019\u4EFD\u7A3F\u8981\u9054\u6210\u4EC0\u9EBC\u76EE\u6A19\uFF1F",
     stage2Question: "\u7528\u4EC0\u9EBC\u65B9\u5F0F\u5448\u73FE\uFF1F",
-    confirmStage1: "\u78BA\u8A8D\u9700\u6C42\u8207\u7BC4\u672C",
+    confirmStage1: "\u78BA\u8A8D\u9700\u6C42",
     confirmStage2: "\u78BA\u8A8D\u65B9\u6848\u4E26\u958B\u59CB\u88FD\u4F5C",
     confirmStage2Split: "\u78BA\u8A8D\u65B9\u6848\u4E26\u958B\u59CB\u898F\u5283",
     goalSection: "\u6E9D\u901A\u76EE\u6A19",
@@ -624,6 +630,9 @@ var STRINGS = {
     noProjectTemplate: "None selected",
     editBasis: "Quick template picker",
     freeBasis: "Free design",
+    styleHelp: "Choose an optional look now, or compare complete design directions in the next round.",
+    workspaceHelp: "Reuse a brand, layout or deck. Browse to preview, then choose a template to add it to the brief.",
+    chooseWorkspace: "Choose a project template",
     useFree: "Use free design",
     noCover: "No cover",
     viewDetails: "View details",
@@ -749,7 +758,7 @@ var STRINGS = {
     brokenPages: "These pages cannot be shown; fix them before approving:",
     stage1Question: "What should this deck achieve?",
     stage2Question: "How should it be presented?",
-    confirmStage1: "Confirm the brief and template",
+    confirmStage1: "Confirm the brief",
     confirmStage2: "Confirm the plan and start production",
     confirmStage2Split: "Confirm the plan and start planning",
     goalSection: "Communication goal",
@@ -819,6 +828,9 @@ var STRINGS = {
     noProjectTemplate: "\u672A\u6307\u5B9A",
     editBasis: "\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u9078\u3076",
     freeBasis: "\u81EA\u7531\u8A2D\u8A08",
+    styleHelp: "\u597D\u307F\u306E\u30B9\u30BF\u30A4\u30EB\u3092\u6307\u5B9A\u3067\u304D\u307E\u3059\u3002\u6B21\u306E\u6BB5\u968E\u3067\u5168\u4F53\u306E\u30C7\u30B6\u30A4\u30F3\u6848\u3092\u6BD4\u8F03\u3067\u304D\u307E\u3059\u3002",
+    workspaceHelp: "\u30D6\u30E9\u30F3\u30C9\u3001\u30EC\u30A4\u30A2\u30A6\u30C8\u3001\u30C7\u30C3\u30AD\u3092\u518D\u5229\u7528\u3067\u304D\u307E\u3059\u3002\u63A1\u7528\u3059\u308B\u3068\u8981\u4EF6\u306B\u8FFD\u52A0\u3055\u308C\u307E\u3059\u3002",
+    chooseWorkspace: "\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044",
     useFree: "\u81EA\u7531\u8A2D\u8A08\u3092\u4F7F\u3046",
     noCover: "\u8868\u7D19\u306A\u3057",
     viewDetails: "\u8A73\u7D30\u3092\u898B\u308B",
@@ -944,7 +956,7 @@ var STRINGS = {
     brokenPages: "\u3053\u306E\u30DA\u30FC\u30B8\u306F\u8868\u793A\u3067\u304D\u307E\u305B\u3093\u3002\u76F4\u3057\u3066\u304B\u3089\u5168\u4F53\u3092\u627F\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\uFF1A",
     stage1Question: "\u3053\u306E\u8CC7\u6599\u306F\u4F55\u3092\u9054\u6210\u3059\u308B\uFF1F",
     stage2Question: "\u3069\u3093\u306A\u5F62\u3067\u4F1D\u3048\u308B\uFF1F",
-    confirmStage1: "\u8981\u4EF6\u3068\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u78BA\u8A8D",
+    confirmStage1: "\u8981\u4EF6\u3092\u78BA\u8A8D",
     confirmStage2: "\u6848\u3092\u78BA\u8A8D\u3057\u3066\u5236\u4F5C\u3092\u958B\u59CB",
     confirmStage2Split: "\u6848\u3092\u78BA\u8A8D\u3057\u3066\u8A08\u753B\u3092\u958B\u59CB",
     goalSection: "\u30B3\u30DF\u30E5\u30CB\u30B1\u30FC\u30B7\u30E7\u30F3\u76EE\u6A19",
@@ -1196,9 +1208,6 @@ transition:transform 190ms cubic-bezier(.2,.7,.2,1)}
 .ppt-master-dsh-basis-info p,.ppt-master-dsh-detail p{color:var(--muted);margin-top:4px}
 .ppt-master-dsh-free{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding:12px 4px 0}
 .ppt-master-dsh-bar-status small{display:block;font-size:var(--caption);font-weight:400;color:var(--muted)}
-.ppt-master-dsh:has(.ppt-master-dsh-basis) .ppt-master-dsh-bar-status{color:var(--text);font-size:var(--fs);font-weight:600}
-.ppt-master-dsh:has(.ppt-master-dsh-basis) .ppt-master-dsh-bar-actions .ppt-master-dsh-btn{background:transparent;border-color:transparent}
-.ppt-master-dsh:has(.ppt-master-dsh-basis) .ppt-master-dsh-bar-actions .ppt-master-dsh-btn:hover{background:var(--hover)}
 .ppt-master-dsh-picked{border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
 .ppt-master-dsh-detail{display:grid;gap:8px;justify-items:start;overflow-wrap:anywhere}
 .ppt-master-dsh-detail img{display:block;width:100%;height:clamp(125px,32cqw,250px);object-fit:contain;background:var(--stage);border-radius:8px}
@@ -1241,6 +1250,10 @@ background:var(--bg);border:1px solid var(--line-strong);border-radius:12px;curs
 .ppt-master-dsh-style-index{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
 .ppt-master-dsh-style-index .ppt-master-dsh-btn{border-color:transparent;background:transparent;color:var(--muted)}
 .ppt-master-dsh-style-index .ppt-master-dsh-btn[aria-pressed=true]{background:var(--hover);border-color:var(--edge);color:var(--text)}
+.ppt-master-dsh .ppt-master-dsh-mode-help{color:var(--muted);font-size:var(--caption);margin:2px 0 6px}
+.ppt-master-dsh-sec:has(.ppt-master-dsh-basis) .ppt-master-dsh-fan{height:clamp(156px,29cqw,195px)}
+.ppt-master-dsh-sec:has(.ppt-master-dsh-basis) .ppt-master-dsh-fan button{width:clamp(160px,31cqw,215px);top:9px}
+.ppt-master-dsh-sec .ppt-master-dsh-basis-info{margin:8px 0}
 .ppt-master-dsh-picker-modes{display:inline-flex;gap:3px;padding:3px;margin-bottom:10px;border-radius:10px;background:var(--hover)}
 .ppt-master-dsh-picker-modes .ppt-master-dsh-btn{background:transparent;border-color:transparent}
 .ppt-master-dsh-picker-modes .ppt-master-dsh-btn[aria-pressed=true]{background:var(--bg);border-color:var(--edge);color:var(--text);font-weight:600;box-shadow:0 1px 3px #00000012}
@@ -1300,6 +1313,7 @@ background:var(--bg);border:1px solid var(--line-strong);border-radius:12px;curs
 .ppt-master-dsh,.ppt-master-dsh[data-ppt-master-dsh-material=glass]{--bar-bg:var(--bg);--line-strong:var(--text);--line:var(--muted);--edge:var(--text)}
 .ppt-master-dsh-btn,.ppt-master-dsh-input,.ppt-master-dsh-ta,.ppt-master-dsh-card,.ppt-master-dsh-tile,.ppt-master-dsh-thumb,
 .ppt-master-dsh-req,.ppt-master-dsh-req select,.ppt-master-dsh-kind-select select{border-width:2px}
+.ppt-master-dsh .ppt-master-dsh-btn:is([aria-pressed],.ppt-master-dsh-link){border:2px solid var(--text);transition:none}
 .ppt-master-dsh[data-ppt-master-dsh-material] .ppt-master-dsh-footer{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 }
 @media (prefers-reduced-motion:reduce){
@@ -1785,7 +1799,7 @@ function galleryBar({ t, labels, draft, busy, onNavigate }) {
 
 // src/BasisGallery.jsx
 var import_jsx_runtime3 = require("react/jsx-runtime");
-function BasisGallery({ items, focusActive, activeKey, setActive, template, styleMode, selectedStyle, onClearStyle, busy, t, onSelect, onDetails, onUseFree }) {
+function BasisGallery({ items, focusActive, activeKey, setActive, template, styleMode, selectedStyle, onClearStyle, busy, t, onSelect, onDetails }) {
   const centerButton = React.useRef(null);
   const keys = template?.selection_keys || [];
   const index = Math.max(0, items.findIndex((item) => item.key === activeKey));
@@ -1880,10 +1894,7 @@ function BasisGallery({ items, focusActive, activeKey, setActive, template, styl
         ] })
       ] })
     ] }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "ppt-master-dsh-hint", children: t.emptyFeatured }),
-    styleMode ? selectedStyle && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Button, { small: true, disabled: busy, onClick: onClearStyle, children: t.followDirection }) : keys.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "ppt-master-dsh-free", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { children: format(t.freeReplaces, { count: keys.length }) }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Button, { disabled: busy, "data-use-free": true, "data-ppt-master-dsh-focus": focusActive && !active ? "" : void 0, onClick: onUseFree, children: t.clearProjects })
-    ] })
+    styleMode && selectedStyle && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Button, { small: true, disabled: busy, onClick: onClearStyle, children: t.followDirection })
   ] });
 }
 
@@ -2225,8 +2236,15 @@ function ConfirmCard({ detail, pending, question }) {
   const featured = model.template?.featured || [];
   const openQuick = detail.focus?.startsWith("quick-open:");
   const returnKey = openQuick ? detail.focus.slice(11) : detail.focus?.startsWith("quick:") ? detail.focus.slice(6) : null;
-  const [basis, setBasis] = React.useState(returnKey);
-  const inBasis = basis !== null;
+  const [basis, setBasis] = React.useState(() => {
+    if (returnKey !== null) return returnKey;
+    const projectKey = draft.template?.selection_keys?.[0];
+    const firstStyle = model.visual_styles?.find((item) => item.id === draft.preferred_visual_style) || model.visual_styles?.find((item) => item.id === quickStyleIds[0]) || model.visual_styles?.[0];
+    if (!firstStyle || draft.template?.mode === "templates" && (!projectKey || featured.some((item) => item.key === projectKey))) {
+      return projectKey || featured[0]?.key || "";
+    }
+    return "visual:" + firstStyle.id;
+  });
   const styleMode = basis?.startsWith("visual:") || false;
   const [styleList, setStyleList] = React.useState(false);
   const styles = React.useMemo(() => (model.visual_styles || []).map((item) => ({
@@ -2235,8 +2253,8 @@ function ConfirmCard({ detail, pending, question }) {
     summary: item.desc
   })), [model.visual_styles]);
   const featuredStyles = quickStyleIds.map((id) => styles.find((item) => item.id === id)).filter(Boolean);
-  const [extraStyleId, setExtraStyleId] = React.useState("");
-  const extraStyle = styles.find((item) => item.id === extraStyleId);
+  const [extraStyleId, setExtraStyleId] = React.useState(draft.preferred_visual_style || "");
+  const extraStyle = styles.find((item) => item.id === extraStyleId) || !featuredStyles.length && styles[0];
   if (extraStyle && !featuredStyles.includes(extraStyle)) featuredStyles.push(extraStyle);
   const [preview, setPreview] = React.useState(null);
   const shell = React.useRef(null);
@@ -2244,11 +2262,6 @@ function ConfirmCard({ detail, pending, question }) {
   const selectionKeys = draft.template?.selection_keys || [];
   const totalTemplates = Object.values(model.template?.counts || {}).reduce((a, b) => a + b, 0) + (model.template?.explicit?.length || 0);
   const focusInCard = (selector) => focusSoon(() => shell.current?.querySelector(selector));
-  function closeBasis() {
-    setStyleList(false);
-    setBasis(null);
-    focusInCard("[data-basis-edit]");
-  }
   function openStyles() {
     setExtraStyleId(draft.preferred_visual_style || "");
     setStyleList(false);
@@ -2267,7 +2280,7 @@ function ConfirmCard({ detail, pending, question }) {
   function applyStyle(id) {
     update({ preferred_visual_style: id });
     setPreview(null);
-    closeBasis();
+    setStyleList(false);
   }
   function showPreview(item) {
     listPosition.current = { top: shell.current.scrollTop, trigger: document.activeElement, key: item.key };
@@ -2318,6 +2331,7 @@ function ConfirmCard({ detail, pending, question }) {
     const kind = item.kind || kindOfKey(item.key);
     const label = item.label || item.id || kind;
     const kept = (draft.template.selection_keys || []).filter((existing) => kindOfKey(existing) !== kind);
+    setInvalid(null);
     update({
       template: {
         ...draft.template,
@@ -2432,7 +2446,7 @@ function ConfirmCard({ detail, pending, question }) {
       model.visual_styles.find((item) => item.id === draft.visual_style_override)?.label || model.directions.candidates[draft.direction]?.name,
       draft.page_count,
       draft.image_usage.includes("ai") && draft.ai_requirement === "required" ? t.requiredAi + " \xD7 " + draft.required_assets.length : ""
-    ].filter(Boolean).join(" \xB7 ") : [briefStyle?.label, edited.length ? format(t.editedCount, { count: edited.length }) : t.recommendKept].filter(Boolean).join(" \xB7 "),
+    ].filter(Boolean).join(" \xB7 ") : [briefStyle?.label, ...selectionKeys.map((k) => draft.template?.labels?.[k] || k.split(":").at(-1)), edited.length ? format(t.editedCount, { count: edited.length }) : t.recommendKept].filter(Boolean).join(" \xB7 "),
     statusId: "pptmdsh-confirm-status",
     label: t.settingsLabel,
     actions: [leave, saveLater, primary]
@@ -2442,7 +2456,7 @@ function ConfirmCard({ detail, pending, question }) {
     kind,
     offset: 0,
     query: "",
-    origin: inBasis ? `quick:${basis}` : "template:all"
+    origin: `quick:${basis}`
   });
   const allTemplates = /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
     Button,
@@ -2464,29 +2478,15 @@ function ConfirmCard({ detail, pending, question }) {
     focusInCard(styleList ? "[data-all-styles]" : "[data-style-id]");
   };
   const styleCatalog = /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { className: "ppt-master-dsh-link", "data-all-styles": true, disabled: busy, onClick: switchList, children: styleList ? t.back : t.allStyles + " (" + styles.length + ")" });
-  const draftNames = [briefStyle?.label, ...selectionKeys.map((k) => draft.template.labels?.[k] || k.split(":").at(-1))].filter(Boolean);
-  let bar = formBar;
-  if (inBasis && !detail.panel && !preview) {
-    bar = {
-      label: t.currentDraft,
-      status: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("small", { children: t.currentDraft }),
-        draftNames.join(" \xB7 ") || t.followDirection
-      ] }),
-      actions: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { onClick: closeBasis, disabled: busy, children: t.backBrief })
-    };
-  } else if (preview) {
-    bar = null;
-  }
+  let bar = preview || styleList ? null : formBar;
   if (busyAction === "navigate" && bar) bar = { ...bar, status: t.opening };
   function escape(event) {
-    if (event.key !== "Escape" || event.nativeEvent.isComposing || busy || !inBasis && !detail.panel) return;
+    if (event.key !== "Escape" || event.nativeEvent.isComposing || busy || !preview && !styleList && !detail.panel) return;
     event.preventDefault();
     event.stopPropagation();
     if (preview) closePreview();
     else if (detail.panel) navigate({ action: "back", restore: true });
     else if (styleList) switchList();
-    else closeBasis();
   }
   const errorNode = nearAction || failure ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Notice, { tone: "error", title: t.errorTitleConfirm, focusRef: errorRef, "data-ppt-master-dsh-error": true, children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { "data-ppt-master-dsh-focus": true, tabIndex: -1, children: nearAction || failure }) }) : null;
   const restoredBanner = restored ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Notice, { tone: "status", "data-ppt-master-dsh-restored": true, children: [
@@ -2509,23 +2509,19 @@ function ConfirmCard({ detail, pending, question }) {
       view: "confirm",
       cardRef: shell,
       onKeyDown: escape,
-      kicker: inBasis || detail.panel ? null : kicker,
-      title: preview ? styleMode ? t.styleSample : t.previewTemplate : detail.panel ? t.basisTitle : styleList ? t.allStyles : inBasis ? t.catalogTitle : title,
-      meta: inBasis || detail.panel ? null : detail.projectName,
-      headerExtra: preview ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { onClick: closePreview, children: inBasis ? t.back : t.backResults }) : inBasis && !detail.panel ? styleMode ? styleCatalog : allTemplates : null,
+      kicker: preview || styleList || detail.panel ? null : kicker,
+      title: preview ? styleMode && !detail.panel ? t.styleSample : t.previewTemplate : detail.panel ? t.basisTitle : styleList ? t.allStyles : title,
+      meta: preview || styleList || detail.panel ? null : detail.projectName,
+      headerExtra: preview ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { onClick: closePreview, children: detail.panel ? t.backResults : t.back }) : styleList ? styleCatalog : null,
       error: errorNode,
       bar,
       children: [
-        !inBasis && !detail.panel && restoredBanner,
+        !preview && !styleList && !detail.panel && restoredBanner,
         detail.projectionOk === false ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Notice, { tone: "warn", children: [
           /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { children: t.projectionBroken }),
           /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "ppt-master-dsh-mono", children: detail.projectionError })
         ] }) : null,
-        inBasis && !preview && !styleList && !detail.panel && styles.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "ppt-master-dsh-picker-modes", role: "group", "aria-label": t.catalogTitle, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { small: true, pressed: styleMode, disabled: busy, onClick: openStyles, children: t.deckStyle }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { small: true, "data-project-mode": true, pressed: !styleMode, disabled: busy, onClick: openProjects, children: t.basisTitle })
-        ] }),
-        preview && styleMode ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "ppt-master-dsh-detail", children: [
+        preview && styleMode && !detail.panel ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "ppt-master-dsh-detail", children: [
           preview.cover && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("img", { src: preview.cover, alt: preview.label }),
           /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h3", { children: preview.label }),
           /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { children: preview.desc }),
@@ -2564,27 +2560,7 @@ function ConfirmCard({ detail, pending, question }) {
             showPreview,
             closePreview
           }
-        ) : inBasis ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
-          BasisGallery,
-          {
-            t,
-            focusActive: openQuick,
-            items: styleMode ? featuredStyles : featured,
-            styleMode,
-            selectedStyle: draft.preferred_visual_style,
-            onClearStyle: () => applyStyle(""),
-            activeKey: basis,
-            setActive: setBasis,
-            template: draft.template,
-            busy,
-            onSelect: styleMode ? (item) => applyStyle(item.id) : selectTemplate,
-            onDetails: showPreview,
-            onUseFree: () => {
-              update({ template: { ...draft.template, mode: "free_design", selection_keys: [], labels: {} } });
-              closeBasis();
-            }
-          }
-        ) : isStage1 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+        ) : isStage1 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
           Stage1,
           {
             model,
@@ -2594,19 +2570,60 @@ function ConfirmCard({ detail, pending, question }) {
             busy,
             update,
             invalid: invalid || templateError,
-            focusKind: String(detail.focus || "").startsWith("template:") ? detail.focus.slice("template:".length) : null,
             templateRef,
             briefStyle,
-            onEdit: styles.length ? openStyles : openProjects,
             onSelectTemplate: selectTemplate,
-            onClearKind: clearTemplateKind
+            onClearKind: clearTemplateKind,
+            useFree: () => {
+              update({ template: { ...draft.template, mode: "free_design", selection_keys: [], labels: {} } });
+              setInvalid(null);
+              if (styles.length) openStyles();
+            },
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "ppt-master-dsh-row-between", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "ppt-master-dsh-picker-modes", role: "group", "aria-label": t.designChoice, children: [
+                  styles.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { small: true, pressed: styleMode, disabled: busy, onClick: openStyles, children: t.styleSample }),
+                  /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+                    Button,
+                    {
+                      small: true,
+                      "data-project-mode": true,
+                      pressed: !styleMode,
+                      disabled: busy,
+                      onClick: openProjects,
+                      "data-ppt-master-dsh-focus": detail.focus?.startsWith("template:") ? "" : void 0,
+                      children: t.basisTitle
+                    }
+                  )
+                ] }),
+                styleMode ? styleCatalog : allTemplates
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "ppt-master-dsh-mode-help", children: styleMode ? t.styleHelp : t.workspaceHelp }),
+              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+                BasisGallery,
+                {
+                  t,
+                  focusActive: openQuick,
+                  items: styleMode ? featuredStyles : featured,
+                  styleMode,
+                  selectedStyle: draft.preferred_visual_style,
+                  onClearStyle: () => applyStyle(""),
+                  activeKey: basis,
+                  setActive: setBasis,
+                  template: draft.template,
+                  busy,
+                  onSelect: styleMode ? (item) => applyStyle(item.id) : selectTemplate,
+                  onDetails: showPreview
+                }
+              )
+            ]
           }
         ) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Stage2, { model, labels, t, draft, busy, update })
       ]
     }
   );
 }
-function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, templateRef, briefStyle, onEdit, onSelectTemplate, onClearKind }) {
+function Stage1({ model, labels, t, draft, busy, update, invalid, templateRef, briefStyle, useFree, onSelectTemplate, onClearKind, children }) {
   const template = draft.template || { mode: "free_design", selection_keys: [], labels: {} };
   const explicit = model.template?.explicit || [];
   const selectedKeys = template.selection_keys || [];
@@ -2615,7 +2632,7 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, tem
   const name = (kind) => kindName(t, kind);
   const core = (model.prose || []).filter((field) => STAGE1_CORE.includes(field.key));
   const extra = (model.prose || []).filter((field) => !STAGE1_CORE.includes(field.key));
-  const summary = [briefStyle?.label, usesTemplates && (selectedKeys.length ? format(t.templateSelectedSummary, { count: selectedKeys.length }) : t.noSelection)].filter(Boolean).join(" \xB7 ") || t.followDirection;
+  const summary = [usesTemplates ? selectedKeys.length ? format(t.templateSelectedSummary, { count: selectedKeys.length }) : t.chooseWorkspace : t.freeBasis, briefStyle?.label].filter(Boolean).join(" \xB7 ");
   const proseField = (field) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
     TextField,
     {
@@ -2632,6 +2649,7 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, tem
     field.key
   );
   return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
+    core.filter((field) => field.key === "core_message").map(proseField),
     /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "ppt-master-dsh-sec", ref: templateRef, "data-ppt-master-dsh-template": true, "aria-labelledby": "pptmdsh-template-title", children: [
       /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("h3", { className: "ppt-master-dsh-sec-title", id: "pptmdsh-template-title", children: [
         t.designChoice,
@@ -2639,16 +2657,10 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, tem
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "ppt-master-dsh-badge", "data-ppt-master-dsh-template-summary": true, children: summary })
       ] }),
       invalid ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Notice, { tone: "error", focusRef: templateErrorRef, "data-ppt-master-dsh-template-error": true, children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { "data-ppt-master-dsh-focus": true, tabIndex: -1, children: invalid }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "ppt-master-dsh-row", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
-        Button,
-        {
-          onClick: onEdit,
-          disabled: busy,
-          "data-basis-edit": true,
-          "data-ppt-master-dsh-focus": focusKind ? "" : void 0,
-          children: t.catalogTitle
-        }
-      ) }),
+      usesTemplates && /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "ppt-master-dsh-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { small: true, disabled: busy, "data-use-free": true, onClick: useFree, children: t.useFree }),
+        selectedKeys.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("small", { children: format(t.freeReplaces, { count: selectedKeys.length }) })
+      ] }),
       selectedKeys.map((key) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
         "div",
         {
@@ -2688,9 +2700,10 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, tem
           },
           item.key
         ))
-      ] })
+      ] }),
+      children
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Section, { title: t.goalSection, children: core.map(proseField) }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Section, { title: t.goalSection, children: core.filter((field) => field.key !== "core_message").map(proseField) }),
     /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Section, { collapsible: true, summary: t.moreSettings, hint: t.moreSettingsHint, children: [
       extra.map(proseField),
       /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "ppt-master-dsh-field", children: [

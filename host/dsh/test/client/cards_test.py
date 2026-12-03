@@ -295,22 +295,19 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
     c.ok(page.locator("#ppt-master-dsh-prose-audience_outcome").input_value() == stage1["model"]["prose"][2]["value"],
          "a folded field keeps its recommended value")
     bar = page.locator(".ppt-master-dsh-bar .ppt-master-dsh-btn-primary")
-    c.ok(bar.inner_text().strip() == "确认需求与模板", "the primary action confirms the brief and template")
+    c.ok(bar.inner_text().strip() == "确认需求", "the primary action confirms the brief and template")
     c.ok(_on_screen(page, ".ppt-master-dsh-bar .ppt-master-dsh-btn-primary"), "the primary action is on the first screen")
 
     page.fill(f"#ppt-master-dsh-prose-{core['key']}", "先做试点再推广")
     c.ok("已修改 1 项" in page.locator(".ppt-master-dsh-bar-status").inner_text(), "the bar counts the edits")
-    c.ok(page.locator("[data-style-id], [data-featured-key]").count() == 0, "the brief only summarizes the design choice")
-    page.locator("[data-basis-edit]").click()
+    c.ok(page.locator("[data-featured-key]").count() == 4, "the first brief renders four style samples immediately")
     center = page.locator("[data-center=true]")
     c.ok(center.get_attribute("data-featured-key") == "visual:pixel-art", "the actual picker opens on a style sample")
     page.get_by_role("button", name="玻璃拟态", exact=True).last.click()
     page.locator("[data-featured-details]").click()
     c.ok("玻璃拟态" in page.locator(".ppt-master-dsh-detail").inner_text(), "enlargement shows the browsed style")
     page.keyboard.press("Escape")
-    page.get_by_role("button", name="返回需求").click()
     c.ok("玻璃拟态" not in page.locator("[data-ppt-master-dsh-template-summary]").inner_text(), "browsing never applies a style")
-    page.locator("[data-basis-edit]").click()
     page.locator("[data-all-styles]").click()
     c.ok(page.locator("[data-style-id]").count() == len(stage1["model"]["visual_styles"]), "full style library opens inside the picker")
     page.locator("[data-style-id=blueprint]").click()
@@ -318,7 +315,6 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
     page.locator(".ppt-master-dsh-style-index").get_by_text("玻璃拟态").click()
     page.get_by_role("button", name="采用此风格").click()
     c.ok("玻璃拟态" in page.locator("[data-ppt-master-dsh-template-summary]").inner_text(), "applying returns the selection to the brief")
-    page.locator("[data-basis-edit]").click()
     c.ok(center.get_attribute("data-featured-key") == "visual:glassmorphism", "reopening centers the applied style")
     page.locator("[data-project-mode]").click()
     featured = stage1["model"]["template"]["featured"]
@@ -334,8 +330,7 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
     page.get_by_role("button", name="选用此模板", exact=True).click()
     c.ok(featured[-1]["label"] in page.locator(".ppt-master-dsh-bar-status").inner_text(), "quick selection updates the draft")
     page.locator("[data-use-free]").click()
-    c.ok(focused(page, "a.hasAttribute('data-basis-edit')", "back in brief"), "free design returns to the brief")
-    page.locator("[data-basis-edit]").click()
+    c.ok(focused(page, "a.dataset.center==='true'", "back in brief"), "free design returns to the brief")
     page.locator("[data-project-mode]").click()
     page.get_by_role("button", name=re.compile("全部模板")).click()
     sent = h.answers()
@@ -399,9 +394,13 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
     c.ok(h.answers()[0]["query"] == "电信", "changing category retains the submitted term")
 
     h.mount(confirm_detail(stage1, "s1-old-empty", draft={**picked, "template": {"mode": "templates", "selection_keys": []}}))
-    page.get_by_role("button", name="确认需求与模板").click()
+    page.get_by_role("button", name="确认需求").click()
     c.ok(not h.answers() and page.locator("[data-ppt-master-dsh-template-error]").is_visible(),
          "legacy empty template mode is recoverable and cannot submit")
+    page.locator("[data-use-free]").click()
+    page.get_by_role("button", name="确认需求").click()
+    c.ok(h.answers()[0]["selection"]["template"] == {"mode": "free_design", "selection_keys": []},
+         "an explicit but empty template request can switch to free design")
     brand_key = "library:brand:old"
     with_brand = {**picked, "template": {"mode": "templates", "selection_keys": [brand_key, key],
                                          "labels": {brand_key: "Original brand", key: "中国电信"}}}
@@ -415,16 +414,16 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
          "replacing one category preserves the other category")
     h.mount(confirm_detail(stage1, "s1-remove", draft=picked))
     page.get_by_role("button", name="移除 · 整套模板").click()
-    page.get_by_role("button", name="确认需求与模板").click()
+    page.get_by_role("button", name="确认需求").click()
     c.ok(h.answers()[0]["selection"]["template"] == {"mode": "free_design", "selection_keys": []},
          "removing the last template submits a valid free-design receipt")
 
     h.mount(confirm_detail(stage1, "s1f", draft=picked, focus="template:deck"))
     page.wait_for_selector("[data-ppt-master-dsh-selected-kind='deck'] strong")
     c.ok("中国电信" in page.locator("[data-ppt-master-dsh-selected-kind='deck']").inner_text(), "the choice is visible after returning")
-    c.ok(focused(page, "a.hasAttribute('data-basis-edit')", "focus lands on the template row the user left"),
+    c.ok(focused(page, "a.hasAttribute('data-project-mode')", "focus lands on the template row the user left"),
          "focus lands on the template row the user left")
-    page.get_by_role("button", name="确认需求与模板").click()
+    page.get_by_role("button", name="确认需求").click()
     sent = h.answers()
     selection = sent[0]["selection"]
     c.ok(sent[0]["nonce"] == "s1f" and sent[0]["action"] == "submit", "submits on the card's nonce")
@@ -469,9 +468,9 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
         panel_item, {**new_brand, "cover": None},
     ]}}
     h.mount(confirm_detail(stage1, "s1-style-reset", draft={**with_brand, "preferred_visual_style": "ink-wash"}))
-    page.locator("[data-basis-edit]").click()
+    page.locator(".ppt-master-dsh-picker-modes").get_by_role("button", name="风格样张").click()
     page.get_by_role("button", name="跟随方案", exact=True).click()
-    page.get_by_role("button", name="确认需求与模板").click()
+    page.get_by_role("button", name="确认需求").click()
     cleared = h.answers()[0]["selection"]
     c.ok(not cleared.get("preferred_visual_style") and cleared["template"]["selection_keys"] == [brand_key, key],
          "resetting the aesthetic preserves both project template selections")
@@ -483,7 +482,7 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
     c.ok("中国电信" in page.locator(".ppt-master-dsh-bar-status").inner_text(), "quick replacement keeps the other category")
     page.keyboard.press("Escape")
     h.mount(confirm_detail(stage1, "s1-none", model={**quick_model, "template": {**quick_model["template"], "featured": []}}, focus="quick-open:"))
-    c.ok(page.locator("[data-featured-key]").count() == 0 and page.get_by_role("button", name="返回需求").is_visible(),
+    c.ok(page.locator("[data-featured-key]").count() == 0 and page.get_by_role("button", name="确认需求").is_visible(),
          "empty catalog keeps a return path")
 
 
@@ -842,6 +841,9 @@ def material_checks(page, h: Harness, c: Checks, stage1: dict, slides: list) -> 
     c.ok("blur" in _bar_backdrop(page), "removing the preference restores the material")
 
     # The edge shows only while content passes under the bar.
+    h.mount(confirm_detail(stage1, "m-short", model={**stage1["model"], "prose": [], "visual_styles": [],
+                                                      "template": {"featured": []}}))
+    page.wait_for_selector("[data-ppt-master-dsh-stage='1']")
     c.ok(page.get_attribute(".ppt-master-dsh-footer", "data-under") == "0", "short content: no edge under the bar")
     long_detail = preview_detail("m2", slides, failed=[], draft={"page": 1, "requests": [{"index": i % 3 + 1, "file": f"P0{i % 3 + 1}.svg", "text": f"改{i}"} for i in range(8)]})
     h.mount(long_detail)
@@ -906,7 +908,6 @@ def layout_checks(page, h: Harness, c: Checks, stage1: dict, stage2_view: dict, 
     for width, font, lang in ((688, 14, "zh"), (520, 22, "en"), (360, 14, "en")):
         page.evaluate("([w,f]) => {document.body.style.setProperty('--card',w+'px'); document.body.style.setProperty('--harness-fs',f+'px')}", [width, font])
         h.mount(confirm_detail(stage1, f"basis-{width}", lang=lang))
-        page.locator("[data-basis-edit]").click()
         card = page.locator(".ppt-master-dsh")
         c.ok(card.evaluate("n => n.scrollWidth <= n.clientWidth + 1"), f"foundation at {width}/{font}/{lang}: fits the card")
         cards = page.locator("[data-featured-key]:visible")

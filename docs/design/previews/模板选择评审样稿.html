@@ -69,6 +69,7 @@ footer .actions{display:flex;gap:6px;flex-wrap:wrap}.selection{min-width:0;flex:
 .modes button,.rail button[data-position]{border-color:transparent;background:transparent}
 .modes button[aria-pressed=true],.rail button[aria-pressed=true]{background:var(--paper);border-color:var(--line);font-weight:600}
 .rail{flex-wrap:wrap;gap:4px}
+.brief-field{display:grid;gap:5px;margin:10px 16px}.brief-field textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px}.note.inline{padding:4px 16px 10px}.brief-mode{margin:14px 16px 6px;font-size:16px}.brief-mode small{margin-left:8px}
 </style>
 <main id="app" aria-label="PPT Master 模板选择评审样稿"></main>
 <script>
@@ -400,7 +401,7 @@ function summary(selection, fallback = '自由设计') {
   return Object.values(selection).map(item => escapeText(item.label)).join(' · ') || fallback;
 }
 function footer(label, selection, actions) {
-  return '<footer><div class="selection" role="status"><small>'+label+'</small><b>'+summary(selection,label==='待应用'?'尚未选择模板':'跟随方案')+'</b></div><div class="actions">'+actions+'</div></footer>';
+  return '<footer><div class="selection" role="status"><small>'+label+'</small><b>'+summary(selection,label==='待应用'?'尚未选择模板':'自由设计')+'</b></div><div class="actions">'+actions+'</div></footer>';
 }
 let quick = [], detailOrigin = 'catalog', detailTrigger;
 function refreshQuick() {
@@ -434,17 +435,23 @@ function paintFan() {
   byId('pick').textContent=old===item?'已选':visual?'采用此风格':'选用此模板';
   app.querySelectorAll('[data-position]').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===active)));
 }
+const fields={core:'现在为方案 B 增加投入能守住发布时间',audience:'公司管理层',intent:'决定是否增加投入'};
+function field(key,label) {
+  return '<label class="brief-field">'+label+'<textarea data-field="'+key+'" rows="2">'+escapeText(fields[key])+'</textarea></label>';
+}
 function home() {
   screen='home';
   const visual=mode==='visual';
-  app.innerHTML='<header><h1>选择模板</h1><button class="link" data-action="'+(visual?'more':'all')+'">'+(visual?'全部风格（'+styles.length:'浏览全部模板（'+catalog.length)+'）</button></header>'+
-    '<div class="modes"><button data-action="visual" aria-pressed="'+visual+'">整稿视觉风格</button><button data-action="projects" aria-pressed="'+!visual+'">项目模板</button></div>'+
+  app.innerHTML='<header><h1>这份稿要达成什么目标？</h1></header>'+field('core','核心信息 / 决策请求 / 行动')+
+    '<h2 class="brief-mode">设计选择 <small>'+summary(draftChoices(),'自由设计')+'</small></h2><div class="modes"><button class="link" data-action="'+(visual?'more':'all')+'">'+(visual?'全部风格（'+styles.length:'浏览全部模板（'+catalog.length)+'）</button></div>'+
+    '<div class="modes"><button data-action="visual" aria-pressed="'+visual+'">风格样张</button><button data-action="projects" aria-pressed="'+!visual+'">项目模板</button></div>'+
+    '<p class="note inline">'+(visual?'样张用于选择视觉偏好。也可以跳过，在下一轮比较完整设计方案。':'复用已有品牌、版式或整套稿。选用后才加入需求。')+'</p>'+
     '<section class="stage"><div class="fan" role="group" aria-label="选择模板">'+quick.map((item,i)=>'<button class="art" data-art="'+i+'" aria-label="'+escapeText(item.label)+'"><img alt="" src="'+escapeText(visual?sampleSrc(item.id):item.cover)+'"></button>').join('')+'</div>'+
     (visual?'<div class="rail">'+quick.map((item,i)=>'<button data-position="'+i+'">'+item.label+'</button>').join('')+'<span hidden id="position"></span></div>':'<div class="rail"><button aria-label="上一个模板" data-action="previousCover">‹</button><span id="position"></span><button aria-label="下一个模板" data-action="nextCover">›</button></div>')+'</section>'+
     '<div class="info"><div id="explain" aria-live="polite"></div><div class="actions"><button class="primary" id="pick" data-action="pick"></button><button data-action="inspect">'+(visual?'放大样张':'查看详情')+'</button></div></div>'+
     (visual && styleId?'<section class="free"><button data-action="automatic">跟随方案</button></section>':'')+
     (!visual && Object.keys(saved).length?'<section class="free"><p>采用后将移除草稿中的 '+Object.keys(saved).length+' 个模板。</p><button data-action="free">移除项目模板</button></section>':'')+
-    footer('当前需求草稿',draftChoices(),'<button data-action="brief">返回需求</button>');
+    field('audience','受众')+field('intent','沟通意图')+footer('当前需求草稿',draftChoices(),'<button class="primary" data-action="brief">确认需求</button>');
   paintFan();
 }
 function openCatalog(kind) {
@@ -597,7 +604,7 @@ function inspectCurrent(){
 }
 function brief(){
   screen='brief';
-  app.innerHTML='<header><h1>需求与模板</h1></header><section class="block"><h2>设计选择</h2><p class="note">'+summary(draftChoices(),'跟随方案')+'</p><button data-action="visual">选择模板</button></section>';
+  app.innerHTML='<header><h1>已确认需求（评审演示）</h1></header><section class="block"><h2>设计选择</h2><p class="note">'+summary(draftChoices(),'自由设计')+'</p><button data-action="toFan">返回需求</button></section>';
   app.querySelector('button').focus();
 }
 function moveCover(index,focus=false){active=(index+quick.length)%quick.length;paintFan();if(focus)app.querySelector('.art[aria-current=true]').focus();}
@@ -608,33 +615,33 @@ app.addEventListener('click',event=>{
   if(button.dataset.position!==undefined){moveCover(Number(button.dataset.position));return;}
   if(art!==undefined){Number(art)===active?inspectCurrent():moveCover(Number(art),true);return;}
   if(item!==undefined){showItem(catalog[Number(item)]);return;}
-  if(remove){delete saved[remove];brief();return;}
+  if(remove){delete saved[remove];home();return;}
   switch(action){
     case 'more':allStyles();break;
     case 'toFan':home();app.querySelector('.art[aria-current=true]').focus();break;
-    case 'automatic':styleId='';brief();break;
+    case 'automatic':styleId='';visualFan();break;
     case 'visual':visualFan();break;
     case 'projects':mode='projects';refreshQuick();home();break;
     case 'all':openCatalog('all');break;
     case 'previousCover':moveCover(active-1);break;
     case 'nextCover':moveCover(active+1);break;
     case 'inspect':inspectCurrent();break;
-    case 'pick':if(mode==='visual'){styleId=quick[active].id;brief();break;}saved[quick[active].kind]=quick[active];home();app.querySelector('[data-action=inspect]').focus();break;
-    case 'free':saved={};brief();break;
+    case 'pick':if(mode==='visual'){styleId=quick[active].id;home();break;}saved[quick[active].kind]=quick[active];home();app.querySelector('[data-action=inspect]').focus();break;
+    case 'free':saved={};visualFan();break;
     case 'prev':case 'next':page+=action==='next'?1:-1;drawResults();byId('heading').focus();break;
     case 'clear':query='';filter='all';page=0;drawCatalog();byId('search').focus();break;
     case 'results':returnToResults();break;
     case 'choose':(detailOrigin==='home'?saved:pending)[inspecting.kind]=inspecting;returnToResults();break;
-    case 'apply':saved={...pending};brief();break;
+    case 'apply':saved={...pending};refreshQuick();home();break;
     case 'brief':brief();break;
     case 'cancel':(galleryTrigger==='library'?brief:home)();app.querySelector('[data-action="'+galleryTrigger+'"]').focus();break;
     case 'home':refreshQuick();home();app.querySelector('.art[aria-current=true]').focus();break;
   }
 });
 app.addEventListener('change',e=>{if(e.target.id==='filter'){filter=e.target.value;page=0;drawResults();}});
-app.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;page=0;drawResults();}});
+app.addEventListener('input',e=>{if(e.target.dataset.field)fields[e.target.dataset.field]=e.target.value;if(e.target.id==='search'){query=e.target.value;page=0;drawResults();}});
 app.addEventListener('keydown',e=>{
-  if(e.key==='Escape' && ['styles','sample','home'].includes(screen)){screen==='home'?brief():home();return;}
+  if(e.key==='Escape' && ['styles','sample'].includes(screen)){home();return;}
   if(e.target.closest('.fan,.rail') && ['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){
     e.preventDefault();moveCover(e.key==='Home'?0:e.key==='End'?quick.length-1:active+(e.key==='ArrowRight'?1:-1),true);
   }else if(e.key==='Escape' && screen==='detail'){e.preventDefault();returnToResults();}

@@ -3,7 +3,7 @@ import { Button } from "./ui.jsx";
 import { format, kindName } from "./i18n.js";
 import { kindOfKey } from "./Gallery.jsx";
 
-export function BasisGallery({ items, focusActive, activeKey, setActive, template, styleMode, selectedStyle, onClearStyle, busy, t, onSelect, onDetails, onUseFree }) {
+export function BasisGallery({ items, focusActive, activeKey, setActive, template, styleMode, selectedStyle, onClearStyle, busy, t, onSelect, onDetails }) {
   const centerButton = React.useRef(null);
   const keys = template?.selection_keys || [];
   const index = Math.max(0, items.findIndex(item => item.key === activeKey));
@@ -72,9 +72,6 @@ export function BasisGallery({ items, focusActive, activeKey, setActive, templat
         </div>
       </div>
     </> : <p className="ppt-master-dsh-hint">{t.emptyFeatured}</p>}
-    {styleMode ? selectedStyle && <Button small disabled={busy} onClick={onClearStyle}>{t.followDirection}</Button> : keys.length > 0 && <div className="ppt-master-dsh-free">
-      <div><p>{format(t.freeReplaces, { count: keys.length })}</p></div>
-      <Button disabled={busy} data-use-free data-ppt-master-dsh-focus={focusActive && !active ? "" : undefined} onClick={onUseFree}>{t.clearProjects}</Button>
-    </div>}
+    {styleMode && selectedStyle && <Button small disabled={busy} onClick={onClearStyle}>{t.followDirection}</Button>}
   </section>;
 }

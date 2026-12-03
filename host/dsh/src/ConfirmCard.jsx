@@ -70,16 +70,24 @@ export function ConfirmCard({ detail, pending, question }) {
   const featured = model.template?.featured || [];
   const openQuick = detail.focus?.startsWith("quick-open:");
   const returnKey = openQuick ? detail.focus.slice(11) : detail.focus?.startsWith("quick:") ? detail.focus.slice(6) : null;
-  const [basis, setBasis] = React.useState(returnKey);
-  const inBasis = basis !== null;
+  const [basis, setBasis] = React.useState(() => {
+    if (returnKey !== null) return returnKey;
+    const projectKey = draft.template?.selection_keys?.[0];
+    const firstStyle = model.visual_styles?.find(item => item.id === draft.preferred_visual_style)
+      || model.visual_styles?.find(item => item.id === quickStyleIds[0]) || model.visual_styles?.[0];
+    if (!firstStyle || (draft.template?.mode === "templates" && (!projectKey || featured.some(item => item.key === projectKey)))) {
+      return projectKey || featured[0]?.key || "";
+    }
+    return "visual:" + firstStyle.id;
+  });
   const styleMode = basis?.startsWith("visual:") || false;
   const [styleList, setStyleList] = React.useState(false);
   const styles = React.useMemo(() => (model.visual_styles || []).map(item => ({
     ...item, key: "visual:" + item.id, summary: item.desc,
   })), [model.visual_styles]);
   const featuredStyles = quickStyleIds.map(id => styles.find(item => item.id === id)).filter(Boolean);
-  const [extraStyleId, setExtraStyleId] = React.useState("");
-  const extraStyle = styles.find(item => item.id === extraStyleId);
+  const [extraStyleId, setExtraStyleId] = React.useState(draft.preferred_visual_style || "");
+  const extraStyle = styles.find(item => item.id === extraStyleId) || (!featuredStyles.length && styles[0]);
   if (extraStyle && !featuredStyles.includes(extraStyle)) featuredStyles.push(extraStyle);
   const [preview, setPreview] = React.useState(null);
   const shell = React.useRef(null);
@@ -88,11 +96,6 @@ export function ConfirmCard({ detail, pending, question }) {
   const totalTemplates = Object.values(model.template?.counts || {}).reduce((a, b) => a + b, 0)
     + (model.template?.explicit?.length || 0);
   const focusInCard = selector => focusSoon(() => shell.current?.querySelector(selector));
-  function closeBasis() {
-    setStyleList(false);
-    setBasis(null);
-    focusInCard("[data-basis-edit]");
-  }
   function openStyles() {
     setExtraStyleId(draft.preferred_visual_style || "");
     setStyleList(false);
@@ -111,7 +114,7 @@ export function ConfirmCard({ detail, pending, question }) {
   function applyStyle(id) {
     update({ preferred_visual_style: id });
     setPreview(null);
-    closeBasis();
+    setStyleList(false);
   }
   function showPreview(item) {
     listPosition.current = { top: shell.current.scrollTop, trigger: document.activeElement, key: item.key };
@@ -168,6 +171,7 @@ export function ConfirmCard({ detail, pending, question }) {
     const kind = item.kind || kindOfKey(item.key);
     const label = item.label || item.id || kind;
     const kept = (draft.template.selection_keys || []).filter((existing) => kindOfKey(existing) !== kind);
+    setInvalid(null);
     update({
       template: {
         ...draft.template,
@@ -287,7 +291,7 @@ export function ConfirmCard({ detail, pending, question }) {
         ? [model.visual_styles.find(item => item.id === draft.visual_style_override)?.label || model.directions.candidates[draft.direction]?.name,
           draft.page_count, draft.image_usage.includes("ai") && draft.ai_requirement === "required"
             ? t.requiredAi + " × " + draft.required_assets.length : ""].filter(Boolean).join(" · ")
-        : [briefStyle?.label, edited.length ? format(t.editedCount, { count: edited.length }) : t.recommendKept].filter(Boolean).join(" · "),
+        : [briefStyle?.label, ...selectionKeys.map(k => draft.template?.labels?.[k] || k.split(":").at(-1)), edited.length ? format(t.editedCount, { count: edited.length }) : t.recommendKept].filter(Boolean).join(" · "),
       statusId: "pptmdsh-confirm-status",
       label: t.settingsLabel,
       actions: [leave, saveLater, primary],
@@ -295,7 +299,7 @@ export function ConfirmCard({ detail, pending, question }) {
 
   const browse = kind => navigate({
     action: "catalog", kind, offset: 0, query: "",
-    origin: inBasis ? `quick:${basis}` : "template:all",
+    origin: `quick:${basis}`,
   });
   const allTemplates = <Button className="ppt-master-dsh-link" disabled={busy} onClick={() => browse("all")}
     data-ppt-master-dsh-focus={(detail.focus === "template:all" || detail.focus?.startsWith("quick:")) ? "" : undefined}>
@@ -308,27 +312,16 @@ export function ConfirmCard({ detail, pending, question }) {
   const styleCatalog = <Button className="ppt-master-dsh-link" data-all-styles disabled={busy} onClick={switchList}>
     {styleList ? t.back : t.allStyles + " (" + styles.length + ")"}
   </Button>;
-  const draftNames = [briefStyle?.label, ...selectionKeys.map(k => draft.template.labels?.[k] || k.split(":").at(-1))].filter(Boolean);
-  let bar = formBar;
-  if (inBasis && !detail.panel && !preview) {
-    bar = {
-      label: t.currentDraft,
-      status: <><small>{t.currentDraft}</small>{draftNames.join(" · ") || t.followDirection}</>,
-      actions: <Button onClick={closeBasis} disabled={busy}>{t.backBrief}</Button>,
-    };
-  } else if (preview) {
-    bar = null;
-  }
+  let bar = preview || styleList ? null : formBar;
   if (busyAction === "navigate" && bar) bar = { ...bar, status: t.opening };
 
   function escape(event) {
-    if (event.key !== "Escape" || event.nativeEvent.isComposing || busy || (!inBasis && !detail.panel)) return;
+    if (event.key !== "Escape" || event.nativeEvent.isComposing || busy || (!preview && !styleList && !detail.panel)) return;
     event.preventDefault();
     event.stopPropagation();
     if (preview) closePreview();
     else if (detail.panel) navigate({ action: "back", restore: true });
     else if (styleList) switchList();
-    else closeBasis();
   }
 
   const errorNode = nearAction || failure ? (
@@ -360,14 +353,14 @@ export function ConfirmCard({ detail, pending, question }) {
       detail={detail}
       view="confirm"
       cardRef={shell} onKeyDown={escape}
-      kicker={inBasis || detail.panel ? null : kicker}
-      title={preview ? (styleMode ? t.styleSample : t.previewTemplate) : detail.panel ? t.basisTitle : styleList ? t.allStyles : inBasis ? t.catalogTitle : title}
-      meta={inBasis || detail.panel ? null : detail.projectName}
-      headerExtra={preview ? <Button onClick={closePreview}>{inBasis ? t.back : t.backResults}</Button> : inBasis && !detail.panel ? (styleMode ? styleCatalog : allTemplates) : null}
+      kicker={preview || styleList || detail.panel ? null : kicker}
+      title={preview ? (styleMode && !detail.panel ? t.styleSample : t.previewTemplate) : detail.panel ? t.basisTitle : styleList ? t.allStyles : title}
+      meta={preview || styleList || detail.panel ? null : detail.projectName}
+      headerExtra={preview ? <Button onClick={closePreview}>{detail.panel ? t.backResults : t.back}</Button> : styleList ? styleCatalog : null}
       error={errorNode}
       bar={bar}
     >
-      {!inBasis && !detail.panel && restoredBanner}
+      {!preview && !styleList && !detail.panel && restoredBanner}
       {detail.projectionOk === false ? (
         <Notice tone="warn">
           <p>{t.projectionBroken}</p>
@@ -375,11 +368,7 @@ export function ConfirmCard({ detail, pending, question }) {
         </Notice>
       ) : null}
 
-      {inBasis && !preview && !styleList && !detail.panel && styles.length > 0 && <div className="ppt-master-dsh-picker-modes" role="group" aria-label={t.catalogTitle}>
-        <Button small pressed={styleMode} disabled={busy} onClick={openStyles}>{t.deckStyle}</Button>
-        <Button small data-project-mode pressed={!styleMode} disabled={busy} onClick={openProjects}>{t.basisTitle}</Button>
-      </div>}
-      {preview && styleMode ? <section className="ppt-master-dsh-detail">
+      {preview && styleMode && !detail.panel ? <section className="ppt-master-dsh-detail">
         {preview.cover && <img src={preview.cover} alt={preview.label}/>}
         <h3>{preview.label}</h3><p>{preview.desc}</p>
         <Button primary disabled={busy || draft.preferred_visual_style === preview.id} onClick={() => applyStyle(preview.id)}>
@@ -394,23 +383,29 @@ export function ConfirmCard({ detail, pending, question }) {
       </div> : detail.panel || preview ? (
         <Gallery detail={detail} t={t} draft={draft} busy={busy} onSelect={selectTemplate} onNavigate={navigate}
           preview={preview} showPreview={showPreview} closePreview={closePreview} />
-      ) : inBasis ? (
-        <BasisGallery t={t} focusActive={openQuick} items={styleMode ? featuredStyles : featured} styleMode={styleMode} selectedStyle={draft.preferred_visual_style}
-          onClearStyle={() => applyStyle("")} activeKey={basis} setActive={setBasis} template={draft.template}
-          busy={busy} onSelect={styleMode ? item => applyStyle(item.id) : selectTemplate} onDetails={showPreview} onUseFree={() => {
-            update({ template: { ...draft.template, mode: "free_design", selection_keys: [], labels: {} } });
-            closeBasis();
-          }} />
       ) : isStage1 ? (
-        <Stage1
-          model={model} labels={labels} t={t} draft={draft} busy={busy} update={update}
-          invalid={invalid || templateError}
-          focusKind={String(detail.focus || "").startsWith("template:") ? detail.focus.slice("template:".length) : null}
-          templateRef={templateRef}
-          briefStyle={briefStyle} onEdit={styles.length ? openStyles : openProjects}
-          onSelectTemplate={selectTemplate}
-          onClearKind={clearTemplateKind}
-        />
+        <Stage1 model={model} labels={labels} t={t} draft={draft} busy={busy} update={update}
+          invalid={invalid || templateError} templateRef={templateRef} briefStyle={briefStyle}
+          onSelectTemplate={selectTemplate} onClearKind={clearTemplateKind}
+          useFree={() => {
+            update({ template: { ...draft.template, mode: "free_design", selection_keys: [], labels: {} } });
+            setInvalid(null);
+            if (styles.length) openStyles();
+          }}>
+          <div className="ppt-master-dsh-row-between">
+            <div className="ppt-master-dsh-picker-modes" role="group" aria-label={t.designChoice}>
+              {styles.length > 0 && <Button small pressed={styleMode} disabled={busy} onClick={openStyles}>{t.styleSample}</Button>}
+              <Button small data-project-mode pressed={!styleMode} disabled={busy} onClick={openProjects}
+                data-ppt-master-dsh-focus={detail.focus?.startsWith("template:") ? "" : undefined}>{t.basisTitle}</Button>
+            </div>
+            {styleMode ? styleCatalog : allTemplates}
+          </div>
+          <p className="ppt-master-dsh-mode-help">{styleMode ? t.styleHelp : t.workspaceHelp}</p>
+          <BasisGallery t={t} focusActive={openQuick} items={styleMode ? featuredStyles : featured}
+            styleMode={styleMode} selectedStyle={draft.preferred_visual_style} onClearStyle={() => applyStyle("")}
+            activeKey={basis} setActive={setBasis} template={draft.template} busy={busy}
+            onSelect={styleMode ? item => applyStyle(item.id) : selectTemplate} onDetails={showPreview}/>
+        </Stage1>
       ) : (
         <Stage2 model={model} labels={labels} t={t} draft={draft} busy={busy} update={update} />
       )}
@@ -418,7 +413,7 @@ export function ConfirmCard({ detail, pending, question }) {
   );
 }
 
-function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, templateRef, briefStyle, onEdit, onSelectTemplate, onClearKind }) {
+function Stage1({ model, labels, t, draft, busy, update, invalid, templateRef, briefStyle, useFree, onSelectTemplate, onClearKind, children }) {
   const template = draft.template || { mode: "free_design", selection_keys: [], labels: {} };
   const explicit = model.template?.explicit || [];
   const selectedKeys = template.selection_keys || [];
@@ -427,8 +422,8 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, tem
   const name = (kind) => kindName(t, kind);
   const core = (model.prose || []).filter((field) => STAGE1_CORE.includes(field.key));
   const extra = (model.prose || []).filter((field) => !STAGE1_CORE.includes(field.key));
-  const summary = [briefStyle?.label, usesTemplates && (selectedKeys.length
-    ? format(t.templateSelectedSummary, { count: selectedKeys.length }) : t.noSelection)].filter(Boolean).join(" · ") || t.followDirection;
+  const summary = [usesTemplates ? (selectedKeys.length ? format(t.templateSelectedSummary, { count: selectedKeys.length }) : t.chooseWorkspace)
+    : t.freeBasis, briefStyle?.label].filter(Boolean).join(" · ");
   const proseField = (field) => (
     <TextField
       key={field.key}
@@ -446,6 +441,7 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, tem
 
   return (
     <>
+      {core.filter(field => field.key === "core_message").map(proseField)}
       <section className="ppt-master-dsh-sec" ref={templateRef} data-ppt-master-dsh-template aria-labelledby="pptmdsh-template-title">
         <h3 className="ppt-master-dsh-sec-title" id="pptmdsh-template-title">
           {t.designChoice}
@@ -457,10 +453,10 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, tem
             <p data-ppt-master-dsh-focus tabIndex={-1}>{invalid}</p>
           </Notice>
         ) : null}
-        <div className="ppt-master-dsh-row">
-          <Button onClick={onEdit} disabled={busy} data-basis-edit
-            data-ppt-master-dsh-focus={focusKind ? "" : undefined}>{t.catalogTitle}</Button>
-        </div>
+        {usesTemplates && <div className="ppt-master-dsh-row">
+          <Button small disabled={busy} data-use-free onClick={useFree}>{t.useFree}</Button>
+          {selectedKeys.length > 0 && <small>{format(t.freeReplaces, { count: selectedKeys.length })}</small>}
+        </div>}
         {selectedKeys.map(key => <div className="ppt-master-dsh-row-between ppt-master-dsh-picked" key={key}
           data-ppt-master-dsh-selected-kind={kindOfKey(key)}>
           <span>{name(kindOfKey(key))} · <strong>{template.labels?.[key] || key.split(":").at(-1)}</strong></span>
@@ -479,10 +475,11 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, tem
             onChange={checked => checked ? onSelectTemplate(item) : onClearKind(item.kind)}
           />)}
         </>}
+        {children}
       </section>
 
       <Section title={t.goalSection}>
-        {core.map(proseField)}
+        {core.filter(field => field.key !== "core_message").map(proseField)}
       </Section>
 
       <Section collapsible summary={t.moreSettings} hint={t.moreSettingsHint}>
