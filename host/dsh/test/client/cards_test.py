@@ -301,18 +301,24 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
     page.fill(f"#ppt-master-dsh-prose-{core['key']}", "先做试点再推广")
     c.ok("已修改 1 项" in page.locator(".ppt-master-dsh-bar-status").inner_text(), "the bar counts the edits")
     page.get_by_role("button", name="更改设计基础").click()
-    directions = page.get_by_role("radiogroup", name="选择设计基础")
-    directions.get_by_role("radio", name="自由设计").focus()
+    featured = stage1["model"]["template"]["featured"]
+    center = page.locator("[data-center=true]")
+    center.focus()
     page.keyboard.press("End")
-    c.ok(directions.get_by_role("radio", name="整套模板").is_checked(), "keyboard browsing moves to the deck basis")
+    c.ok(center.get_attribute("data-featured-key") == featured[-1]["key"], "keyboard browsing centers the actual candidate")
     c.ok("自由设计" in page.locator(".ppt-master-dsh-bar-status").inner_text(), "browsing leaves the draft unchanged")
+    page.locator("[data-featured-details]").click()
+    c.ok(page.locator(".ppt-master-dsh-detail h3").inner_text() == featured[-1]["label"], "details match the centered template")
     page.keyboard.press("Escape")
-    c.ok(focused(page, "a.hasAttribute('data-basis-edit')", "back in brief"), "leaving the fan restores focus")
+    c.ok(focused(page, "a.hasAttribute('data-featured-details')", "back to details"), "closing the preview restores focus")
+    page.get_by_role("button", name="选用此模板", exact=True).click()
+    c.ok(featured[-1]["label"] in page.locator(".ppt-master-dsh-bar-status").inner_text(), "quick selection updates the draft")
+    page.locator("[data-use-free]").click()
+    c.ok(focused(page, "a.hasAttribute('data-basis-edit')", "back in brief"), "free design returns to the brief")
     page.locator("[data-basis-edit]").click()
-    directions.get_by_role("radio", name="整套模板").click()
-    page.locator("[data-basis-browse]").click()
+    page.get_by_role("button", name=re.compile("全部模板")).click()
     sent = h.answers()
-    c.ok(sent[0]["action"] == "catalog" and sent[0]["kind"] == "deck" and sent[0]["offset"] == 0, "asks for a gallery page")
+    c.ok(sent[0]["action"] == "catalog" and sent[0]["kind"] == "all" and sent[0]["offset"] == 0, "opens the whole catalog")
     c.ok(sent[0]["draft"]["prose"][core["key"]] == "先做试点再推广", "the draft travels with the request")
     draft = sent[0]["draft"]
 
@@ -436,6 +442,20 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
     c.ok("must be a string" in page.locator("[data-ppt-master-dsh-error]").inner_text(), "any other refusal lands next to the action")
     h.mount(confirm_detail(stage1, "s1m", projectionOk=False, projectionError="legacy"))
     c.ok(page.locator(".ppt-master-dsh-bar .ppt-master-dsh-btn-primary").is_disabled(), "a legacy recommendation cannot submit")
+
+    quick_model = {**stage1["model"], "template": {**stage1["model"]["template"], "featured": [
+        panel_item, {**new_brand, "cover": None},
+    ]}}
+    h.mount(confirm_detail(stage1, "s1-short", model=quick_model, focus="quick-open:" + new_brand["key"], draft=with_brand))
+    c.ok(page.locator("[data-featured-key]").count() == 2 and
+         "暂无封面" in page.locator("[data-center=true]").inner_text(), "two actual candidates, with an honest missing-cover state")
+    c.ok("Original brand" in page.locator(".ppt-master-dsh-basis-info").inner_text(), "quick pick identifies the replaced brand")
+    page.get_by_role("button", name="选用此模板", exact=True).click()
+    c.ok("中国电信" in page.locator(".ppt-master-dsh-bar-status").inner_text(), "quick replacement keeps the other category")
+    page.keyboard.press("Escape")
+    h.mount(confirm_detail(stage1, "s1-none", model={**quick_model, "template": {**quick_model["template"], "featured": []}}, focus="quick-open:"))
+    c.ok(page.locator("[data-featured-key]").count() == 0 and page.locator("[data-use-free]").is_visible(),
+         "empty catalog keeps the independent free-design action")
 
 
 def stage2_checks(page, h: Harness, c: Checks, stage2_view: dict) -> None:
@@ -851,9 +871,9 @@ def layout_checks(page, h: Harness, c: Checks, stage1: dict, stage2_view: dict, 
         page.locator("[data-basis-edit]").click()
         card = page.locator(".ppt-master-dsh")
         c.ok(card.evaluate("n => n.scrollWidth <= n.clientWidth + 1"), f"foundation at {width}/{font}/{lang}: fits the card")
-        posters = page.locator(".ppt-master-dsh-fan img:visible")
-        c.ok(posters.count() == (1 if width == 360 else 5), f"{width}: responsive poster count")
-        c.ok(page.get_by_role("radio").count() == 5, f"{width}: all five directions remain available")
+        cards = page.locator("[data-featured-key]:visible")
+        c.ok(cards.count() == (1 if width == 360 else len(stage1["model"]["template"]["featured"])), f"{width}: responsive candidate count")
+        c.ok(page.locator("[data-use-free]").is_visible(), f"{width}: free design is independently accessible")
     page.evaluate("document.body.style.removeProperty('--harness-fs')")
     for width in (360, 520, 720):
         page.evaluate("w => document.body.style.setProperty('--card', w + 'px')", width)

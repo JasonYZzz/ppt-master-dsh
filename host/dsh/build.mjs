@@ -20,7 +20,6 @@ await build({
   entryPoints: [path.join(root, "src", "index.js")],
   outfile: path.join(root, "client.js"),
   bundle: true,
-  loader: { ".webp": "dataurl" },
   format: "cjs",
   platform: "browser",
   target: "es2020",

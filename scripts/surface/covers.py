@@ -7,10 +7,9 @@ of the Stage-1 catalog with small inline covers, so a host card can show a
 visual gallery without serving files.
 
 Cover sources, in order:
-    1. A cover library laid out like the team library
+    1. The workspace's own ``exports/*_cover.webp``.
+    2. A cover library laid out like the team library
        ``<root>/<kind>/<id>/cover.webp``, from ``PPT_MASTER_DSH_COVER_LIBRARY``.
-    2. The workspace's own ``exports/*_cover.webp`` (review evidence that
-       never takes part in any selection digest).
     3. Nothing: the card draws a placeholder tile.
 
 Usage:
@@ -28,6 +27,7 @@ import base64
 import io
 import os
 import sys
+from collections import deque
 from pathlib import Path
 from typing import Optional
 
@@ -98,9 +98,61 @@ def cover_data_url(path: Path, *, max_width: int = COVER_WIDTH) -> Optional[str]
     return 'data:image/jpeg;base64,' + base64.b64encode(buffer.getvalue()).decode('ascii')
 
 
-def cover_for(kind: str, template_id: str, workspace_root: Path) -> Optional[str]:
-    path = _library_cover(kind, template_id) or _workspace_cover(workspace_root)
-    return cover_data_url(path) if path is not None else None
+def _card_item(item: dict, builtin_keys: set[str]) -> dict:
+    key = item['key']
+    kind = item['kind']
+    template_id = item.get('id') or ''
+    workspace = Path(item['workspace_root']) if item.get('workspace_root') else None
+    path = _workspace_cover(workspace) if workspace else None
+    # Explicit and same-ID local workspaces must never borrow another template's cover.
+    if template_id and (key in builtin_keys or f'library:{kind}:{template_id}' not in builtin_keys):
+        path = path or _library_cover(kind, template_id)
+    return {
+        'key': key, 'kind': kind, 'id': template_id or item.get('label', ''),
+        'label': item.get('label') or template_id, 'summary': item.get('summary') or '',
+        'source': item.get('source') or 'library',
+        'cover': cover_data_url(path) if path else None,
+    }
+
+
+def featured(options: dict, selected_keys=()) -> list[dict]:
+    """At most five actual candidates, including selected and explicitly specified roots."""
+    library = options.get('library', {})
+    groups = {kind: list(library.get(kind, [])) for kind in ('deck', 'style', 'layout', 'brand')}
+    catalog = {item['key']: item for group in groups.values() for item in group}
+    builtin = {key for key in catalog if not key.startswith('library:local:')}
+    catalog.update((item['key'], item) for item in options.get('explicit', []))
+    requested = options.get('specified_keys', [item['key'] for item in options.get('explicit', [])])
+    result = []
+    seen = set()
+    counts = dict.fromkeys(groups, 0)
+    for key in [*selected_keys, *requested]:
+        if key in catalog and key not in seen:
+            result.append(_card_item(catalog[key], builtin))
+            seen.add(key)
+            counts[catalog[key]['kind']] += 1
+            if len(result) == 5:
+                return result
+
+    # Fill evenly across kinds, preferring local library entries and usable images.
+    remaining = {kind: deque(sorted((i for i in group if i['key'] not in seen),
+                                    key=lambda i: not i['key'].startswith('library:local:')))
+                 for kind, group in groups.items()}
+    missing = []
+    while len(result) < 5 and any(remaining.values()):
+        kind = min((k for k in groups if remaining[k]), key=counts.get)
+        item = _card_item(remaining[kind].popleft(), builtin)
+        if item['cover']:
+            result.append(item)
+            counts[kind] += 1
+        else:
+            missing.append(item)
+    while len(result) < 5 and missing:
+        index = min(range(len(missing)), key=lambda i: counts[missing[i]['kind']])
+        item = missing.pop(index)
+        result.append(item)
+        counts[item['kind']] += 1
+    return result
 
 
 def _stage1_options(project_path: Path) -> tuple[dict, dict]:
@@ -127,15 +179,20 @@ def page(
     query: str = '',
     offset: int = 0,
     limit: int = DEFAULT_LIMIT,
+    selected_keys: tuple | list = (),
 ) -> dict:
     """Return one page of Stage-1 template candidates with inline covers."""
-    if kind not in KINDS + ('all', 'explicit'):
-        raise CommandError('bad_request', f'kind must be one of: {", ".join(KINDS + ("all", "explicit"))}')
+    if kind not in KINDS + ('all', 'explicit', 'featured'):
+        raise CommandError('bad_request', f'kind must be one of: {", ".join(KINDS + ("all", "explicit", "featured"))}')
     offset = max(0, int(offset or 0))
     limit = min(max(1, int(limit or DEFAULT_LIMIT)), MAX_LIMIT)
     query = (query or '').strip().casefold()
     project_path = Path(project_path).resolve()
-    options, _ = _stage1_options(project_path)
+    options, candidates = _stage1_options(project_path)
+    if kind == 'featured':
+        items = featured(options, selected_keys)
+        return {'kind': kind, 'query': '', 'offset': 0, 'limit': 5, 'total': len(items), 'items': items}
+    builtin = {key for key in candidates if key.startswith('library:') and not key.startswith('library:local:')}
 
     items: list[dict] = []
     if kind == 'explicit':
@@ -164,19 +221,5 @@ def page(
         'offset': offset,
         'limit': limit,
         'total': total,
-        'items': [
-            {
-                'key': str(item.get('key')),
-                'kind': str(item.get('kind')),
-                'id': str(item.get('id') or item.get('label') or ''),
-                'label': str(item.get('label') or item.get('id') or ''),
-                'summary': str(item.get('summary') or ''),
-                'source': str(item.get('source') or 'library'),
-                'cover': cover_for(
-                    str(item.get('kind')), str(item.get('id') or ''),
-                    Path(str(item.get('workspace_root'))),
-                ) if item.get('workspace_root') else None,
-            }
-            for item in window
-        ],
+        'items': [_card_item(item, builtin) for item in window],
     }

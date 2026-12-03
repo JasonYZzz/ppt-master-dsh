@@ -144,6 +144,21 @@ export async function runConfirm(deps, { project }) {
     }
     if (reply.draft && typeof reply.draft === "object") draft = reply.draft;
 
+    if (reply.action === "featured" && stage === 1) {
+      // A saved draft or a full-catalog pick can contain keys outside the initial five.
+      try {
+        const page = await bridge.invoke({ cmd: "catalog.covers", project, kind: "featured",
+          selected_keys: draft.template?.selection_keys || [] });
+        const template = { ...view.model.template, featured: page.items };
+        view = { ...view, model: { ...view.model, template } };
+        focus = `quick-open:${page.items[0]?.key || ""}`;
+      } catch (error) {
+        notice = error.message || String(error);
+        noticeKind = "catalog_failed";
+        focus = "error";
+      }
+      continue;
+    }
     if (reply.action === "catalog") {
       const request = {
         kind: String(reply.kind || "all"), query: String(reply.query || ""),
@@ -167,7 +182,7 @@ export async function runConfirm(deps, { project }) {
       if (reply.restore && panel?.entry) draft = { ...draft, template: panel.entry };
       // Coming back from the gallery lands on the template row the user left.
       focus = panel?.origin || "template:all";
-      if (!reply.restore && focus.startsWith("basis:")) focus = "template:edit";
+      if (!reply.restore && (focus.startsWith("quick:") || focus.startsWith("basis:"))) focus = "template:edit";
       panel = null;
       continue;
     }

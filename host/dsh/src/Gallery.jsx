@@ -25,14 +25,14 @@ export function Gallery({ detail, t, draft, busy, onSelect, onNavigate, preview,
   if (preview) {
     const old = selectedKeys.find(key => kindOfKey(key) === preview.kind && key !== preview.key);
     return <section className="ppt-master-dsh-detail">
-      {preview.cover && <img src={preview.cover} alt={format(t.coverAlt, { label: preview.label })} />}
+      {preview.cover ? <img src={preview.cover} alt={format(t.coverAlt, { label: preview.label })} /> : <p>{t.noCover}</p>}
       <p>{kindName(t, preview.kind)}</p><h3>{preview.label}</h3>
       {preview.summary && <p>{preview.summary}</p>}
       {old && <p>{format(t.previousTemplate, { name: draft.template.labels?.[old] || old.split(":").at(-1) })}</p>}
-      <Button primary disabled={busy} data-choose-template onClick={() => {
+      <Button primary disabled={busy || selectedKeys.includes(preview.key)} data-choose-template onClick={() => {
         onSelect(preview);
         closePreview();
-      }}>{t.chooseTemplate}</Button>
+      }}>{selectedKeys.includes(preview.key) ? t.selected : t.chooseTemplate}</Button>
     </section>;
   }
   return (

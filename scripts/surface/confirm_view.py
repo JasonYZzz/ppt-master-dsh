@@ -157,10 +157,7 @@ def _stage1_model(
         'mode': str(options.get('default_mode') or 'free_design'),
         'counts': {kind: len(library.get(kind) or []) for kind in TEMPLATE_KINDS},
         'explicit': explicit,
-        'featured': [dict(key=item['key'], label=item.get('label') or item['id'], kind=kind,
-                          cover=covers.cover_for(kind, item['id'], Path(item['workspace_root'])))
-                     for kind in TEMPLATE_KINDS for item in (library.get(kind) or [])[:1]
-                     if item.get('workspace_root')],
+        'featured': covers.featured(options, options.get('preselected_keys', [])),
         'preselected_keys': [str(k) for k in options.get('preselected_keys') or []],
     }
     return {

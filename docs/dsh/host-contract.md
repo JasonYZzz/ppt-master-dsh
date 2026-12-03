@@ -26,7 +26,7 @@ One JSON request on stdin (or as the first argument), one JSON line on stdout, d
 |---|---|---|
 | `confirm.view` | `project`, `lang?` | The active stage (`1` or `2`), its view model, and `draft`: the saved host draft for that stage, or `null` |
 | `confirm.submit` | `project`, `stage`, `selection`, `via?`, `evidence?`, `revision?`, `design_version?` | `result`, `template_selection`, `confirmation`, `next`; closes the confirm draft |
-| `catalog.covers` | `project`, `kind`, `query`, `offset`, `limit` | One page of Stage-1 candidates with inline covers |
+| `catalog.covers` | `project`, `kind`, `query`, `offset`, `limit`, optional `selected_keys` | Stage-1 candidates with inline covers |
 | `preview.slides` | `project`, `purpose?` | Slide parse states, required-image statuses, and saved review drafts. With `purpose: "final"` and slides present, starts a review and returns `revision` and `review_id` |
 | `preview.slide` | `project`, `names[]`, `max_dimension?`, `write?`, `cwd?` | A self-contained SVG per page |
 | `preview.approve` | `project`, `revision`, `receipt`, `pages`, `review_id` | Records approval for the reviewed project revision and full page list |
@@ -126,7 +126,7 @@ Unknown fields are refused. `generation_mode: "split"` or `refine_spec: true` fo
 
 ## Covers
 
-`catalog.covers` serves one page of the Stage-1 catalog. A cover is resolved from `PPT_MASTER_DSH_COVER_LIBRARY` (a root laid out `<kind>/<id>/cover.webp`), then from the workspace's own `exports/*_cover.webp`; otherwise the item carries `cover: null` and the card draws a placeholder. Covers are downscaled to 400 px wide JPEG data URLs. They never enter `options_sha256`.
+`catalog.covers` serves one page of the Stage-1 catalog. With `kind: featured`, the response contains up to five real candidates, prioritizing `selected_keys` and project-specified roots before filling across categories. The initial confirmation model carries the same preview data under `template.featured`. A cover is resolved from the workspace's own `exports/*_cover.webp`, then from the matching `PPT_MASTER_DSH_COVER_LIBRARY` entry (a root laid out `<kind>/<id>/cover.webp`); a local workspace sharing a built-in ID uses only its own cover. If a cover cannot be read, the item carries `cover: null` and the card draws a placeholder. Covers are downscaled to 400 px wide JPEG data URLs. They never enter `options_sha256`.
 
 ## Preview
 

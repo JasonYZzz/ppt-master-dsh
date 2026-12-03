@@ -276,6 +276,35 @@ class SurfaceCliTests(unittest.TestCase):
         self._refused({'cmd': 'catalog.covers', 'project': str(self.project), 'kind': 'nope'},
                       'bad_request')
 
+    def test_featured_resolves_selected_keys_from_the_same_catalog(self) -> None:
+        request = {'cmd': 'catalog.covers', 'project': str(self.project), 'kind': 'featured'}
+        key = 'library:brand:中汽研'
+        featured = self._ok({**request, 'selected_keys': [key, key, 'unknown']})['items']
+        self.assertEqual(len(featured), 5)
+        self.assertEqual(len({item['key'] for item in featured}), 5)
+        catalog = self._ok({**request, 'kind': 'brand', 'query': '中汽研'})['items']
+        self.assertEqual(featured[0], catalog[0])
+        self._refused({**request, 'selected_keys': 'invalid'}, 'bad_request')
+
+    def test_featured_local_and_explicit_covers_use_their_own_workspace(self) -> None:
+        from surface import covers
+        from unittest.mock import patch
+
+        builtin = {'key': 'library:style:a', 'kind': 'style', 'id': 'a', 'label': 'Built-in'}
+        local = {**builtin, 'key': 'library:local:style:a', 'workspace_root': str(self.root), 'label': 'Local'}
+        explicit = {'key': 'explicit:example:deck', 'kind': 'deck', 'label': 'Custom', 'source': 'explicit'}
+        options = {'library': {'style': [builtin, local]}, 'explicit': [explicit], 'specified_keys': [explicit['key']]}
+        library_cover = self.root / 'cache/style/a/cover.webp'
+        self._write(library_cover, 'library')
+        with patch.dict('os.environ', {covers.COVER_LIBRARY_ENV: str(self.root / 'cache')}), \
+                patch.object(covers, 'cover_data_url', side_effect=lambda path: path.read_text()):
+            items = covers.featured(options, [local['key'], explicit['key']])
+            self.assertEqual([(i['key'], i['cover']) for i in items],
+                             [(local['key'], None), (explicit['key'], None), (builtin['key'], 'library')])
+            self._write(self.root / 'exports/review_cover.webp', 'workspace')
+            self.assertEqual(covers.featured(options)[1]['cover'], 'workspace')
+        self.assertEqual(covers.featured({}), [])
+
     def test_catalog_needs_stage1(self) -> None:
         (self.confirm / 'recommendations.stage1.json').unlink()
         self._refused({'cmd': 'catalog.covers', 'project': str(self.project)}, 'not_ready')

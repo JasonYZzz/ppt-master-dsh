@@ -5,7 +5,7 @@ import { clearDraft, draftKey, readDraft, writeDraft } from "./draft.js";
 import { format, joinList, kindName, strings } from "./i18n.js";
 import { Button, CardShell, Choices, Check, Notice, Section, TextField, Toggle, focusSoon, useRoving } from "./ui.jsx";
 import { BasisGallery } from "./BasisGallery.jsx";
-import { Gallery, galleryBar, kindOfKey, KINDS } from "./Gallery.jsx";
+import { Gallery, galleryBar, kindOfKey } from "./Gallery.jsx";
 import { SamplePage } from "./SamplePage.jsx";
 
 import { ImageIntent, StyleStudio } from "./DesignStudio.jsx";
@@ -67,9 +67,11 @@ export function ConfirmCard({ detail, pending, question }) {
   const templateRef = React.useRef(null);
   const errorRef = React.useRef(null);
 
-  const [origin, originKind, originControl] = String(detail.focus || "").split(":");
-  const [basis, setBasis] = React.useState(() =>
-    origin === "basis" && ["free", ...KINDS].includes(originKind) ? originKind : null);
+  const featured = model.template?.featured || [];
+  const openQuick = detail.focus?.startsWith("quick-open:");
+  const returnKey = openQuick ? detail.focus.slice(11) : detail.focus?.startsWith("quick:") ? detail.focus.slice(6) : null;
+  const [basis, setBasis] = React.useState(returnKey);
+  const inBasis = basis !== null;
   const [preview, setPreview] = React.useState(null);
   const shell = React.useRef(null);
   const listPosition = React.useRef(null);
@@ -82,7 +84,7 @@ export function ConfirmCard({ detail, pending, question }) {
     focusInCard("[data-basis-edit]");
   }
   function showPreview(item) {
-    listPosition.current = { top: shell.current.scrollTop, key: item.key };
+    listPosition.current = { top: shell.current.scrollTop, trigger: document.activeElement, key: item.key };
     setPreview(item);
   }
   function closePreview() {
@@ -94,9 +96,11 @@ export function ConfirmCard({ detail, pending, question }) {
       card.scrollTop = 0;
       card.querySelector(".ppt-master-dsh-h h2")?.focus({ preventScroll: true });
     } else if (listPosition.current) {
-      const { top, key } = listPosition.current;
+      const { top, key, trigger } = listPosition.current;
       card.scrollTop = top;
-      card.querySelector(`[data-ppt-master-dsh-template="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+      const selector = detail.panel ? `[data-ppt-master-dsh-template="${CSS.escape(key)}"]`
+        : trigger?.hasAttribute("data-featured-details") ? "[data-featured-details]" : "[data-center=true]";
+      card.querySelector(selector)?.focus({ preventScroll: true });
       listPosition.current = null;
     }
   }, [preview]);
@@ -259,14 +263,14 @@ export function ConfirmCard({ detail, pending, question }) {
 
   const browse = kind => navigate({
     action: "catalog", kind, offset: 0, query: "",
-    origin: basis ? `basis:${basis}:${kind === "all" ? "all" : "browse"}` : "template:all",
+    origin: inBasis ? `quick:${basis}` : "template:all",
   });
   const allTemplates = <Button className="ppt-master-dsh-link" disabled={busy} onClick={() => browse("all")}
-    data-ppt-master-dsh-focus={["template:all", `basis:${basis}:all`].includes(detail.focus) ? "" : undefined}>
+    data-ppt-master-dsh-focus={(detail.focus === "template:all" || detail.focus?.startsWith("quick:")) ? "" : undefined}>
     {t.allTemplates} ({totalTemplates})
   </Button>;
   let bar = formBar;
-  if (basis && !detail.panel) {
+  if (inBasis && !detail.panel && !preview) {
     bar = {
       label: t.currentDraft,
       status: <><small>{t.currentDraft}</small>{selectionKeys.length
@@ -279,7 +283,7 @@ export function ConfirmCard({ detail, pending, question }) {
   if (busyAction === "navigate" && bar) bar = { ...bar, status: t.opening };
 
   function escape(event) {
-    if (event.key !== "Escape" || event.nativeEvent.isComposing || busy || (!basis && !detail.panel)) return;
+    if (event.key !== "Escape" || event.nativeEvent.isComposing || busy || (!inBasis && !detail.panel)) return;
     event.preventDefault();
     event.stopPropagation();
     if (preview) closePreview();
@@ -316,14 +320,14 @@ export function ConfirmCard({ detail, pending, question }) {
       detail={detail}
       view="confirm"
       cardRef={shell} onKeyDown={escape}
-      kicker={basis || detail.panel ? null : kicker}
-      title={preview ? t.previewTemplate : detail.panel ? t.catalogTitle : basis ? t.basisTitle : title}
-      meta={basis || detail.panel ? null : detail.projectName}
-      headerExtra={preview ? <Button onClick={closePreview}>{t.backResults}</Button> : basis && !detail.panel ? allTemplates : null}
+      kicker={inBasis || detail.panel ? null : kicker}
+      title={preview ? t.previewTemplate : detail.panel ? t.catalogTitle : inBasis ? t.catalogTitle : title}
+      meta={inBasis || detail.panel ? null : detail.projectName}
+      headerExtra={preview ? <Button onClick={closePreview}>{inBasis ? t.back : t.backResults}</Button> : inBasis && !detail.panel ? allTemplates : null}
       error={errorNode}
       bar={bar}
     >
-      {!basis && !detail.panel && restoredBanner}
+      {!inBasis && !detail.panel && restoredBanner}
       {detail.projectionOk === false ? (
         <Notice tone="warn">
           <p>{t.projectionBroken}</p>
@@ -331,12 +335,12 @@ export function ConfirmCard({ detail, pending, question }) {
         </Notice>
       ) : null}
 
-      {detail.panel ? (
+      {detail.panel || preview ? (
         <Gallery detail={detail} t={t} draft={draft} busy={busy} onSelect={selectTemplate} onNavigate={navigate}
           preview={preview} showPreview={showPreview} closePreview={closePreview} />
-      ) : basis ? (
-        <BasisGallery t={t} kind={basis} setKind={setBasis} counts={model.template?.counts} selectedCount={selectionKeys.length}
-          returnToBrowse={originControl === "browse"} busy={busy} onBrowse={browse} onUseFree={() => {
+      ) : inBasis ? (
+        <BasisGallery t={t} focusActive={openQuick} items={featured} activeKey={basis} setActive={setBasis} template={draft.template}
+          busy={busy} onSelect={selectTemplate} onDetails={showPreview} onUseFree={() => {
             update({ template: { ...draft.template, mode: "free_design", selection_keys: [], labels: {} } });
             closeBasis();
           }} />
@@ -347,9 +351,12 @@ export function ConfirmCard({ detail, pending, question }) {
           focusKind={String(detail.focus || "").startsWith("template:") ? detail.focus.slice("template:".length) : null}
           templateRef={templateRef}
           allTemplates={allTemplates} onEdit={() => {
-            const kind = kindOfKey(selectionKeys[0] || "");
-            setBasis(KINDS.includes(kind) ? kind : "free");
-            focusInCard(".ppt-master-dsh-rail [aria-checked=true]");
+            if (selectionKeys.some(k => !featured.some(item => item.key === k))) {
+              navigate({ action: "featured" });
+              return;
+            }
+            setBasis(selectionKeys[0] || featured[0]?.key || "");
+            focusInCard(featured.length ? ".ppt-master-dsh-fan [data-center=true]" : "[data-use-free]");
           }}
           onSelectTemplate={selectTemplate}
           onClearKind={clearTemplateKind}

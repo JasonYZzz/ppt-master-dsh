@@ -172,20 +172,23 @@ border:1px solid var(--line);border-radius:var(--radius-in);background:var(--bg)
 .ppt-master-dsh-ph{background:var(--hover);display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:600}
 .ppt-master-dsh-file{display:block;font-size:var(--fs);overflow-wrap:anywhere}
 
-/* Direction artwork stays in its original colors. Controls use the card palette. */
+/* Template covers keep their own colors inside the neutral card frame. */
 .ppt-master-dsh .ppt-master-dsh-link{background:transparent;border-color:transparent;font-weight:600}
-.ppt-master-dsh-fan{position:relative;height:224px;isolation:isolate;background:linear-gradient(var(--bg),var(--stage),var(--bg))}
-.ppt-master-dsh-fan img{position:absolute;top:19px;left:50%;width:146px;height:166px;border-radius:12px;cursor:pointer;
-box-shadow:0 8px 15px #0000001c;transform:translateX(calc(-50% + var(--d)*clamp(40px,11cqw,76px))) translateY(var(--rise)) rotate(var(--angle)) scale(var(--scale));
+.ppt-master-dsh-fan{position:relative;height:clamp(160px,36cqw,240px);isolation:isolate;background:linear-gradient(var(--bg),var(--stage),var(--bg))}
+.ppt-master-dsh-fan button{position:absolute;top:18px;left:50%;width:clamp(160px,37cqw,260px);aspect-ratio:16/10;
+padding:0;background:var(--stage);color:var(--text);font:inherit;border:1px solid var(--edge);border-radius:10px;overflow:hidden;cursor:pointer;
+box-shadow:0 7px 14px #00000018;transform:translateX(calc(-50% + var(--d)*clamp(35px,13cqw,94px))) translateY(var(--rise)) rotate(var(--angle)) scale(var(--scale));
 transition:transform 190ms cubic-bezier(.2,.7,.2,1)}
-.ppt-master-dsh-rail{display:flex;justify-content:center;flex-wrap:wrap;width:fit-content;max-width:100%;margin:auto;
-background:var(--selected);border-radius:10px;padding:3px;gap:2px}
-.ppt-master-dsh-rail .ppt-master-dsh-btn{min-width:0;min-height:34px;font-size:var(--fs);border:0;background:transparent;color:var(--muted);padding:5px 9px}
-.ppt-master-dsh-rail .ppt-master-dsh-btn[aria-checked=true]{background:var(--bg);color:var(--text);font-weight:600;box-shadow:0 1px 3px #00000012}
-.ppt-master-dsh-basis-info{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 4px 20px}
+.ppt-master-dsh-fan img{display:block;width:100%;height:100%;object-fit:contain}
+.ppt-master-dsh-cover-missing{display:grid;align-content:center;justify-items:center;gap:5px;height:100%;padding:12px;overflow-wrap:anywhere}
+.ppt-master-dsh-cover-missing>span,.ppt-master-dsh-free p{font-size:var(--caption);color:var(--muted)}
+.ppt-master-dsh-switcher{display:flex;align-items:center;justify-content:center;gap:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ppt-master-dsh-switcher .ppt-master-dsh-btn{font-size:1.3em}
+.ppt-master-dsh-basis-info{margin:18px 4px;overflow-wrap:anywhere}
+.ppt-master-dsh-basis-info .ppt-master-dsh-row{margin-top:12px}
 .ppt-master-dsh-basis-info h3,.ppt-master-dsh-detail h3{font-size:var(--title);font-weight:600}
 .ppt-master-dsh-basis-info p,.ppt-master-dsh-detail p{color:var(--muted);margin-top:4px}
-.ppt-master-dsh-basis-info .ppt-master-dsh-btn{flex-shrink:0}
+.ppt-master-dsh-free{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding:12px 4px 0}
 .ppt-master-dsh-bar-status small{display:block;font-size:var(--caption);font-weight:400;color:var(--muted)}
 .ppt-master-dsh:has(.ppt-master-dsh-basis) .ppt-master-dsh-bar-status{color:var(--text);font-size:var(--fs);font-weight:600}
 .ppt-master-dsh:has(.ppt-master-dsh-basis) .ppt-master-dsh-bar-actions .ppt-master-dsh-btn{background:transparent;border-color:transparent}
@@ -193,13 +196,10 @@ background:var(--selected);border-radius:10px;padding:3px;gap:2px}
 .ppt-master-dsh-picked{border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
 .ppt-master-dsh-detail{display:grid;gap:8px;justify-items:start;overflow-wrap:anywhere}
 .ppt-master-dsh-detail img{display:block;width:100%;height:clamp(125px,32cqw,250px);object-fit:contain;background:var(--stage);border-radius:8px}
-@container pptmdsh (max-width:485px){
-.ppt-master-dsh-fan{height:184px}.ppt-master-dsh-fan img{width:120px;height:139px}
-.ppt-master-dsh-rail .ppt-master-dsh-btn{padding:5px}
-}
 @container pptmdsh (max-width:398px){
-.ppt-master-dsh-fan{height:164px}.ppt-master-dsh-fan img:not([data-center=true]){visibility:hidden}
-.ppt-master-dsh-basis-info{align-items:stretch;flex-direction:column}
+.ppt-master-dsh-fan button{width:min(76%,225px)}
+.ppt-master-dsh-fan{height:170px}
+.ppt-master-dsh-fan button:not([data-center=true]){display:none}
 }
 /* gallery */
 .ppt-master-dsh-toolbar{position:sticky;top:calc(-1 * var(--pad));z-index:2;display:flex;flex-wrap:wrap;gap:var(--control-gap);align-items:center;
@@ -269,7 +269,7 @@ background:var(--bg);border:1px solid var(--line-strong);border-radius:12px;curs
 }
 
 @media(forced-colors:active){
-.ppt-master-dsh-rail [aria-checked=true],.ppt-master-dsh-tile[data-selected=true]{outline:2px solid Highlight}
+.ppt-master-dsh-fan [data-center=true],.ppt-master-dsh-tile[data-selected=true]{outline:2px solid Highlight}
 }
 /* the user's preferences win over the tier, with or without the JS */
 @media (prefers-reduced-transparency:reduce),(forced-colors:active){

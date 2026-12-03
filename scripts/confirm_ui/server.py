@@ -526,6 +526,7 @@ def _build_template_options(
         'library': library,
         'explicit': explicit,
         'preselected_keys': preselected_keys,
+        'specified_keys': suggested_keys,
     }
     if 'lang' in source:
         response['lang'] = source['lang'].strip()

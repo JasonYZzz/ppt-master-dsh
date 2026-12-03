@@ -905,7 +905,7 @@ test("catalog retry preserves the successful page, entry selection and original 
     },
   });
   const { ask, asked } = scripted([
-    d => answer(d, { action: "catalog", kind: "deck", origin: "basis:deck:browse", draft: initial }),
+    d => answer(d, { action: "catalog", kind: "deck", origin: "quick:library:deck:a", draft: initial }),
     d => answer(d, { action: "catalog", kind: "brand", draft: picked, query: "a" }),
     d => answer(d, { action: "catalog", ...d.panel.retry, draft: picked }),
     d => answer(d, { action: "back", restore: true, draft: picked }),
@@ -917,5 +917,22 @@ test("catalog retry preserves the successful page, entry selection and original 
   assert.equal(asked[3].detail.panel.kind, "brand");
   assert.equal(asked[3].detail.panel.retry, undefined);
   assert.deepEqual(asked[4].detail.draft.template, initial.template);
-  assert.equal(asked[4].detail.focus, "basis:deck:browse");
+  assert.equal(asked[4].detail.focus, "quick:library:deck:a");
+});
+
+test("quick picker refresh uses saved keys and returns real candidates without changing the draft", async () => {
+  const key = "library:local:style:review";
+  const draft = { ...stage1Initial(VIEW.model), template: { mode: "templates", selection_keys: [key] } };
+  const items = [{ key, label: "Review", kind: "style", cover: null }];
+  const b = bridge({ ...HANDLERS, "catalog.covers": () => ({ items }) });
+  const { ask, asked } = scripted([
+    d => answer(d, { action: "featured", draft }),
+    d => answer(d, { action: "later" }),
+  ]);
+  await runConfirm({ bridge: b, ask, meta: META }, { project: PROJECT });
+  assert.deepEqual(b.calls.find(call => call.cmd === "catalog.covers"),
+    { cmd: "catalog.covers", project: PROJECT, kind: "featured", selected_keys: [key] });
+  assert.equal(asked[1].detail.focus, `quick-open:${key}`);
+  assert.deepEqual(asked[1].detail.model.template.featured, items);
+  assert.deepEqual(asked[1].detail.draft, draft);
 });

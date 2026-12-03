@@ -173,12 +173,16 @@ def _submit_locked(request, project, confirm_dir, confirm_server, selection):
 
 def cmd_catalog_covers(request: dict) -> dict:
     from surface import covers
+    selected_keys = request.get('selected_keys', [])
+    if not isinstance(selected_keys, list) or not all(isinstance(k, str) for k in selected_keys):
+        raise CommandError('bad_request', 'selected_keys must be an array of template keys')
     return covers.page(
         project_of(request),
         kind=_opt_str(request, 'kind') or 'all',
         query=_opt_str(request, 'query') or '',
         offset=_int(request, 'offset', 0, 0, 10**6),
         limit=_int(request, 'limit', covers.DEFAULT_LIMIT, 1, covers.MAX_LIMIT),
+        selected_keys=selected_keys,
     )
 
 
