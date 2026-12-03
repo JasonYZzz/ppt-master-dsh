@@ -168,6 +168,7 @@ def _stage1_model(
             'options': _options(catalogs, 'canvas', lang),
         },
         'template': template,
+        'visual_styles': _style_previews(catalogs, lang, overview=True),
         'labels': messages.labels(STAGE1_LABEL_KEYS, lang),
     }
 
@@ -233,18 +234,20 @@ def _title_sample(svg, label, palette):
     return ET.tostring(root, encoding='unicode')
 
 
-def _style_previews(catalogs: dict, lang: str, selected: str | None = None) -> list[dict]:
+def _style_previews(catalogs: dict, lang: str, selected: str | None = None, *, overview: bool = False) -> list[dict]:
     directory = _SCRIPTS_DIR / 'confirm_ui' / 'static' / 'style_previews'
     entries = _options(catalogs, 'visual_styles', lang)
     if selected is not None:
         entries = [item for item in entries if item['id'] == selected]
+    if overview:
+        entries = [item for item in entries if item['id'] in themes.SAMPLES]
     for item in entries:
         sample = directory / (item['id'] + '.svg')
         item['cover'] = None
         if sample.is_file():
             svg = sample.read_text(encoding='utf-8')
             item['cover'] = _image_url(svg)
-            if item['id'] in themes.SAMPLES:
+            if not overview and item['id'] in themes.SAMPLES:
                 anchors = themes.palette(item['id'])
                 title = _title_sample(svg, item['label'], anchors)
                 item.update(palette=anchors, rendering=themes.SAMPLES[item['id']][1],
@@ -300,6 +303,7 @@ def _stage2_model(
             direction['image_strategy'] = _direction_view({'image_strategy': locks['image_strategy']}, 0, False, lang)['image_strategy']
     return {
         'design_version': 3,
+        'preferred_visual_style': stage1.get('preferred_visual_style', ''),
         'visual_styles': _style_previews(catalogs, lang),
         'renderings': [dict(id=item['id'], label=item['label'],
                             cover=covers.cover_data_url(confirm_server._AI_IMAGE_COMPARISON_DIR /

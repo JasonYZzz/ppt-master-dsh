@@ -8,7 +8,7 @@ import { BasisGallery } from "./BasisGallery.jsx";
 import { Gallery, galleryBar, kindOfKey } from "./Gallery.jsx";
 import { SamplePage } from "./SamplePage.jsx";
 
-import { ImageIntent, StyleStudio } from "./DesignStudio.jsx";
+import { BriefStylePicker, ImageIntent, StyleStudio } from "./DesignStudio.jsx";
 
 
 // Stage 1 answers one question; three fields carry it, the rest is on demand.
@@ -24,7 +24,7 @@ const KEY_LABEL = {
   image_ai_path: "fieldAiPath", generation_mode: "fieldMode", refine_spec: "fieldRefine",
   design_spec_depth: "fieldDepth", proactive_speaker_notes: "fieldNotes",
   proactive_custom_animations: "fieldAnimations", proactive_narration_audio: "fieldNarration",
-  template_application: "fieldApplication",
+  template_application: "fieldApplication", preferred_visual_style: "deckStyle",
 };
 const TEMPLATE_WORDS = /template|workspace|模板|範本|テンプレート/i;
 
@@ -164,6 +164,7 @@ export function ConfirmCard({ detail, pending, question }) {
     const selection = {
       canvas: draft.canvas,
       prose: {},
+      ...(draft.preferred_visual_style ? { preferred_visual_style: draft.preferred_visual_style } : {}),
       template: {
         mode: template.mode,
         selection_keys: template.mode === "templates" ? [...(template.selection_keys || [])] : [],
@@ -248,6 +249,7 @@ export function ConfirmCard({ detail, pending, question }) {
     <Button disabled={busy} onClick={() => send({ action: "later" }, "later")} data-ppt-master-dsh-leave>{t.leaveNoSave}</Button>
   ) : null;
 
+  const briefStyle = isStage1 && model.visual_styles?.find(item => item.id === draft.preferred_visual_style);
   const formBar = detail.panel
     ? galleryBar({ detail, t, labels, draft, busy, onNavigate: navigate })
     : {
@@ -255,7 +257,7 @@ export function ConfirmCard({ detail, pending, question }) {
         ? [model.visual_styles.find(item => item.id === draft.visual_style_override)?.label || model.directions.candidates[draft.direction]?.name,
           draft.page_count, draft.image_usage.includes("ai") && draft.ai_requirement === "required"
             ? t.requiredAi + " × " + draft.required_assets.length : ""].filter(Boolean).join(" · ")
-        : edited.length ? format(t.editedCount, { count: edited.length }) : t.recommendKept,
+        : [briefStyle?.label, edited.length ? format(t.editedCount, { count: edited.length }) : t.recommendKept].filter(Boolean).join(" · "),
       statusId: "pptmdsh-confirm-status",
       label: t.settingsLabel,
       actions: [leave, saveLater, primary],
@@ -321,7 +323,7 @@ export function ConfirmCard({ detail, pending, question }) {
       view="confirm"
       cardRef={shell} onKeyDown={escape}
       kicker={inBasis || detail.panel ? null : kicker}
-      title={preview ? t.previewTemplate : detail.panel ? t.catalogTitle : inBasis ? t.catalogTitle : title}
+      title={preview ? t.previewTemplate : detail.panel ? t.catalogTitle : inBasis ? t.basisTitle : title}
       meta={inBasis || detail.panel ? null : detail.projectName}
       headerExtra={preview ? <Button onClick={closePreview}>{inBasis ? t.back : t.backResults}</Button> : inBasis && !detail.panel ? allTemplates : null}
       error={errorNode}
@@ -379,7 +381,7 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, tem
   const extra = (model.prose || []).filter((field) => !STAGE1_CORE.includes(field.key));
   const summary = usesTemplates
     ? (selectedKeys.length ? format(t.templateSelectedSummary, { count: selectedKeys.length }) : t.noSelection)
-    : t.freeDesignSummary;
+    : t.noProjectTemplate;
   const proseField = (field) => (
     <TextField
       key={field.key}
@@ -397,6 +399,8 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, tem
 
   return (
     <>
+      {model.visual_styles?.length > 0 && <BriefStylePicker entries={model.visual_styles} value={draft.preferred_visual_style}
+        onChange={preferred_visual_style => update({ preferred_visual_style })} busy={busy} t={t} />}
       <section className="ppt-master-dsh-sec" ref={templateRef} data-ppt-master-dsh-template aria-labelledby="pptmdsh-template-title">
         <h3 className="ppt-master-dsh-sec-title" id="pptmdsh-template-title">
           {t.basisTitle}

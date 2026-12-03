@@ -96,6 +96,7 @@ function stage1Initial(model) {
   const template = model.template || {};
   const preselected = [...template.preselected_keys || []];
   return {
+    ...model.visual_styles ? { preferred_visual_style: "" } : {},
     prose: Object.fromEntries((model.prose || []).map((field) => [field.key, field.value ?? ""])),
     canvas: model.canvas?.value ?? "",
     template: {
@@ -110,11 +111,12 @@ function stage1Initial(model) {
 }
 function stage2Initial(model) {
   const production = model.production || {};
+  const preferred = model.preferred_visual_style || "";
   return {
-    ...model.design_version >= 3 ? { palette_source: "" } : {},
+    ...model.design_version >= 3 ? { palette_source: preferred ? "sample" : "" } : {},
     ...model.design_version >= 2 ? {
       review_image_notes: false,
-      visual_style_override: "",
+      visual_style_override: preferred,
       rendering_override: "",
       ai_requirement: "allowed",
       required_assets: [],
@@ -221,8 +223,9 @@ function clearDraft(key) {
 // src/i18n.js
 var STRINGS = {
   zh: {
-    basisTitle: "\u9009\u62E9\u8BBE\u8BA1\u57FA\u7840",
-    editBasis: "\u66F4\u6539\u8BBE\u8BA1\u57FA\u7840",
+    basisTitle: "\u9879\u76EE\u6A21\u677F",
+    noProjectTemplate: "\u672A\u6307\u5B9A",
+    editBasis: "\u6A21\u677F\u901F\u9009",
     freeBasis: "\u81EA\u7531\u8BBE\u8BA1",
     useFree: "\u91C7\u7528\u81EA\u7531\u8BBE\u8BA1",
     noCover: "\u6682\u65E0\u5C01\u9762",
@@ -244,6 +247,8 @@ var STRINGS = {
     samplePalette: "\u6837\u5F20\u914D\u8272",
     keepPalette: "\u4FDD\u7559\u65B9\u6848\u914D\u8272",
     deckStyle: "\u6574\u7A3F\u89C6\u89C9\u98CE\u683C",
+    enlargeSample: "\u653E\u5927\u6837\u5F20",
+    hideSample: "\u6536\u8D77\u6837\u5F20",
     matchIllustration: "\u914D\u56FE\u4E5F\u7528\u8FD9\u4E2A\u98CE\u683C",
     collapseStyles: "\u6536\u8D77\u56FE\u5E93",
     allStyles: "\u5168\u90E8\u98CE\u683C",
@@ -412,8 +417,9 @@ var STRINGS = {
     fieldApplication: "\u6A21\u677F\u5957\u7528\u8BF4\u660E"
   },
   "zh-TW": {
-    basisTitle: "\u9078\u64C7\u8A2D\u8A08\u57FA\u790E",
-    editBasis: "\u66F4\u6539\u8A2D\u8A08\u57FA\u790E",
+    basisTitle: "\u5C08\u6848\u7BC4\u672C",
+    noProjectTemplate: "\u672A\u6307\u5B9A",
+    editBasis: "\u7BC4\u672C\u901F\u9078",
     freeBasis: "\u81EA\u7531\u8A2D\u8A08",
     useFree: "\u63A1\u7528\u81EA\u7531\u8A2D\u8A08",
     noCover: "\u66AB\u7121\u5C01\u9762",
@@ -435,6 +441,8 @@ var STRINGS = {
     samplePalette: "\u6A23\u5F35\u914D\u8272",
     keepPalette: "\u4FDD\u7559\u65B9\u6848\u914D\u8272",
     deckStyle: "\u6574\u7A3F\u8996\u89BA\u98A8\u683C",
+    enlargeSample: "\u653E\u5927\u6A23\u5F35",
+    hideSample: "\u6536\u8D77\u6A23\u5F35",
     matchIllustration: "\u914D\u5716\u4E5F\u7528\u9019\u500B\u98A8\u683C",
     collapseStyles: "\u6536\u8D77\u5716\u5EAB",
     allStyles: "\u5168\u90E8\u98A8\u683C",
@@ -600,8 +608,9 @@ var STRINGS = {
     fieldApplication: "\u7BC4\u672C\u5957\u7528\u8AAA\u660E"
   },
   en: {
-    basisTitle: "Choose a design foundation",
-    editBasis: "Change design foundation",
+    basisTitle: "Project templates",
+    noProjectTemplate: "None selected",
+    editBasis: "Quick template picker",
     freeBasis: "Free design",
     useFree: "Use free design",
     noCover: "No cover",
@@ -623,6 +632,8 @@ var STRINGS = {
     samplePalette: "Sample colors",
     keepPalette: "Keep direction colors",
     deckStyle: "Deck style",
+    enlargeSample: "Enlarge sample",
+    hideSample: "Hide sample",
     matchIllustration: "Use this style for illustrations",
     collapseStyles: "Collapse gallery",
     allStyles: "All styles",
@@ -788,8 +799,9 @@ var STRINGS = {
     fieldApplication: "Template application"
   },
   ja: {
-    basisTitle: "\u30C7\u30B6\u30A4\u30F3\u306E\u57FA\u790E\u3092\u9078\u629E",
-    editBasis: "\u30C7\u30B6\u30A4\u30F3\u306E\u57FA\u790E\u3092\u5909\u66F4",
+    basisTitle: "\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8",
+    noProjectTemplate: "\u672A\u6307\u5B9A",
+    editBasis: "\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u9078\u3076",
     freeBasis: "\u81EA\u7531\u8A2D\u8A08",
     useFree: "\u81EA\u7531\u8A2D\u8A08\u3092\u4F7F\u3046",
     noCover: "\u8868\u7D19\u306A\u3057",
@@ -811,6 +823,8 @@ var STRINGS = {
     samplePalette: "\u898B\u672C\u306E\u914D\u8272",
     keepPalette: "\u63D0\u6848\u306E\u914D\u8272\u3092\u7DAD\u6301",
     deckStyle: "\u5168\u4F53\u30B9\u30BF\u30A4\u30EB",
+    enlargeSample: "\u898B\u672C\u3092\u62E1\u5927",
+    hideSample: "\u898B\u672C\u3092\u9589\u3058\u308B",
     matchIllustration: "\u633F\u7D75\u306B\u3082\u3053\u306E\u30B9\u30BF\u30A4\u30EB\u3092\u9069\u7528",
     collapseStyles: "\u9589\u3058\u308B",
     allStyles: "\u3059\u3079\u3066\u306E\u30B9\u30BF\u30A4\u30EB",
@@ -1208,6 +1222,15 @@ background:var(--bg);border:1px solid var(--line-strong);border-radius:12px;curs
 .ppt-master-dsh-paper{display:grid;place-items:center;gap:6px;margin:0 0 12px;padding:14px;background:var(--hover);border-radius:10px}
 .ppt-master-dsh-paper>img,.ppt-master-dsh-paper>svg{display:block;width:min(100%,485px);aspect-ratio:16/9;object-fit:contain}
 .ppt-master-dsh-paper>figcaption{color:var(--muted);font-size:var(--caption);justify-self:start}
+.ppt-master-dsh-brief-styles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:8px 0}
+.ppt-master-dsh-style-choice{display:grid;align-content:start;gap:6px;padding:4px;border:1px solid transparent;border-radius:9px;color:var(--text);background:transparent;font:inherit;text-align:start;cursor:pointer}
+.ppt-master-dsh-style-choice:hover:enabled{background:var(--hover)}
+.ppt-master-dsh-style-choice[aria-pressed=true]{border-color:var(--accent);background:var(--selected-wash)}
+.ppt-master-dsh-style-choice img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:5px;background:var(--stage)}
+.ppt-master-dsh-style-choice>span{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap;overflow-wrap:anywhere;padding:0 3px}
+.ppt-master-dsh-style-choice small,.ppt-master-dsh-style-current p{font-size:var(--caption);color:var(--muted)}
+.ppt-master-dsh-style-current p{flex:1 1 190px}
+@container pptmdsh (max-width:540px){.ppt-master-dsh-brief-styles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 .ppt-master-dsh-style-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:8px;margin:8px 0}
 .ppt-master-dsh-style-grid .ppt-master-dsh-tile img{aspect-ratio:16/9;object-fit:contain}
 .ppt-master-dsh-asset{display:grid;grid-template-columns:minmax(50px,1fr) minmax(100px,3fr) auto;gap:8px;align-items:end}
@@ -1925,7 +1948,72 @@ function sampleImage(image, roles, palette) {
   );
   return "data:image/svg+xml;base64," + btoa(svg);
 }
-var featured = ["ink-wash", "pixel-art", "dark-tech", "swiss-minimal"];
+var featured = ["pixel-art", "dark-tech", "ink-wash", "glassmorphism"];
+function BriefStylePicker({ entries, value, onChange, busy, t }) {
+  const [expanded, setExpanded] = React.useState(false);
+  const toggle = React.useRef(null);
+  const [enlarged, setEnlarged] = React.useState(false);
+  const selected = entries.find((item) => item.id === value);
+  const quick = featured.map((id) => entries.find((item) => item.id === id)).filter(Boolean);
+  const others = entries.filter((item) => !quick.includes(item));
+  const visible = expanded ? [...quick, ...others] : selected && others.includes(selected) ? [...quick, selected] : quick;
+  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: "ppt-master-dsh-sec", "data-brief-styles": true, "aria-labelledby": "pptmdsh-brief-styles", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-row-between", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { className: "ppt-master-dsh-sec-title", id: "pptmdsh-brief-styles", children: t.deckStyle }),
+      others.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+        "button",
+        {
+          className: "ppt-master-dsh-btn ppt-master-dsh-link",
+          type: "button",
+          ref: toggle,
+          disabled: busy,
+          "aria-expanded": expanded,
+          "aria-controls": "pptmdsh-style-options",
+          onClick: () => setExpanded(!expanded),
+          children: expanded ? t.collapseStyles : t.allStyles + " (" + entries.length + ")"
+        }
+      )
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "ppt-master-dsh-brief-styles", id: "pptmdsh-style-options", onKeyDown: (event) => {
+      if (expanded && event.key === "Escape") {
+        setExpanded(false);
+        toggle.current?.focus();
+      }
+    }, children: visible.map((item) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
+      "button",
+      {
+        type: "button",
+        "data-style-id": item.id,
+        className: "ppt-master-dsh-style-choice",
+        "aria-pressed": value === item.id,
+        disabled: busy,
+        onClick: () => onChange(item.id),
+        children: [
+          item.cover && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("img", { src: item.cover, alt: "", loading: quick.includes(item) ? "eager" : "lazy" }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: item.label }),
+            value === item.id && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("small", { children: t.selected })
+          ] })
+        ]
+      },
+      item.id
+    )) }),
+    selected && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-row-between ppt-master-dsh-style-current", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { role: "status", children: selected.desc }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: "ppt-master-dsh-row", children: [
+          selected.cover && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { small: true, "aria-expanded": enlarged, onClick: () => setEnlarged(!enlarged), children: enlarged ? t.hideSample : t.enlargeSample }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { small: true, disabled: busy, onClick: () => {
+            onChange("");
+            setEnlarged(false);
+            toggle.current?.focus();
+          }, children: t.followDirection })
+        ] })
+      ] }),
+      enlarged && selected.cover && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("figure", { className: "ppt-master-dsh-paper", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("img", { src: selected.cover, alt: selected.label + " \xB7 " + t.styleSample }) })
+    ] })
+  ] });
+}
 function StyleStudio({ model, draft, update, t, busy }) {
   const [expanded, setExpanded] = React.useState(false);
   const [page, setPage] = React.useState("body");
@@ -2138,7 +2226,8 @@ var KEY_LABEL = {
   proactive_speaker_notes: "fieldNotes",
   proactive_custom_animations: "fieldAnimations",
   proactive_narration_audio: "fieldNarration",
-  template_application: "fieldApplication"
+  template_application: "fieldApplication",
+  preferred_visual_style: "deckStyle"
 };
 var TEMPLATE_WORDS = /template|workspace|模板|範本|テンプレート/i;
 function keyLabel(t, key) {
@@ -2257,6 +2346,7 @@ function ConfirmCard({ detail, pending, question }) {
     const selection = {
       canvas: draft.canvas,
       prose: {},
+      ...draft.preferred_visual_style ? { preferred_visual_style: draft.preferred_visual_style } : {},
       template: {
         mode: template.mode,
         selection_keys: template.mode === "templates" ? [...template.selection_keys || []] : []
@@ -2340,12 +2430,13 @@ function ConfirmCard({ detail, pending, question }) {
     }
   );
   const leave = detail.errorKind === "save_failed" || detail.errorKind === "save_conflict" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { disabled: busy, onClick: () => send({ action: "later" }, "later"), "data-ppt-master-dsh-leave": true, children: t.leaveNoSave }) : null;
+  const briefStyle = isStage1 && model.visual_styles?.find((item) => item.id === draft.preferred_visual_style);
   const formBar = detail.panel ? galleryBar({ detail, t, labels, draft, busy, onNavigate: navigate }) : {
     status: !isStage1 && model.design_version >= 2 ? [
       model.visual_styles.find((item) => item.id === draft.visual_style_override)?.label || model.directions.candidates[draft.direction]?.name,
       draft.page_count,
       draft.image_usage.includes("ai") && draft.ai_requirement === "required" ? t.requiredAi + " \xD7 " + draft.required_assets.length : ""
-    ].filter(Boolean).join(" \xB7 ") : edited.length ? format(t.editedCount, { count: edited.length }) : t.recommendKept,
+    ].filter(Boolean).join(" \xB7 ") : [briefStyle?.label, edited.length ? format(t.editedCount, { count: edited.length }) : t.recommendKept].filter(Boolean).join(" \xB7 "),
     statusId: "pptmdsh-confirm-status",
     label: t.settingsLabel,
     actions: [leave, saveLater, primary]
@@ -2416,7 +2507,7 @@ function ConfirmCard({ detail, pending, question }) {
       cardRef: shell,
       onKeyDown: escape,
       kicker: inBasis || detail.panel ? null : kicker,
-      title: preview ? t.previewTemplate : detail.panel ? t.catalogTitle : inBasis ? t.catalogTitle : title,
+      title: preview ? t.previewTemplate : detail.panel ? t.catalogTitle : inBasis ? t.basisTitle : title,
       meta: inBasis || detail.panel ? null : detail.projectName,
       headerExtra: preview ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { onClick: closePreview, children: inBasis ? t.back : t.backResults }) : inBasis && !detail.panel ? allTemplates : null,
       error: errorNode,
@@ -2495,7 +2586,7 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, tem
   const name = (kind) => kindName(t, kind);
   const core = (model.prose || []).filter((field) => STAGE1_CORE.includes(field.key));
   const extra = (model.prose || []).filter((field) => !STAGE1_CORE.includes(field.key));
-  const summary = usesTemplates ? selectedKeys.length ? format(t.templateSelectedSummary, { count: selectedKeys.length }) : t.noSelection : t.freeDesignSummary;
+  const summary = usesTemplates ? selectedKeys.length ? format(t.templateSelectedSummary, { count: selectedKeys.length }) : t.noSelection : t.noProjectTemplate;
   const proseField = (field) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
     TextField,
     {
@@ -2512,6 +2603,16 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, focusKind, tem
     field.key
   );
   return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
+    model.visual_styles?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+      BriefStylePicker,
+      {
+        entries: model.visual_styles,
+        value: draft.preferred_visual_style,
+        onChange: (preferred_visual_style) => update({ preferred_visual_style }),
+        busy,
+        t
+      }
+    ),
     /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "ppt-master-dsh-sec", ref: templateRef, "data-ppt-master-dsh-template": true, "aria-labelledby": "pptmdsh-template-title", children: [
       /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("h3", { className: "ppt-master-dsh-sec-title", id: "pptmdsh-template-title", children: [
         t.basisTitle,

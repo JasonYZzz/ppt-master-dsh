@@ -51,7 +51,7 @@ PROSE_FIELDS = (
     'artifact_afterlife',
     'content_divergence',
 )
-STAGE1_KEYS = frozenset({'canvas', 'primary_language', 'prose', 'template'})
+STAGE1_KEYS = frozenset({'canvas', 'primary_language', 'prose', 'template', 'preferred_visual_style'})
 STAGE2_KEYS = frozenset({
     'direction', 'delivery_purpose', 'page_count', 'image_usage',
     'image_notes', 'image_ai_path', 'proactive_speaker_notes',
@@ -441,6 +441,11 @@ def stage1_payload(
         'mode': template['mode'],
         'selection_keys': [] if template['mode'] == 'free_design' else list(keys),
     }
+    style = selection.get('preferred_visual_style', '')
+    if not isinstance(style, str) or (style and style not in themes.SAMPLES):
+        raise SelectionError('Unknown visual style')
+    if style:
+        payload['preferred_visual_style'] = style
     payload['stage'] = 'stage1'
     return payload
 
@@ -555,7 +560,8 @@ def stage2_payload(
             _behavior(candidate, field, lang) if value == 'custom' else ''
         )
 
-    style = selection.get('visual_style_override')
+    preferred_style = stage1.get('preferred_visual_style')
+    style = selection.get('visual_style_override', preferred_style)
     if style:
         if style not in _catalog_ids(catalogs, 'visual_styles') or style == 'custom':
             raise SelectionError('Unknown visual style')
@@ -572,6 +578,10 @@ def stage2_payload(
         'palette': _norm_palette(color),
     }
     source = selection.get('palette_source')
+    if source is None and 'visual_style_override' not in selection and style in themes.SAMPLES:
+        keep_palette = (locked.get('color') or theme_preference(candidate, 'color')
+                        or confirm_server._template_confirmation_required(project_path))
+        source = 'direction' if keep_palette else 'sample'
     if source is not None:
         if style not in themes.SAMPLES or source not in ('sample', 'direction'):
             raise SelectionError('Choose a catalog sample and a valid palette source')

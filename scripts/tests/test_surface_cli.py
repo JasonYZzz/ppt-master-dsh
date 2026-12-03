@@ -139,6 +139,30 @@ class SurfaceCliTests(unittest.TestCase):
         refused = self._refused({'cmd': 'confirm.view', 'project': str(self.project)}, 'not_ready')
         self.assertIn('complete', refused['message'])
 
+    def test_brief_style_flows_into_design_without_installing_a_template(self) -> None:
+        from surface import selection, themes
+        request = {'project': str(self.project), 'cmd': 'confirm.submit'}
+        view = self._ok({'cmd': 'confirm.view', 'project': str(self.project)})
+        first_styles = {s['id']: s for s in view['model']['visual_styles']}
+        self.assertEqual(set(first_styles), set(themes.SAMPLES))
+        self._refused({**request, 'stage': 1, 'selection': {'preferred_visual_style': 'invalid'}}, 'selection')
+        first = self._ok({**request, 'stage': 1, 'selection': {'preferred_visual_style': 'ink-wash'}})
+        self.assertEqual(first['result']['preferred_visual_style'], 'ink-wash')
+        self.assertEqual(first['template_selection']['selections'], [])
+        rec = surface_fixtures.stage2_recommendation(first['template_selection']['selection_sha256'])
+        self._write(self.confirm / 'recommendations.stage2.json', rec)
+        model = self._ok({'cmd': 'confirm.view', 'project': str(self.project)})['model']
+        self.assertEqual(model['preferred_visual_style'], 'ink-wash')
+        self.assertEqual(first_styles['ink-wash']['cover'], next(s['cover'] for s in model['visual_styles'] if s['id'] == 'ink-wash'))
+        cleared = selection.stage2_payload(self.project, self.confirm, {'direction': 0, 'visual_style_override': ''}, rec)
+        self.assertNotIn('visual_style_override', cleared)
+        replaced = selection.stage2_payload(self.project, self.confirm, {'direction': 0, 'visual_style_override': 'dark-tech'}, rec)
+        self.assertEqual(replaced['visual_style'], 'dark-tech')
+        final = self._ok({**request, 'stage': 2, 'selection': {'direction': 0}})
+        self.assertEqual(final['result']['visual_style'], 'ink-wash')
+        self.assertEqual(final['result']['color']['palette'], themes.palette('ink-wash'))
+        self.assertIn('visual-styles/ink-wash.md', final['next'])
+
     def test_explicit_glass_page_style_preserves_independent_image_and_color_choices(self) -> None:
         first = self._ok({'cmd': 'confirm.submit', 'project': str(self.project), 'stage': 1})
         rec = surface_fixtures.stage2_recommendation(first['template_selection']['selection_sha256'])

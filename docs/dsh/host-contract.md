@@ -126,6 +126,8 @@ Unknown fields are refused. `generation_mode: "split"` or `refine_spec: true` fo
 
 ## Covers
 
+Stage 1 exposes localized visual style samples in `model.visual_styles`. A brief may submit an optional `preferred_visual_style` catalog ID alongside its workspace selection. Stage 2 inherits that preference as its initial visual style. An explicit `visual_style_override` replaces it, and an empty string restores the selected direction. The sample palette applies by default subject to existing template and color constraints.
+
 `catalog.covers` serves one page of the Stage-1 catalog. With `kind: featured`, the response contains up to five real candidates, prioritizing `selected_keys` and project-specified roots before filling across categories. The initial confirmation model carries the same preview data under `template.featured`. A cover is resolved from the workspace's own `exports/*_cover.webp`, then from the matching `PPT_MASTER_DSH_COVER_LIBRARY` entry (a root laid out `<kind>/<id>/cover.webp`); a local workspace sharing a built-in ID uses only its own cover. If a cover cannot be read, the item carries `cover: null` and the card draws a placeholder. Covers are downscaled to 400 px wide JPEG data URLs. They never enter `options_sha256`.
 
 ## Preview

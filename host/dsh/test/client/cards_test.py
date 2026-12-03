@@ -300,7 +300,20 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
 
     page.fill(f"#ppt-master-dsh-prose-{core['key']}", "先做试点再推广")
     c.ok("已修改 1 项" in page.locator(".ppt-master-dsh-bar-status").inner_text(), "the bar counts the edits")
-    page.get_by_role("button", name="更改设计基础").click()
+    styles = page.locator("[data-brief-styles]")
+    c.ok(styles.locator("[data-style-id]").evaluate_all("els => els.map(e => e.dataset.styleId)") ==
+         ["pixel-art", "dark-tech", "ink-wash", "glassmorphism"], "the brief opens on the four visual styles")
+    styles.get_by_role("button", name="玻璃拟态", exact=True).click()
+    styles.get_by_role("button", name="放大样张").click()
+    c.ok(styles.locator("figure img").get_attribute("src") ==
+         styles.locator("[data-style-id=glassmorphism] img").get_attribute("src"), "enlarged preview matches the actual style")
+    styles.get_by_role("button", name="收起样张").click()
+    styles.get_by_role("button", name=re.compile("全部风格")).click()
+    c.ok(styles.locator("[data-style-id]").count() == len(stage1["model"]["visual_styles"]), "full style library opens")
+    styles.locator("[data-style-id=blueprint]").focus()
+    page.keyboard.press("Escape")
+    c.ok(styles.locator("[data-style-id]").count() == 4, "Escape collapses the style library")
+    page.get_by_role("button", name="模板速选").click()
     featured = stage1["model"]["template"]["featured"]
     center = page.locator("[data-center=true]")
     center.focus()
@@ -410,6 +423,7 @@ def stage1_checks(page, h: Harness, c: Checks, stage1: dict, panel_item: dict) -
     c.ok(selection["template"] == {"mode": "templates", "selection_keys": [key]}, "template choice")
     c.ok(selection["prose"] == {core["key"]: "先做试点再推广"}, "only edited prose is sent")
     c.ok(selection["canvas"] == "ppt169", "canvas default")
+    c.ok(selection["preferred_visual_style"] == "glassmorphism", "project template browsing preserves the aesthetic choice")
 
     h.mount(confirm_detail(stage1, "s1g", draft=picked))
     page.get_by_role("button", name="保存并稍后继续").click()
@@ -527,6 +541,15 @@ def stage2_checks(page, h: Harness, c: Checks, stage2_view: dict) -> None:
     page.get_by_role("button", name="确认方案并开始制作").click()
     selection = h.answers()[0]["selection"]
     c.ok(selection["image_usage"] == ["none"] and "image_ai_path" not in selection, "no images is exclusive")
+
+    inherited = {**model, "preferred_visual_style": "ink-wash"}
+    h.mount(confirm_detail(stage2_view, "s2-inherited", model=inherited))
+    c.ok("水墨" in page.locator(".ppt-master-dsh-paper figcaption").inner_text(),
+         "design confirmation opens with the brief's chosen artwork")
+    page.get_by_role("button", name="玻璃拟态", exact=True).click()
+    page.get_by_role("button", name="确认方案并开始制作").click()
+    c.ok(h.answers()[0]["selection"]["visual_style_override"] == "glassmorphism",
+         "design confirmation may replace the brief's inherited style")
 
     h.mount(confirm_detail(stage2_view, "s2-glass"))
     page.get_by_role("button", name=re.compile("全部风格")).click()

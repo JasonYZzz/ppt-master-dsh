@@ -59,6 +59,12 @@ footer .actions{display:flex;gap:6px;flex-wrap:wrap}.selection{min-width:0;flex:
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(forced-colors:active){button[aria-checked=true],.tile[data-selected=true]{outline:2px solid Highlight}}
+.styles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.styles button{padding:4px;min-width:0;border-color:transparent;text-align:start;background:transparent}
+.styles button[aria-pressed=true]{border-color:var(--accent);background:var(--wash)}
+.styles img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:5px}
+.styles span{display:block;padding:5px 2px;font-weight:600}
+@container(max-width:540px){.styles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <main id="app" aria-label="PPT Master 模板选择评审样稿"></main>
 <script>
@@ -465,21 +471,125 @@ function returnToResults() {
   if(detailOrigin==='home'){home();app.querySelector(detailTrigger).focus();return;}
   drawCatalog(); app.querySelector('[data-item="'+catalog.indexOf(inspecting)+'"]')?.focus();
 }
-function brief() {
+const styles = [
+  {
+    "id": "pixel-art",
+    "label": "像素风",
+    "desc": "严格像素网格、块状形体、有限色、扁平表达。"
+  },
+  {
+    "id": "dark-tech",
+    "label": "深色科技",
+    "desc": "深色背景、发光强调色、几何精确。"
+  },
+  {
+    "id": "ink-wash",
+    "label": "水墨",
+    "desc": "宣纸留白、笔触、印章、静气，新中式表达。"
+  },
+  {
+    "id": "glassmorphism",
+    "label": "玻璃拟态",
+    "desc": "半透明玻璃面板、渐变光感、漂浮层次。"
+  },
+  {
+    "id": "swiss-minimal",
+    "label": "瑞士极简",
+    "desc": "网格严谨、层级分明、大量留白、装饰极少。"
+  },
+  {
+    "id": "soft-rounded",
+    "label": "柔和圆角",
+    "desc": "圆角卡片、柔和投影、亲和现代。"
+  },
+  {
+    "id": "blueprint",
+    "label": "蓝图",
+    "desc": "深底蓝图线稿、等距结构、工程标注。"
+  },
+  {
+    "id": "editorial",
+    "label": "杂志编辑风",
+    "desc": "杂志式层级、栏线、衬线与无衬线交织。"
+  },
+  {
+    "id": "photo-editorial",
+    "label": "摄影编辑风",
+    "desc": "满版摄影主导，文字点缀与图注配合。"
+  },
+  {
+    "id": "data-journalism",
+    "label": "数据新闻",
+    "desc": "多栏微图表、侧栏、来源线、信息密度高。"
+  },
+  {
+    "id": "brutalist",
+    "label": "粗野主义",
+    "desc": "报纸密度、粗线框、原始结构、扁平表达。"
+  },
+  {
+    "id": "memphis",
+    "label": "孟菲斯",
+    "desc": "撞色块、几何碎片、粗描边。"
+  },
+  {
+    "id": "zine",
+    "label": "小刊",
+    "desc": "孔版印刷错位、半色调、有限色、印刷颗粒。"
+  },
+  {
+    "id": "vintage-poster",
+    "label": "复古海报",
+    "desc": "20 世纪中期风格的扁平色块、半色调与暖调复古几何。"
+  },
+  {
+    "id": "paper-cut",
+    "label": "剪纸",
+    "desc": "层叠剪纸、层间柔影、手作质感。"
+  },
+  {
+    "id": "sketch-notes",
+    "label": "手绘笔记",
+    "desc": "暖纸底、涂鸦线条、柔和彩块。"
+  },
+  {
+    "id": "ink-notes",
+    "label": "墨迹笔记",
+    "desc": "浅底、黑色手写墨迹、稀疏语义强调。"
+  },
+  {
+    "id": "chalkboard",
+    "label": "黑板",
+    "desc": "深石板底、粉笔笔触、粉彩强调。"
+  }
+];
+let styleId='', moreStyles=false, largeSample=false;
+const sampleSrc=id=>'../../../scripts/confirm_ui/static/style_previews/'+id+'.svg';
+function brief(focus='heading') {
   screen='brief';
-  app.innerHTML='<header><h1 tabindex="-1" id="heading">需求与模板</h1></header><section class="block"><h2>设计基础</h2>'+
+  const chosen = styles.find(item => item.id===styleId);
+  const visible = moreStyles?styles:styles.filter((item,i)=>i<4 || item===chosen);
+  app.innerHTML='<header><h1 tabindex="-1" id="heading">整稿视觉风格</h1><button id="more" aria-expanded="'+moreStyles+'" data-action="more">'+(moreStyles?'收起图库':'全部风格（'+styles.length+'）')+'</button></header>'+
+    '<section class="block"><div class="styles">'+visible.map(item=>'<button id="style-'+item.id+'" data-style="'+item.id+'" aria-pressed="'+(item===chosen)+'"><img alt="" src="'+sampleSrc(item.id)+'"><span>'+item.label+(item===chosen?' · 已选':'')+'</span></button>').join('')+'</div>'+
+    (chosen?'<div class="tools" role="status"><p>'+chosen.desc+'</p><button id="enlarge" data-action="enlarge">'+(largeSample?'收起样张':'放大样张')+'</button><button data-action="automatic">跟随方案</button></div>'+(largeSample?'<img class="plate" src="'+sampleSrc(chosen.id)+'" alt="'+chosen.label+'风格样张">':''):'')+
+    '</section><section class="block"><h2>项目模板</h2>'+
     (Object.keys(saved).length?'<ul class="applied">'+Object.values(saved).map(item=>'<li><small>'+kindName(item.kind)+'</small><b>'+escapeText(item.label)+'</b><button data-remove="'+item.kind+'">移除</button></li>').join('')+'</ul>':'<p class="note">自由设计 · 根据当前内容设计</p>')+
-    '<button data-action="home">更改设计基础</button></section>';
-  byId('heading').focus();
+    '<button data-action="home">模板速选</button> <button data-action="library">浏览全部模板</button></section>';
+  byId(focus)?.focus({preventScroll:true});
 }
 function moveCover(index,focus=false){active=(index+quick.length)%quick.length;paintFan();if(focus)app.querySelector('.art[aria-current=true]').focus();}
 app.addEventListener('click',event=>{
   const button=event.target.closest('button,[data-art]'); if(!button) return;
   const {action,art,item,remove}=button.dataset;
+  if(button.dataset.style){styleId=button.dataset.style;brief('style-'+styleId);return;}
   if(art!==undefined){Number(art)===active?showItem(quick[active]):moveCover(Number(art),true);return;}
   if(item!==undefined){showItem(catalog[Number(item)]);return;}
   if(remove){delete saved[remove];brief();return;}
   switch(action){
+    case 'more':moreStyles=!moreStyles;brief('more');break;
+    case 'enlarge':largeSample=!largeSample;brief('enlarge');break;
+    case 'automatic':styleId='';largeSample=false;brief('more');break;
+    case 'library':openCatalog('all');galleryTrigger='library';break;
     case 'all':openCatalog('all');break;
     case 'previousCover':moveCover(active-1);break;
     case 'nextCover':moveCover(active+1);break;
@@ -492,18 +602,19 @@ app.addEventListener('click',event=>{
     case 'choose':(detailOrigin==='home'?saved:pending)[inspecting.kind]=inspecting;returnToResults();break;
     case 'apply':saved={...pending};brief();break;
     case 'brief':brief();break;
-    case 'cancel':home();app.querySelector('[data-action="'+galleryTrigger+'"]').focus();break;
+    case 'cancel':(galleryTrigger==='library'?brief:home)();app.querySelector('[data-action="'+galleryTrigger+'"]').focus();break;
     case 'home':refreshQuick();home();app.querySelector('.art[aria-current=true]').focus();break;
   }
 });
 app.addEventListener('change',e=>{if(e.target.id==='filter'){filter=e.target.value;page=0;drawResults();}});
 app.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;page=0;drawResults();}});
 app.addEventListener('keydown',e=>{
+  if(screen==='brief' && moreStyles && e.key==='Escape'){moreStyles=false;brief('more');return;}
   if(e.target.closest('.fan,.rail') && ['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){
     e.preventDefault();moveCover(e.key==='Home'?0:e.key==='End'?quick.length-1:active+(e.key==='ArrowRight'?1:-1),true);
   }else if(e.key==='Escape' && screen==='detail'){e.preventDefault();returnToResults();}
-  else if(e.key==='Escape' && screen==='catalog'){e.preventDefault();home();app.querySelector('[data-action="'+galleryTrigger+'"]').focus();}
+  else if(e.key==='Escape' && screen==='catalog'){e.preventDefault();(galleryTrigger==='library'?brief:home)();app.querySelector('[data-action="'+galleryTrigger+'"]').focus();}
 });
-refreshQuick();home();
+refreshQuick();brief();
 </script>
 </html>

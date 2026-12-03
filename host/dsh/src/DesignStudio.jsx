@@ -11,7 +11,48 @@ function sampleImage(image, roles, palette) {
   return "data:image/svg+xml;base64," + btoa(svg);
 }
 
-const featured = ["ink-wash", "pixel-art", "dark-tech", "swiss-minimal"];
+const featured = ["pixel-art", "dark-tech", "ink-wash", "glassmorphism"];
+
+export function BriefStylePicker({ entries, value, onChange, busy, t }) {
+  const [expanded, setExpanded] = React.useState(false);
+  const toggle = React.useRef(null);
+  const [enlarged, setEnlarged] = React.useState(false);
+  const selected = entries.find(item => item.id === value);
+  const quick = featured.map(id => entries.find(item => item.id === id)).filter(Boolean);
+  const others = entries.filter(item => !quick.includes(item));
+  const visible = expanded ? [...quick, ...others] : selected && others.includes(selected) ? [...quick, selected] : quick;
+  return <section className="ppt-master-dsh-sec" data-brief-styles aria-labelledby="pptmdsh-brief-styles">
+    <div className="ppt-master-dsh-row-between">
+      <h3 className="ppt-master-dsh-sec-title" id="pptmdsh-brief-styles">{t.deckStyle}</h3>
+      {others.length > 0 && <button className="ppt-master-dsh-btn ppt-master-dsh-link" type="button" ref={toggle}
+        disabled={busy} aria-expanded={expanded} aria-controls="pptmdsh-style-options" onClick={() => setExpanded(!expanded)}>
+        {expanded ? t.collapseStyles : t.allStyles + " (" + entries.length + ")"}
+      </button>}
+    </div>
+    <div className="ppt-master-dsh-brief-styles" id="pptmdsh-style-options" onKeyDown={event => {
+      if (expanded && event.key === "Escape") { setExpanded(false); toggle.current?.focus(); }
+    }}>
+      {visible.map(item => <button type="button" key={item.id} data-style-id={item.id}
+        className="ppt-master-dsh-style-choice" aria-pressed={value === item.id} disabled={busy}
+        onClick={() => onChange(item.id)}>
+        {item.cover && <img src={item.cover} alt="" loading={quick.includes(item) ? "eager" : "lazy"} />}
+        <span><strong>{item.label}</strong>{value === item.id && <small>{t.selected}</small>}</span>
+      </button>)}
+    </div>
+    {selected && <>
+      <div className="ppt-master-dsh-row-between ppt-master-dsh-style-current">
+        <p role="status">{selected.desc}</p>
+        <span className="ppt-master-dsh-row">
+          {selected.cover && <Button small aria-expanded={enlarged} onClick={() => setEnlarged(!enlarged)}>
+            {enlarged ? t.hideSample : t.enlargeSample}
+          </Button>}
+          <Button small disabled={busy} onClick={() => { onChange(""); setEnlarged(false); toggle.current?.focus(); }}>{t.followDirection}</Button>
+        </span>
+      </div>
+      {enlarged && selected.cover && <figure className="ppt-master-dsh-paper"><img src={selected.cover} alt={selected.label + " · " + t.styleSample} /></figure>}
+    </>}
+  </section>;
+}
 
 export function StyleStudio({ model, draft, update, t, busy }) {
   const [expanded, setExpanded] = React.useState(false);

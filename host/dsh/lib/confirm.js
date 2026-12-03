@@ -214,6 +214,7 @@ export async function runConfirm(deps, { project }) {
           project,
           stage,
           revision: view.revision,
+          ...(view.model.design_version ? { design_version: view.model.design_version } : {}),
           selection: reply.selection && typeof reply.selection === "object" ? reply.selection : {},
           via: "host",
           cwd: meta.cwd,

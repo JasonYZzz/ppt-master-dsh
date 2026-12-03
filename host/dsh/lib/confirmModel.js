@@ -11,6 +11,7 @@ export function stage1Initial(model) {
   const template = model.template || {};
   const preselected = [...(template.preselected_keys || [])];
   return {
+    ...(model.visual_styles ? { preferred_visual_style: "" } : {}),
     prose: Object.fromEntries((model.prose || []).map((field) => [field.key, field.value ?? ""])),
     canvas: model.canvas?.value ?? "",
     template: {
@@ -25,10 +26,11 @@ export function stage1Initial(model) {
 
 export function stage2Initial(model) {
   const production = model.production || {};
+  const preferred = model.preferred_visual_style || "";
   return {
-    ...(model.design_version >= 3 ? { palette_source: "" } : {}),
+    ...(model.design_version >= 3 ? { palette_source: preferred ? "sample" : "" } : {}),
     ...(model.design_version >= 2 ? {
-      review_image_notes: false, visual_style_override: "", rendering_override: "", ai_requirement: "allowed",
+      review_image_notes: false, visual_style_override: preferred, rendering_override: "", ai_requirement: "allowed",
       required_assets: [], image_notes_origin: "recommended",
     } : {}),
     direction: model.directions?.selected ?? 0,
@@ -129,6 +131,7 @@ export function droppedEdits(selection, draft, model, stage) {
       if (shown === undefined || shown === recommended) continue; // untouched on the card
       if ((prose[field.key] ?? recommended) !== shown) lost.push(`prose.${field.key}`);
     }
+    if ((fields.preferred_visual_style || "") !== (chosen.preferred_visual_style || "")) lost.push("preferred_visual_style");
     const template = fields.template;
     if (template?.mode === "templates") {
       const wanted = [...(template.selection_keys || [])].sort();
