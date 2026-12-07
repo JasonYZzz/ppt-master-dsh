@@ -25,9 +25,11 @@ from __future__ import annotations
 
 import base64
 import io
+import json
 import os
 import sys
 from collections import deque
+from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
@@ -98,24 +100,58 @@ def cover_data_url(path: Path, *, max_width: int = COVER_WIDTH) -> Optional[str]
     return 'data:image/jpeg;base64,' + base64.b64encode(buffer.getvalue()).decode('ascii')
 
 
-def _card_item(item: dict, builtin_keys: set[str]) -> dict:
+@lru_cache(maxsize=16)
+def _poster_catalog(root: Path, kind: str) -> dict:
+    # A surface command is a fresh process. Read each catalog only once per request.
+    try:
+        catalog = json.loads((root / kind / 'posters.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+    return catalog if isinstance(catalog, dict) else {}
+
+
+def _poster_entry(item: dict) -> dict:
+    root = library_root()
+    kind = item['kind']
+    template_id = item.get('id')
+    if not root or item['key'] != f'library:{kind}:{template_id}':
+        return {}
+    entry = _poster_catalog(root, kind).get(template_id)
+    return entry if isinstance(entry, dict) else {}
+
+
+def _card_item(item: dict, builtin_keys: set[str], lang: str) -> dict:
     key = item['key']
     kind = item['kind']
     template_id = item.get('id') or ''
     workspace = Path(item['workspace_root']) if item.get('workspace_root') else None
     path = _workspace_cover(workspace) if workspace else None
+    entry = _poster_entry(item)
+    poster = None
+    if entry and path is None:
+        candidate = library_root() / kind / template_id / 'poster.webp'
+        if candidate.is_file():
+            poster = cover_data_url(candidate)
     # Explicit and same-ID local workspaces must never borrow another template's cover.
     if template_id and (key in builtin_keys or f'library:{kind}:{template_id}' not in builtin_keys):
         path = path or _library_cover(kind, template_id)
+    label = item.get('label') or template_id
+    summary = item.get('summary') or ''
+    if lang == 'zh' and entry:
+        # Preserve source disambiguation when a local workspace shares the ID.
+        suffix = '（内置）' if label.endswith(' (built-in)') else ''
+        label = (entry.get('label') or label) + suffix
+        summary = entry.get('summary') or summary
     return {
         'key': key, 'kind': kind, 'id': template_id or item.get('label', ''),
-        'label': item.get('label') or template_id, 'summary': item.get('summary') or '',
+        'label': label, 'summary': summary,
+        'poster': poster,
         'source': item.get('source') or 'library',
         'cover': cover_data_url(path) if path else None,
     }
 
 
-def featured(options: dict, selected_keys=()) -> list[dict]:
+def featured(options: dict, selected_keys=(), *, lang: str = 'zh') -> list[dict]:
     """At most five actual candidates, including selected and explicitly specified roots."""
     library = options.get('library', {})
     groups = {kind: list(library.get(kind, [])) for kind in ('deck', 'style', 'layout', 'brand')}
@@ -128,7 +164,7 @@ def featured(options: dict, selected_keys=()) -> list[dict]:
     counts = dict.fromkeys(groups, 0)
     for key in [*selected_keys, *requested]:
         if key in catalog and key not in seen:
-            result.append(_card_item(catalog[key], builtin))
+            result.append(_card_item(catalog[key], builtin, lang))
             seen.add(key)
             counts[catalog[key]['kind']] += 1
             if len(result) == 5:
@@ -141,8 +177,8 @@ def featured(options: dict, selected_keys=()) -> list[dict]:
     missing = []
     while len(result) < 5 and any(remaining.values()):
         kind = min((k for k in groups if remaining[k]), key=counts.get)
-        item = _card_item(remaining[kind].popleft(), builtin)
-        if item['cover']:
+        item = _card_item(remaining[kind].popleft(), builtin, lang)
+        if item['poster'] or item['cover']:
             result.append(item)
             counts[kind] += 1
         else:
@@ -180,6 +216,7 @@ def page(
     offset: int = 0,
     limit: int = DEFAULT_LIMIT,
     selected_keys: tuple | list = (),
+    lang: str = 'zh',
 ) -> dict:
     """Return one page of Stage-1 template candidates with inline covers."""
     if kind not in KINDS + ('all', 'explicit', 'featured'):
@@ -190,7 +227,7 @@ def page(
     project_path = Path(project_path).resolve()
     options, candidates = _stage1_options(project_path)
     if kind == 'featured':
-        items = featured(options, selected_keys)
+        items = featured(options, selected_keys, lang=lang)
         return {'kind': kind, 'query': '', 'offset': 0, 'limit': 5, 'total': len(items), 'items': items}
     builtin = {key for key in candidates if key.startswith('library:') and not key.startswith('library:local:')}
 
@@ -210,6 +247,7 @@ def page(
             if query in ' '.join((
                 str(item.get('label') or ''), str(item.get('id') or ''),
                 str(item.get('summary') or ''),
+                *(str(value) for value in _poster_entry(item).values()),
             )).casefold()
         ]
 
@@ -221,5 +259,5 @@ def page(
         'offset': offset,
         'limit': limit,
         'total': total,
-        'items': [_card_item(item, builtin) for item in window],
+        'items': [_card_item(item, builtin, lang) for item in window],
     }

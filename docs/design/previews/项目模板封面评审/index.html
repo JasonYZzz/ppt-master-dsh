@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>项目模板封面 · 设计评审</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:light dark;--paper:#faf9f6;--panel:#fffefa;--ink:#22251f;--muted:#62645c;--rule:#d8d8cf;--well:#eeeee7;--btn:#282b25;--onbtn:#fff;--shadow:0 10px 25px #272a241f}
+@media(prefers-color-scheme:dark){:root{--paper:#1c1d1a;--panel:#242521;--ink:#efefe9;--muted:#b8bbb0;--rule:#494d42;--well:#2c2e29;--btn:#eef0e7;--onbtn:#252620;--shadow:0 14px 26px #0005}}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #4075c6;outline-offset:4px}button:disabled{cursor:default;opacity:.65}
+header{max-width:1080px;margin:auto;min-height:76px;border-bottom:1px solid var(--rule);padding:14px 26px;display:flex;align-items:center;justify-content:space-between;gap:16px}header b{font:600 20px Georgia,serif}header small{color:var(--muted);border-left:1px solid var(--rule);margin-left:12px;padding-left:12px}
+nav,.seg{display:inline-flex;gap:3px;border:1px solid var(--rule);padding:3px;border-radius:10px;background:var(--well)}nav button,.seg button{border-radius:7px;padding:6px 12px;font-size:13px}button[aria-pressed=true]{background:var(--panel);box-shadow:0 1px 5px #0002;font-weight:650}
+main{max-width:900px;margin:auto;padding:28px 24px 36px}h1,h2,h3,p,figure{margin:0}h1{font:650 clamp(26px,4vw,38px)/1.22 "Songti SC","STSong",serif;letter-spacing:-.03em}h2{font-size:22px;line-height:1.35}p{color:var(--muted)}.head,.info,.sheetHead,.actions,.foot{display:flex;align-items:center;justify-content:space-between;gap:14px}.head p{margin-top:7px}.head{margin:3px 0 15px}.gallery{overflow:hidden;background:var(--well);border-radius:18px;border:1px solid var(--rule)}.fan{position:relative;isolation:isolate;height:clamp(298px,40vw,385px);--step:clamp(55px,11vw,125px);--width:clamp(178px,25vw,242px);overflow:hidden}
+.cover{position:absolute;width:var(--width);aspect-ratio:4/5;top:25px;left:50%;padding:0;border-radius:6px;overflow:hidden;box-shadow:var(--shadow);background:var(--panel);border:1px solid #191c191f;transform:translateX(calc(-50% + var(--d)*var(--step))) translateY(var(--y)) rotate(var(--a)) scale(var(--s));transition:transform .28s ease-out}
+.cover img{display:block;width:100%;height:100%;object-fit:contain}.cover[data-center=true]{outline:1px solid #4e51444d;outline-offset:3px}.fan.old .cover{aspect-ratio:16/10;top:30%;background:var(--panel)}
+.controls{padding:0 10px 14px;display:flex;align-items:center;justify-content:center;gap:18px}.arrow{border-radius:100%;width:34px;height:34px;background:var(--panel);border:1px solid var(--rule);font:22px/1 Arial}.dots{display:flex}.dot{padding:8px 5px}.dot:before{content:"";display:block;height:7px;width:7px;border-radius:8px;background:var(--muted);opacity:.42}.dot[aria-current=true]:before{width:21px;opacity:1;background:var(--ink)}.info{padding:22px 24px;background:var(--panel);border-top:1px solid var(--rule)}.info p{max-width:32em;margin:4px 0}.kind,.caption{color:var(--muted);font-size:12px}.action{border:1px solid var(--rule);border-radius:8px;padding:9px 15px;background:var(--panel);white-space:nowrap}.primary{background:var(--btn);color:var(--onbtn);border-color:var(--btn)}.actions{gap:7px}.foot{margin-top:14px;font-size:13px;flex-wrap:wrap}.foot a{color:var(--muted);text-underline-offset:3px}.presets{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(195px,1fr);gap:18px;align-items:start}.stage,.picker{background:var(--panel);padding:14px;border:1px solid var(--rule);border-radius:14px}.stage img,.tile img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:5px}.stage button{width:100%;padding:0;display:block}.stage figcaption{margin-top:14px}.stage p{margin:4px 0}.picker{max-height:510px;overflow:auto}.picker h3{font-size:14px;margin:0 0 12px}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tile{border:1px solid var(--rule);border-radius:7px;padding:4px;text-align:left;line-height:1.3}.tile[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-1px}.tile strong{display:block;font-size:12px;margin:5px}.more{font-size:12px;padding:9px 0 0;text-decoration:underline}.notice{margin-top:14px;font-size:13px}dialog{background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:12px;padding:22px;max-width:min(740px,94vw);max-height:92vh;overflow:auto}dialog::backdrop{background:#181c1bd9}dialog img{display:block;width:100%;max-height:48vh;object-fit:contain;margin:12px auto;background:var(--well)}dialog p{max-width:58ch}dialog small{color:var(--muted)}.sheetHead h2{font-size:20px}.close{border:1px solid var(--rule);border-radius:6px;padding:4px 12px}
+@media(max-width:650px){header{align-items:flex-start;flex-direction:column;gap:10px;padding:12px 16px}main{padding:17px 12px}.head,.info{align-items:start;flex-direction:column}.head{gap:9px}.info{padding:16px}.presets{grid-template-columns:1fr}.picker{max-height:none}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.actions{flex-wrap:wrap}.fan{height:278px;--width:173px;--step:54px}.cover{top:18px}.controls{padding-bottom:10px}}
+@media(max-width:390px){.fan{--step:39px;--width:162px;height:250px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.seg button{padding:5px 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<header><div><b>PPT Master</b><small>封面设计评审</small></div><nav aria-label="评审步骤"><button id="nav1" aria-pressed="true">第一轮 · 项目模板</button><button id="nav2" aria-pressed="false">第二轮 · 风格预设</button></nav></header>
+<main>
+<section id="one"><div class="head"><div><h1>选择项目模板</h1><p>浏览五个推荐项目，查看每个模板适合怎样的演示。</p></div><div class="seg" aria-label="封面对照" role="group"><button id="after" aria-pressed="true">设计稿</button><button id="before" aria-pressed="false">当前封面</button></div></div>
+<div class="gallery"><div class="fan" id="fan" role="group" aria-label="项目模板，左右方向键切换"></div><div class="controls"><button class="arrow" id="prev" aria-label="上一项">‹</button><div id="dots" class="dots"></div><button class="arrow" id="next" aria-label="下一项">›</button></div>
+<div class="info"><div aria-live="polite"><div class="kind" id="kind"></div><h2 id="name"></h2><p id="desc"></p></div><div class="actions"><button class="action" id="details">查看模板原图</button><button class="action primary" id="choose">选用此项目</button></div></div></div><div class="foot"><span id="selection" role="status"></span><a href="封面对照.jpg">查看五组并排对照 ↗</a></div></section>
+<section id="two" hidden><div class="head"><div><h1>选择视觉风格</h1><p>点选预设比较样张，点击大图可查看原图。</p></div></div><div class="presets"><figure class="stage"><button id="full" aria-label="放大预设原图"><img id="stageImg" alt=""></button><figcaption aria-live="polite"><span class="kind">预设原图</span><h2 id="styleName"></h2><p id="styleDesc"></p></figcaption></figure><aside class="picker"><h3>风格预设</h3><div id="tiles" class="tiles"></div><button id="more" class="more" aria-expanded="false">展开全部 18 种</button></aside></div><p class="notice">本页演示第二轮的风格选择。缩略图与放大预览读取同一份内置样张。</p></section>
+</main><dialog id="modal" aria-labelledby="mTitle"><div class="sheetHead"><h2 id="mTitle"></h2><button class="close" id="close">关闭</button></div><img id="mImg" alt=""><p id="mDesc"></p><small id="mSource"></small></dialog>
+<script>
+const projects = [
+ {id:'中国电信',kind:'deck',type:'整套演示',name:'中国电信',file:'telecom',desc:'用于政企数字化方案、转型规划与内部评审。',note:'海报以产业园区为示例，沿用工作区自带的标志、天际线与红色飘带。'},
+ {id:'academic-research',kind:'style',type:'表达风格',name:'学术研究',file:'research',desc:'用于课题答辩、方法报告与研究结果汇报。',note:'海报中的曲线取自独立同分布样本均值的标准误公式，展示研究问题与证据的对应关系。'},
+ {id:'editorial_bleed',kind:'layout',type:'页面版式',name:'满版画册',file:'editorial',desc:'适合图片主导的建筑、空间与专题摄影叙事。',note:'海报以建筑光影演示满版出血与图上标题。建筑图为本次评审生成的示意影像。'},
+ {id:'accenture',kind:'brand',type:'品牌规范',name:'埃森哲风格',file:'advisory',desc:'用于技术转型、系统集成与咨询交付提案。',note:'依工作区规范，以黑色标题、白底与单处紫色强调组织提案。品牌名称以普通文字排印。'},
+ {id:'中汽研',kind:'deck',type:'整套演示',name:'中汽研',file:'automotive',desc:'用于汽车认证、性能测评与技术交流。',note:'海报使用工作区自带的标志。试车场为本次评审生成的示意场景。'}
+];
+const styles = [
+ {
+  "id": "pixel-art",
+  "label": "像素风",
+  "desc": "严格像素网格、块状形体、有限色、扁平表达。"
+ },
+ {
+  "id": "dark-tech",
+  "label": "深色科技",
+  "desc": "深色背景、发光强调色、几何精确。"
+ },
+ {
+  "id": "ink-wash",
+  "label": "水墨",
+  "desc": "宣纸留白、笔触、印章、静气，新中式表达。"
+ },
+ {
+  "id": "glassmorphism",
+  "label": "玻璃拟态",
+  "desc": "半透明玻璃面板、渐变光感、漂浮层次。"
+ },
+ {
+  "id": "swiss-minimal",
+  "label": "瑞士极简",
+  "desc": "网格严谨、层级分明、大量留白、装饰极少。"
+ },
+ {
+  "id": "soft-rounded",
+  "label": "柔和圆角",
+  "desc": "圆角卡片、柔和投影、亲和现代。"
+ },
+ {
+  "id": "blueprint",
+  "label": "蓝图",
+  "desc": "深底蓝图线稿、等距结构、工程标注。"
+ },
+ {
+  "id": "editorial",
+  "label": "杂志编辑风",
+  "desc": "杂志式层级、栏线、衬线与无衬线交织。"
+ },
+ {
+  "id": "photo-editorial",
+  "label": "摄影编辑风",
+  "desc": "满版摄影主导，文字点缀与图注配合。"
+ },
+ {
+  "id": "data-journalism",
+  "label": "数据新闻",
+  "desc": "多栏微图表、侧栏、来源线、信息密度高。"
+ },
+ {
+  "id": "brutalist",
+  "label": "粗野主义",
+  "desc": "报纸密度、粗线框、原始结构、扁平表达。"
+ },
+ {
+  "id": "memphis",
+  "label": "孟菲斯",
+  "desc": "撞色块、几何碎片、粗描边。"
+ },
+ {
+  "id": "zine",
+  "label": "小刊",
+  "desc": "孔版印刷错位、半色调、有限色、印刷颗粒。"
+ },
+ {
+  "id": "vintage-poster",
+  "label": "复古海报",
+  "desc": "20 世纪中期风格的扁平色块、半色调与暖调复古几何。"
+ },
+ {
+  "id": "paper-cut",
+  "label": "剪纸",
+  "desc": "层叠剪纸、层间柔影、手作质感。"
+ },
+ {
+  "id": "sketch-notes",
+  "label": "手绘笔记",
+  "desc": "暖纸底、涂鸦线条、柔和彩块。"
+ },
+ {
+  "id": "ink-notes",
+  "label": "墨迹笔记",
+  "desc": "浅底、黑色手写墨迹、稀疏语义强调。"
+ },
+ {
+  "id": "chalkboard",
+  "label": "黑板",
+  "desc": "深石板底、粉笔笔触、粉彩强调。"
+ }
+];
+const root='../../../../', presets=root+'scripts/confirm_ui/static/style_previews/';
+const $=id=>document.getElementById(id);
+const old=p=>root+'assets/template-covers/'+p.kind+'/'+encodeURIComponent(p.id)+'/cover.webp';
+const raw=s=>presets+s.id+'.svg';
+let pos=0, original=false, styleIndex=0, all=false;
+const chosen=new Map();
+function browse(index,focus=false){
+ pos=(index+projects.length)%projects.length;
+ const p=projects[pos]; $('fan').classList.toggle('old',original);
+ [...$('fan').children].forEach((b,i)=>{
+  const d=(i-pos+7)%5-2, n=Math.abs(d);
+  b.style.cssText='--d:'+d+';--y:'+(n*13)+'px;--a:'+(d*6.8)+'deg;--s:'+(1-n*.07)+';z-index:'+(5-n);
+  b.dataset.center=String(!d);b.tabIndex=d?-1:0;b.setAttribute('aria-current',String(!d));
+  b.firstChild.src=original?old(projects[i]):projects[i].file+'.webp';
+  $('dots').children[i].setAttribute('aria-current',String(!d));
+ });
+ $('kind').textContent=(pos+1)+' / 5 · '+p.type;$('name').textContent=p.name;$('desc').textContent=p.desc;
+ $('choose').disabled=chosen.get(p.kind)===p;$('choose').textContent=$('choose').disabled?'已选用':'选用此项目';
+ $('selection').textContent=chosen.size?'评审草稿已选 · '+[...chosen.values()].map(p=>p.name).join('、'):'评审草稿 · 尚未选用项目';
+ if(focus)$('fan').children[pos].focus({preventScroll:true});
+}
+function dialog(title,src,desc,source){
+ $('mTitle').textContent=title;$('mImg').src=src;$('mImg').alt=title;$('mDesc').textContent=desc;$('mSource').textContent=source;$('modal').showModal();
+}
+function detail(){const p=projects[pos];dialog(p.name+' · 当前模板原图',old(p),p.note,'内置文件 · '+p.kind+'/'+p.id+'/cover.webp');}
+projects.forEach((p,i)=>{
+ const b=document.createElement('button');b.className='cover';b.setAttribute('aria-label',p.name+' · '+p.type);
+ const img=new Image();img.alt='';b.append(img);b.onclick=()=>i===pos?detail():browse(i,true);$('fan').append(b);
+ const dot=document.createElement('button');dot.className='dot';dot.setAttribute('aria-label','浏览'+p.name);dot.onclick=()=>browse(i);$('dots').append(dot);
+});
+$('fan').onkeydown=e=>{const steps={ArrowLeft:pos-1,ArrowRight:pos+1,Home:0,End:projects.length-1};if(e.key in steps){e.preventDefault();browse(steps[e.key],true)}};
+let startX=null,startY=0,swiped=false;
+$('fan').addEventListener('touchstart',e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY;swiped=false},{passive:true});
+$('fan').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;if(startX!==null && Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.4){swiped=true;browse(pos+(dx<0?1:-1))}startX=null},{passive:true});
+$('fan').addEventListener('click',e=>{if(swiped){e.stopImmediatePropagation();swiped=false}},true);
+$('prev').onclick=()=>browse(pos-1);$('next').onclick=()=>browse(pos+1);
+$('choose').onclick=()=>{const p=projects[pos];chosen.set(p.kind,p);browse(pos,true)};
+$('details').onclick=detail;$('close').onclick=()=>$('modal').close();
+function compare(value){original=value;$('after').setAttribute('aria-pressed',String(!value));$('before').setAttribute('aria-pressed',String(value));browse(pos)}
+$('after').onclick=()=>compare(false);$('before').onclick=()=>compare(true);
+function showStyle(i){styleIndex=i;const s=styles[i];$('stageImg').src=raw(s);$('stageImg').alt=s.label+'预设原图';$('styleName').textContent=s.label;$('styleDesc').textContent=s.desc;
+ [...$('tiles').children].forEach((b,j)=>{b.hidden=!all&&j>=4&&j!==i;b.setAttribute('aria-pressed',String(j===i))});}
+styles.forEach((s,i)=>{const b=document.createElement('button');b.className='tile';const img=new Image();img.alt='';img.src=raw(s);const name=document.createElement('strong');name.textContent=s.label;b.append(img,name);b.onclick=()=>showStyle(i);$('tiles').append(b)});
+$('more').onclick=()=>{all=!all;$('more').textContent=all?'收起':'展开全部 18 种';$('more').setAttribute('aria-expanded',String(all));showStyle(styleIndex)};
+$('full').onclick=()=>{const s=styles[styleIndex];dialog(s.label+' · 预设原图',raw(s),s.desc,'内置文件 · style_previews/'+s.id+'.svg')};
+function screen(n){$('one').hidden=n!==1;$('two').hidden=n!==2;[1,2].forEach(i=>$('nav'+i).setAttribute('aria-pressed',String(i===n)))}
+$('nav1').onclick=()=>screen(1);$('nav2').onclick=()=>screen(2);browse(0);showStyle(0);
+</script></html>

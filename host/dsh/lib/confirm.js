@@ -147,7 +147,7 @@ export async function runConfirm(deps, { project }) {
     if (reply.action === "featured" && stage === 1) {
       // A saved draft or a full-catalog pick can contain keys outside the initial five.
       try {
-        const page = await bridge.invoke({ cmd: "catalog.covers", project, kind: "featured",
+        const page = await bridge.invoke({ cmd: "catalog.covers", project, lang, kind: "featured",
           selected_keys: draft.template?.selection_keys || [] });
         const template = { ...view.model.template, featured: page.items };
         view = { ...view, model: { ...view.model, template } };
@@ -167,7 +167,7 @@ export async function runConfirm(deps, { project }) {
       const entry = panel?.entry ?? draft.template ?? initial().template;
       const origin = panel?.origin || (typeof reply.origin === "string" && reply.origin) || `template:${request.kind}`;
       try {
-        const page = await bridge.invoke({ cmd: "catalog.covers", project, ...request });
+        const page = await bridge.invoke({ cmd: "catalog.covers", project, lang, ...request });
         panel = { ...page, entry, origin };
         focus = "catalog";
       } catch (error) {

@@ -214,7 +214,7 @@ background:var(--bg);border:1px solid var(--line-strong);border-radius:12px;curs
 .ppt-master-dsh-tile:hover:enabled{background:var(--hover)}
 .ppt-master-dsh-tile[aria-pressed=true],.ppt-master-dsh-tile[data-selected=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .ppt-master-dsh-tile img,.ppt-master-dsh-tile .ppt-master-dsh-ph{display:block;width:100%;aspect-ratio:16/10;object-fit:contain;border-radius:6px;background:#fff}
-.ppt-master-dsh-tile .ppt-master-dsh-ph{background:var(--hover);font-size:20px}
+.ppt-master-dsh-tile .ppt-master-dsh-ph{display:grid;place-items:center;background:var(--hover);font-size:var(--caption)}
 .ppt-master-dsh-tile strong,.ppt-master-dsh-tile span{font-size:var(--caption);overflow-wrap:anywhere}
 .ppt-master-dsh-tile>span:not(.ppt-master-dsh-check){color:var(--muted)}
 .ppt-master-dsh-tile .ppt-master-dsh-check{position:absolute;top:14px;right:14px;box-shadow:0 0 0 2px var(--bg)}
@@ -230,9 +230,25 @@ background:var(--bg);border:1px solid var(--line-strong);border-radius:12px;curs
 .ppt-master-dsh-paper>img,.ppt-master-dsh-paper>svg{display:block;width:min(100%,485px);aspect-ratio:16/9;object-fit:contain}
 .ppt-master-dsh-paper>figcaption{color:var(--muted);font-size:var(--caption);justify-self:start}
 .ppt-master-dsh .ppt-master-dsh-mode-help{color:var(--muted);font-size:var(--caption);margin:2px 0 6px}
-.ppt-master-dsh-sec:has(.ppt-master-dsh-basis) .ppt-master-dsh-fan{height:clamp(156px,29cqw,195px)}
-.ppt-master-dsh-sec:has(.ppt-master-dsh-basis) .ppt-master-dsh-fan button{width:clamp(160px,31cqw,215px);top:9px}
+.ppt-master-dsh-fan{--poster-width:clamp(152px,30cqw,218px);height:calc(var(--poster-width)*1.25 + 56px);background:var(--stage);border-radius:12px;overflow:hidden;touch-action:pan-y}
+.ppt-master-dsh-fan button{top:14px;width:var(--poster-width);aspect-ratio:4/5;border-radius:6px}
+.ppt-master-dsh-fan [data-center=true]{outline:1px solid var(--line-strong);outline-offset:2px}
+.ppt-master-dsh-switcher{margin:8px auto;gap:10px}
+.ppt-master-dsh-dots{display:inline-flex}
+.ppt-master-dsh-dots button{border:0;background:none;cursor:pointer;padding:9px 4px}
+.ppt-master-dsh-dots button::before{content:"";display:block;width:6px;height:6px;border-radius:6px;background:var(--muted)}
+.ppt-master-dsh-dots button[aria-current=true]::before{background:var(--text);width:17px}
 .ppt-master-dsh-sec .ppt-master-dsh-basis-info{margin:8px 0}
+@container pptmdsh (min-width:540px){
+.ppt-master-dsh-basis-info{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.ppt-master-dsh-basis-info .ppt-master-dsh-row{margin:0}
+}
+.ppt-master-dsh-gallery img[data-poster=true]{aspect-ratio:4/5}
+.ppt-master-dsh-zoom{border:0;background:none;padding:0;width:min(100%,485px);cursor:zoom-in}
+.ppt-master-dsh-zoom img,.ppt-master-dsh-lightbox img{display:block;width:100%;height:auto}
+.ppt-master-dsh-lightbox{color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(900px,94vw);max-height:90vh}
+.ppt-master-dsh-lightbox img{margin-top:10px;max-height:72vh;object-fit:contain}
+.ppt-master-dsh-lightbox::backdrop{background:#171a18b8}
 .ppt-master-dsh-style-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:8px;margin:8px 0}
 .ppt-master-dsh-style-grid .ppt-master-dsh-tile img{aspect-ratio:16/9;object-fit:contain}
 .ppt-master-dsh-asset{display:grid;grid-template-columns:minmax(50px,1fr) minmax(100px,3fr) auto;gap:8px;align-items:end}

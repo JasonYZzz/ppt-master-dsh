@@ -4,44 +4,41 @@ import { SamplePage } from "./SamplePage.jsx";
 
 import { effectivePaletteSource } from "../lib/confirmModel.js";
 
-function sampleImage(image, roles, palette) {
-  if (!image || !roles || !palette) return image;
-  const svg = atob(image.split(",")[1]).replace(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi,
-    paint => palette[roles[paint]] || paint);
-  return "data:image/svg+xml;base64," + btoa(svg);
-}
-
 const quickStyleIds = ["pixel-art", "dark-tech", "ink-wash", "glassmorphism"];
 
 export function StyleStudio({ model, draft, update, t, busy, showStyle, setShowStyle }) {
   const [expanded, setExpanded] = React.useState(false);
-  const [page, setPage] = React.useState("body");
+  const lightbox = React.useRef(null);
   const entries = model.visual_styles || [];
   const selected = entries.find(item => item.id === draft.visual_style_override);
   const direction = model.directions.candidates[draft.direction];
   const source = effectivePaletteSource(model, draft);
   const palette = source === "sample" ? selected?.palette : direction.palette;
-  const preview = sampleImage(page === "cover" ? selected?.title_cover : selected?.cover,
-    selected?.paint_roles, source === "direction" ? palette : null);
   const shortlist = quickStyleIds.map(id => entries.find(item => item.id === id)).filter(Boolean);
   if (selected && !shortlist.includes(selected)) shortlist.unshift(selected);
-  const showingSample = Boolean(showStyle && preview);
+  const showingSample = Boolean(showStyle && selected);
   return <>
     {selected && <div className="ppt-master-dsh-row" role="group" aria-label={t.directionsLabel}>
       <Button pressed={!showingSample} onClick={() => setShowStyle(false)}>{t.layoutSample}</Button>
       <Button pressed={showingSample} onClick={() => setShowStyle(true)}>{t.styleSample}</Button>
     </div>}
     <figure className="ppt-master-dsh-paper">
-      {showingSample ? <img src={preview} alt={selected.label} /> :
+      {showingSample ? (selected.cover ?
+        <button type="button" className="ppt-master-dsh-zoom" aria-label={t.enlargeSample}
+          onClick={() => lightbox.current.showModal()}>
+          <img src={selected.cover} alt={selected.label} />
+        </button> : <p>{t.noCover}</p>) :
         <SamplePage candidate={direction} t={t} imageUsage={draft.image_usage} />}
       <figcaption>{showingSample ? t.styleSample : t.layoutSample} · {showingSample ? selected.label : direction?.name}</figcaption>
     </figure>
+    {showingSample && selected.cover && <dialog className="ppt-master-dsh-lightbox" ref={lightbox}
+      aria-label={selected.label} onClick={event => { if (event.target === lightbox.current) lightbox.current.close(); }}>
+      <div className="ppt-master-dsh-row-between"><strong>{selected.label}</strong>
+        <Button onClick={() => lightbox.current.close()}>{t.hideSample}</Button></div>
+      <img src={selected.cover} alt={selected.label} />
+    </dialog>}
     <Section collapsible summary={t.adjustStyle} hint={selected?.label}>
       {selected && <p className="ppt-master-dsh-card-note">{selected.desc}</p>}
-      {selected?.title_cover && <div className="ppt-master-dsh-row">
-        {[["cover", t.coverPage], ["body", t.bodyPage]].map(([id, label]) =>
-          <Button small key={id} pressed={page === id} onClick={() => { setPage(id); setShowStyle(true); }}>{label}</Button>)}
-      </div>}
       {selected && <Swatches palette={palette} />}
       {selected?.palette && <div className="ppt-master-dsh-row">
         <Button small disabled={busy || direction.keep_palette} pressed={source === "sample"}

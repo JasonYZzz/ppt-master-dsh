@@ -92,7 +92,20 @@ export function ConfirmCard({ detail, pending, question }) {
     }
     setProjectsOpen(true);
     setBasis(selectionKeys[0] || featured[0]?.key || "");
-    focusInCard(featured.length ? "[data-center=true]" : "[data-project-mode]");
+    focusSoon(() => {
+      const card = shell.current;
+      const gallery = card?.querySelector(".ppt-master-dsh-basis");
+      const target = gallery?.querySelector("[data-center=true]");
+      if (!target) return card?.querySelector("[data-project-mode]");
+      // Bring the gallery controls and the choose action above the sticky footer.
+      const top = card.getBoundingClientRect().top;
+      const bottom = card.querySelector(".ppt-master-dsh-footer")?.getBoundingClientRect().top
+        ?? card.getBoundingClientRect().bottom;
+      const bounds = gallery.getBoundingClientRect();
+      const overflow = Math.min(bounds.bottom - bottom + 12, bounds.top - top - 12);
+      if (overflow > 0) card.scrollTop += overflow;
+      return target;
+    });
   }
   function showPreview(item) {
     listPosition.current = { top: shell.current.scrollTop, trigger: document.activeElement, key: item.key };

@@ -182,7 +182,7 @@ def cmd_catalog_covers(request: dict) -> dict:
         query=_opt_str(request, 'query') or '',
         offset=_int(request, 'offset', 0, 0, 10**6),
         limit=_int(request, 'limit', covers.DEFAULT_LIMIT, 1, covers.MAX_LIMIT),
-        selected_keys=selected_keys,
+        selected_keys=selected_keys, lang=_opt_str(request, 'lang') or 'zh',
     )
 
 

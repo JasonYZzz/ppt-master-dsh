@@ -4,9 +4,9 @@ JasonYZzz 独立维护个人项目 `ppt-master-dsh`，首个 GitHub 公开发行
 
 首发应做到 **用户从 DSH 插件页安装后，按提示完成 Python 初始化，输入 `/ppt-master-dsh`，可以选模板、逐页审阅并导出可编辑的 PowerPoint**。
 
-## 0.2.3 本地测试版
+## 0.2.3 版本说明
 
-第一轮显示需求推荐和可选的自有模板入口，第二轮直接比较三套项目方案。单击某个方案可放大示意，在「调整视觉风格」中可选用风格样张。本地构建使用 `tools/pack-dsh-release.py` 产出 `ppt-master-dsh-0.2.3.tgz`，通过 DSH 的 Web profile 安装。[两轮卡片实机记录](../design/模板选择与确认卡升级方案.md)
+第一轮支持按主题搜索项目海报，详情显示原模板封面。第二轮可比较三套方案，放大查看 18 种风格的预设原图。公开安装包收录 14 个表达风格模板和 7 个版式模板。完整源码另含 21 个品牌规范和 2 套演示，可按安装文档构建本地完整版。[封面与实机记录](../design/项目模板封面优化计划.md)
 
 ## 0.2.2 版本说明
 
@@ -36,10 +36,10 @@ npm 带 `@` 的 scope 既可以属于个人，也可以属于组织。个人 sco
 
 ## 2. 当前可用的 GitHub 安装方式
 
-在 macOS Desktop 的 **插件 → 添加插件** 中粘贴 [0.2.2 安装包地址](https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.2/ppt-master-dsh-0.2.2.tgz)，安装后在插件列表启用「ppt-master-dsh · PPT 制作」。本地 Web profile 可以直接运行：
+在 macOS Desktop 的 **插件 → 添加插件** 中粘贴 [0.2.3 安装包地址](https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.3/ppt-master-dsh-0.2.3.tgz)，安装后在插件列表启用「ppt-master-dsh · PPT 制作」。本地 Web profile 可以直接运行：
 
 ```bash
-dsh plugin --profile web add https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.2/ppt-master-dsh-0.2.2.tgz
+dsh plugin --profile web add https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.3/ppt-master-dsh-0.2.3.tgz
 ```
 
 安装包自带插件、技能、通用模板和导出引擎。准备 Python 3.12，在新会话输入 `/ppt-master-dsh` 并请求初始化。首次安装需要联网下载 Python 依赖。 [安装、配置与兼容性](installation.md#install)

@@ -25,7 +25,11 @@ EXCLUDE = (
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", nargs="?", type=Path, default=ROOT / "dist")
-    destination = parser.parse_args().destination.resolve()
+    parser.add_argument("--local-catalog", action="store_true",
+                        help="Include the checkout’s brand and deck workspaces for a private local installation")
+    args = parser.parse_args()
+    destination = args.destination.resolve()
+    excluded = ("scripts/tests/",) if args.local_catalog else EXCLUDE
     destination.mkdir(parents=True, exist_ok=True)
 
     subprocess.run(["npm", "run", "build"], cwd=PLUGIN, check=True, stdout=sys.stderr)
@@ -48,16 +52,17 @@ def main() -> None:
 
         skill = stage / "skill"
         for name in tracked:
-            if not name or name.startswith(EXCLUDE):
+            if not name or name.startswith(excluded):
                 continue
             target = skill / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, target)
         # Publish generic templates. Keep the two catalog types available for local registrations.
-        for name in ("brands", "decks"):
-            directory = skill / "templates" / name
-            directory.mkdir()
-            (directory / f"{name}_index.json").write_text("{}\n", encoding="utf-8")
+        if not args.local_catalog:
+            for name in ("brands", "decks"):
+                directory = skill / "templates" / name
+                directory.mkdir()
+                (directory / f"{name}_index.json").write_text("{}\n", encoding="utf-8")
 
         for name in ("SKILL.md", "scripts/setup_dsh_runtime.py", "scripts/surface/cli.py"):
             if not (skill / name).is_file():

@@ -5,6 +5,8 @@ import { kindOfKey } from "./Gallery.jsx";
 
 export function BasisGallery({ items, focusActive, activeKey, setActive, template, busy, t, onSelect, onDetails }) {
   const centerButton = React.useRef(null);
+  const touchStart = React.useRef(null);
+  const suppressClick = React.useRef(false);
   const keys = template?.selection_keys || [];
   const index = Math.max(0, items.findIndex(item => item.key === activeKey));
   const active = items[index];
@@ -24,7 +26,28 @@ export function BasisGallery({ items, focusActive, activeKey, setActive, templat
 
   return <section className="ppt-master-dsh-basis">
     {active ? <>
-      <div className="ppt-master-dsh-fan" role="group" aria-label={t.catalogTitle} onKeyDown={move}>
+      <div className="ppt-master-dsh-fan" role="group" aria-label={t.catalogTitle} onKeyDown={move}
+        onTouchStart={event => {
+          suppressClick.current = false;
+          touchStart.current = event.touches.length === 1 ? event.touches[0] : null;
+        }}
+        onTouchCancel={() => { touchStart.current = null; }}
+        onTouchEnd={event => {
+          const start = touchStart.current;
+          touchStart.current = null;
+          if (!start || busy || items.length < 2) return;
+          const dx = event.changedTouches[0].clientX - start.clientX;
+          const dy = event.changedTouches[0].clientY - start.clientY;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            suppressClick.current = true;
+            step(dx < 0 ? 1 : -1);
+          }
+        }}
+        onClickCapture={event => {
+          if (suppressClick.current && event.detail !== 0) event.stopPropagation();
+          suppressClick.current = false;
+        }}
+        onPointerDown={() => { suppressClick.current = false; }}>
         {items.map((item, i) => {
           const half = Math.floor(items.length / 2);
           const delta = (i - index + items.length + half) % items.length - half;
@@ -35,7 +58,7 @@ export function BasisGallery({ items, focusActive, activeKey, setActive, templat
             style={{ "--d": delta, "--angle": delta * 6 + "deg", "--rise": distance * 10 + "px",
               "--scale": 1 - distance * 0.065, zIndex: items.length - distance }}
             onClick={() => center ? onDetails(item) : setActive(item.key)}>
-            {item.cover ? <img src={item.cover} alt="" draggable="false" /> :
+            {(item.poster || item.cover) ? <img src={item.poster || item.cover} alt="" draggable="false" /> :
               <span className="ppt-master-dsh-cover-missing"><strong>{item.label}</strong>
                 <span>{t.noCover}</span></span>}
           </button>;
@@ -43,6 +66,9 @@ export function BasisGallery({ items, focusActive, activeKey, setActive, templat
       </div>
       {items.length > 1 && <div className="ppt-master-dsh-switcher" onKeyDown={move}>
         <Button disabled={busy} aria-label={t.prevTemplate} onClick={() => step(-1)}>‹</Button>
+        <span className="ppt-master-dsh-dots">{items.map((item, i) =>
+          <button key={item.key} type="button" disabled={busy} aria-label={item.label}
+            aria-current={i === index ? "true" : undefined} onClick={() => setActive(item.key)} />)}</span>
         <span>{index + 1} / {items.length}</span>
         <Button disabled={busy} aria-label={t.nextTemplate} onClick={() => step(1)}>›</Button>
       </div>}

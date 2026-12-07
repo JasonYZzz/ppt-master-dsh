@@ -300,6 +300,28 @@ class SurfaceCliTests(unittest.TestCase):
         self._refused({'cmd': 'catalog.covers', 'project': str(self.project), 'kind': 'nope'},
                       'bad_request')
 
+    def test_gallery_posters_are_scoped_to_builtin_candidates(self) -> None:
+        from surface import covers
+        from unittest.mock import patch
+
+        library = Path(__file__).resolve().parents[2] / 'assets' / 'template-covers'
+        with patch.dict('os.environ', {covers.COVER_LIBRARY_ENV: str(library)}):
+            results = covers.page(self.project, query='估计精度')
+            self.assertEqual(results['total'], 1)
+            item = results['items'][0]
+            self.assertEqual(item['key'], 'library:style:academic-research')
+            self.assertEqual(item['label'], '学术研究')
+            self.assertTrue(item['poster'] and item['cover'])
+            self.assertNotEqual(item['poster'], item['cover'])
+            options, _ = covers._stage1_options(self.project)
+            self.assertEqual(covers.featured(options, [item['key']])[0], item)
+            english = covers.page(self.project, query='academic-research', lang='en')['items'][0]
+            self.assertEqual(english['label'], 'academic-research')
+            local = dict(english, key='library:local:style:academic-research',
+                         label='Local', workspace_root=str(self.root))
+            same_id = covers.featured({'library': {'style': [local, english]}}, [local['key']])[0]
+            self.assertEqual((same_id['label'], same_id['poster'], same_id['cover']), ('Local', None, None))
+
     def test_featured_resolves_selected_keys_from_the_same_catalog(self) -> None:
         request = {'cmd': 'catalog.covers', 'project': str(self.project), 'kind': 'featured'}
         key = 'library:brand:中汽研'

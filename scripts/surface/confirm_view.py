@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import base64
 import sys
-from xml.etree import ElementTree as ET
 from pathlib import Path
 from typing import Optional
 
@@ -157,7 +156,7 @@ def _stage1_model(
         'mode': str(options.get('default_mode') or 'free_design'),
         'counts': {kind: len(library.get(kind) or []) for kind in TEMPLATE_KINDS},
         'explicit': explicit,
-        'featured': covers.featured(options, options.get('preselected_keys', [])),
+        'featured': covers.featured(options, options.get('preselected_keys', []), lang=lang),
         'preselected_keys': [str(k) for k in options.get('preselected_keys') or []],
     }
     return {
@@ -217,23 +216,6 @@ def _image_url(svg):
     return 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode()).decode()
 
 
-def _title_sample(svg, label, palette):
-    # Reuse the artwork and material of the body illustration on the title page.
-    root = ET.fromstring(svg)
-    ns = '{http://www.w3.org/2000/svg}'
-    for group in root.iter():
-        for node in list(group):
-            if node.tag == ns + 'text':
-                group.remove(node)
-    ET.SubElement(root, ns + 'rect', x='0', y='0', width='740', height='720',
-                  fill=palette['background'], opacity='0.94')
-    ET.SubElement(root, ns + 'rect', x='82', y='290', width='90', height='8', fill=palette['accent'])
-    title = ET.SubElement(root, ns + 'text', x='80', y='402', fill=palette['primary'],
-                          attrib={'font-size': '64', 'font-weight': '700', 'font-family': 'sans-serif'})
-    title.text = label
-    return ET.tostring(root, encoding='unicode')
-
-
 def _style_previews(catalogs: dict, lang: str, selected: str | None = None, *, overview: bool = False) -> list[dict]:
     directory = _SCRIPTS_DIR / 'confirm_ui' / 'static' / 'style_previews'
     entries = _options(catalogs, 'visual_styles', lang)
@@ -249,9 +231,8 @@ def _style_previews(catalogs: dict, lang: str, selected: str | None = None, *, o
             item['cover'] = _image_url(svg)
             if not overview and item['id'] in themes.SAMPLES:
                 anchors = themes.palette(item['id'])
-                title = _title_sample(svg, item['label'], anchors)
                 item.update(palette=anchors, rendering=themes.SAMPLES[item['id']][1],
-                            title_cover=_image_url(title), paint_roles=themes.color_roles(svg, anchors))
+                            paint_roles=themes.color_roles(svg, anchors))
     return entries
 
 

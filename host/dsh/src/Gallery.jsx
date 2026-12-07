@@ -88,10 +88,10 @@ export function Gallery({ detail, t, draft, busy, onSelect, onNavigate, preview,
                 onClick={() => showPreview(item)}
               >
                 <Check />
-                {item.cover ? (
-                  <img src={item.cover} alt="" loading="lazy" />
+                {(item.poster || item.cover) ? (
+                  <img src={item.poster || item.cover} data-poster={Boolean(item.poster)} alt="" loading="lazy" />
                 ) : (
-                  <span className="ppt-master-dsh-ph" aria-hidden="true">{(item.label || "?").slice(0, 1)}</span>
+                  <span className="ppt-master-dsh-ph">{t.noCover}</span>
                 )}
                 <strong>{item.label}</strong>
                 <span>{kindName(t, item.kind)}{pressed && " · " + t.selected}</span>

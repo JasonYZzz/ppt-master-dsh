@@ -27,7 +27,7 @@ process.stdout.write(JSON.stringify({
   plugins: [{
     name,
     title: "PPT Master DSH",
-    description: { en: manifest.description, zh: "在 DeepSeek Harness 对话里选择 18 种整稿风格，预览封面与正文配色，逐页审阅并导出可编辑的 PowerPoint。" },
+    description: { en: manifest.description, zh: "在 DeepSeek Harness 对话里浏览项目海报，查看 18 种风格的预设原图，逐页审阅并导出可编辑的 PowerPoint。" },
     author: "JasonYZzz",
     homepage: url,
     repository: { url, directory: manifest.repository.directory },

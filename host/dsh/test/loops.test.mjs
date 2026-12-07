@@ -931,7 +931,7 @@ test("quick picker refresh uses saved keys and returns real candidates without c
   ]);
   await runConfirm({ bridge: b, ask, meta: META }, { project: PROJECT });
   assert.deepEqual(b.calls.find(call => call.cmd === "catalog.covers"),
-    { cmd: "catalog.covers", project: PROJECT, kind: "featured", selected_keys: [key] });
+    { cmd: "catalog.covers", project: PROJECT, lang: asked[0].detail.lang, kind: "featured", selected_keys: [key] });
   assert.equal(asked[1].detail.focus, `quick-open:${key}`);
   assert.deepEqual(asked[1].detail.model.template.featured, items);
   assert.deepEqual(asked[1].detail.draft, draft);
