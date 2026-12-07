@@ -1,0 +1,37 @@
+{
+  "editorial_bleed": {
+    "label": "满版画册",
+    "summary": "图像延伸到页边，用于建筑、摄影与专题叙事。",
+    "subject": "光落在墙上"
+  },
+  "moments_square": {
+    "label": "方形图集",
+    "summary": "1:1 画布，适合图集、朋友圈与单幅观点卡。",
+    "subject": "泥土成器"
+  },
+  "xiaohongshu_post": {
+    "label": "竖版图文笔记",
+    "summary": "3:4 单栏图文版式，适合探店、手册与步骤分享。",
+    "subject": "街角咖啡观察笔记"
+  },
+  "story_vertical": {
+    "label": "竖屏故事",
+    "summary": "9:16 竖屏叙事，给标题与底部操作预留安全区。",
+    "subject": "清晨第一班列车"
+  },
+  "presentation_core": {
+    "label": "通用宽屏演示",
+    "summary": "16:9 通用演示版式，涵盖章节、数据与流程图。",
+    "subject": "项目进展宽屏简报"
+  },
+  "presentation_core_43": {
+    "label": "经典投影演示",
+    "summary": "4:3 课堂与会议投影版式，支持讲授、比较和图解。",
+    "subject": "课堂投影讲授提纲"
+  },
+  "report_core": {
+    "label": "正式报告版式",
+    "summary": "双母版与固定页眉页码，适合连续阅读的正式报告。",
+    "subject": "年度工作报告汇编"
+  }
+}

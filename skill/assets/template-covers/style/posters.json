@@ -1,0 +1,72 @@
+{
+  "academic-research": {
+    "label": "学术研究",
+    "summary": "课题答辩、研究方法与实验结果汇报。",
+    "subject": "样本量与估计精度"
+  },
+  "science-explainer": {
+    "label": "科学科普",
+    "summary": "从熟悉的自然现象切入，用结构与类比解释机制。",
+    "subject": "叶脉为何会分叉"
+  },
+  "product-launch": {
+    "label": "产品发布",
+    "summary": "通过一个可演示的使用时刻解释产品价值与能力。",
+    "subject": "一盏灯的两种姿态"
+  },
+  "creative-pitch": {
+    "label": "创意提案",
+    "summary": "用核心洞察串起传播主张、视觉概念与场景应用。",
+    "subject": "让城市骑起来"
+  },
+  "workshop-teaching": {
+    "label": "实作工作坊",
+    "summary": "用目标、示范、练习和反馈安排工作坊。",
+    "subject": "搭一座木桥"
+  },
+  "narrative-keynote": {
+    "label": "叙事演讲",
+    "summary": "用具体的人物、冲突与转折讲清一个观点。",
+    "subject": "翻过那道山脊"
+  },
+  "duty-manual": {
+    "label": "技术手册",
+    "summary": "用工程网格和机制图把现场观察关联到检查项。",
+    "subject": "设备巡检判断手册"
+  },
+  "consulting-decision": {
+    "label": "决策咨询",
+    "summary": "先给出建议，再用证据比较选项与决策约束。",
+    "subject": "先做试点再扩范围"
+  },
+  "incident-postmortem": {
+    "label": "事件复盘",
+    "summary": "用时间线还原事实，梳理影响、促成条件与后续行动。",
+    "subject": "订单延迟复盘纪要"
+  },
+  "investor-pitch": {
+    "label": "融资路演",
+    "summary": "以客户问题、验证证据和资金用途组织融资叙事。",
+    "subject": "社区储能如何起步"
+  },
+  "mbb-consulting": {
+    "label": "战略咨询报告",
+    "summary": "以结论标题和编号图表组织高密度战略分析。",
+    "subject": "优先提升核心渠道"
+  },
+  "operating-review": {
+    "label": "经营复盘",
+    "summary": "围绕结果与目标差距明确责任、原因和下期行动。",
+    "subject": "季度经营差异分析"
+  },
+  "solution-proposal": {
+    "label": "解决方案提案",
+    "summary": "先界定客户问题，再展示实施步骤、成本与交付物。",
+    "subject": "门店补货改进方案"
+  },
+  "technical-deepdive": {
+    "label": "技术深潜",
+    "summary": "用机制、约束与响应曲线解释系统行为与权衡。",
+    "subject": "批处理吞吐与等待"
+  }
+}

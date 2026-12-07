@@ -1,0 +1,11 @@
+- insert:
+    - id: ppt-master-dsh
+      name: 'ppt-master-dsh'
+      # Optional. Defaults follow the skill itself: `python` is the runtime's
+      # python3 (python on Windows) and `skillDir` is looked up under the DSH
+      # skill directory, then ~/.dsh/skills/ppt-master-dsh.
+      # config:
+      #   python: /path/to/python
+      #   skillDir: /path/to/ppt-master-dsh
+      #   coverLibrary: /path/to/ppt-templates/workspaces
+      #   allowProjectsOutsideWorkspace: false
