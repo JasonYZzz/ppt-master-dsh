@@ -946,16 +946,22 @@ def _clean_mammoth_markdown(markdown: str) -> str:
 
     def _repl(match: re.Match[str]) -> str:
         char = match.group(1)
-        if char in "()" and any(start <= match.start() < end for start, end in target_spans):
+        if char in "<>&" and match.start() and markdown[match.start() - 1] == "\\":
             return match.group(0)
-        if char in ".)":
+        if char in "()<>&" and any(start <= match.start() < end for start, end in target_spans):
+            return match.group(0)
+        if char in ".)>":
             line_start = markdown.rfind("\n", 0, match.start()) + 1
             line_prefix = markdown[line_start:match.start()]
-            if re.fullmatch(r"\s*\d+", line_prefix):
+            if char == ">" and not line_prefix.strip():
+                return match.group(0)
+            if char in ".)" and re.fullmatch(r"\s*\d+", line_prefix):
                 return match.group(0)
         return char
 
-    return re.sub(r"\\([.(),:])", _repl, markdown)
+    # Mammoth 1.13.1 also escapes comparisons and ampersands. HTML prefixes
+    # are still protected by placeholders here. Keep literal backslash pairs.
+    return re.sub(r"\\([.(),:<>&])", _repl, markdown)
 
 
 # ─────────────────────────────────────────────────────────────
