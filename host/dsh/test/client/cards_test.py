@@ -64,8 +64,7 @@ STAGE1 = {
 
 
 def direction(index: int) -> dict:
-    """Three directions that differ in palette, type and body size, so their
-    sample pages really show different hierarchy and density."""
+    """Include an explicit base style and two older prose-only recommendations."""
     palettes = [
         {"background": "#FFFFFF", "secondary_bg": "#F4F6F8", "primary": "#1A3A6B",
          "accent": "#E8A317", "secondary_accent": "#4A7BB5", "body_text": "#1D2430"},
@@ -80,7 +79,8 @@ def direction(index: int) -> dict:
         "id": f"direction-{index + 1}", "name": ["稳妥专业", "清晰有力", "大胆简洁"][index],
         "note": f"方案 {index + 1} 的摘要",
         "mode": "custom", "mode_behavior": f"金字塔基底，{index + 1} 道结论闸门。",
-        "visual_style": "custom", "visual_style_behavior": "瑞士栅格加编辑规则。",
+        "visual_style": "custom", "visual_style_behavior": ["由 editorial 负责文字。", "以 dark-tech 为唯一基底", "以swiss-minimal为基底"][index],
+        **({"base_visual_style": "ink-wash"} if index == 0 else {}),
         "icons": "tabler-outline",
         "color": {"name": "冷静专业", "palette": palettes[index]},
         "typography": {
@@ -479,23 +479,32 @@ def stage2_checks(page, h: Harness, c: Checks, stage2_view: dict) -> None:
     directions = page.locator("[data-ppt-master-dsh-direction]")
     c.ok(directions.count() == 3 and all(item.is_visible() for item in directions.all()), "three directions open immediately")
     c.ok(not page.get_by_role("button", name="像素风", exact=True).is_visible(), "style adjustments start folded")
-    c.ok(model["directions"]["candidates"][1]["note"] in directions.nth(1).inner_text(), "the recommended card shows its rationale")
-    directions.nth(0).click()
-    c.ok(model["directions"]["candidates"][0]["name"] in page.locator(".ppt-master-dsh-paper figcaption").inner_text(),
-         "the large preview follows the selected project direction")
-    directions.nth(1).click()
-    page.get_by_text("调整视觉风格", exact=True).click()
+    fan = page.locator(".ppt-master-dsh-cover-fan")
+    sample = fan.locator("[data-center=true] img")
+    info = page.locator(".ppt-master-dsh-direction-info")
+    styles = {entry["id"]: entry for entry in model["visual_styles"] if entry["cover"]}
+    c.ok(model["directions"]["candidates"][1]["note"] in info.inner_text(), "the active rationale is visible")
+    c.ok(fan.locator("img").count() == 3 and sample.get_attribute("src") == styles["dark-tech"]["cover"],
+         "the default is the original cover named in the behavior")
+    page.get_by_role("button", name="上一个方案").click()
+    c.ok(sample.get_attribute("src") == styles["ink-wash"]["cover"], "explicit base wins over prose")
+    page.get_by_role("button", name="下一个方案").click()
+    gallery = page.get_by_role("button", name=re.compile("全部风格"))
+    gallery.click()
+    modal = page.locator(".ppt-master-dsh-style-dialog[open]")
+    c.ok(modal.locator("button[aria-pressed=true] img").get_attribute("src") == sample.get_attribute("src"),
+         "the default cover is checked when the gallery opens")
+    c.ok(modal.locator("img").count() == len(styles), "the gallery offers every preset")
     page.get_by_role("button", name="像素风", exact=True).click()
     page.get_by_role("button", name="生成并使用", exact=True).click()
     page.get_by_label("目标页", exact=True).fill("4")
     page.wait_for_selector("[data-ppt-master-dsh-direction]")
     c.ok(page.locator(".ppt-master-dsh-h h2").inner_text() == "用什么方式呈现？", "stage 2 asks its own question")
-    c.ok(page.locator("[data-ppt-master-dsh-sample]").count() == 3, "every direction has a sample page")
-    titles = page.evaluate("() => [...document.querySelectorAll('[data-ppt-master-dsh-sample] text')].map(n => n.textContent)")
-    c.ok(titles.count("三季度业务复盘") == 3, "the same content in every direction")
-    c.ok("版式示意" in page.locator(".ppt-master-dsh-sample-caption").first.inner_text(), "the sample is labelled as a sketch")
-    sizes = page.evaluate("() => [...document.querySelectorAll('[data-ppt-master-dsh-sample]')].map(s => s.querySelector('text').getAttribute('font-size'))")
-    c.ok(len(set(sizes)) == 3, f"the directions differ in type scale: {sizes}")
+    c.ok(not modal.count() and sample.get_attribute("src") == styles["pixel-art"]["cover"],
+         "selecting closes the dialog and replaces the center cover")
+    c.ok("像素风" in page.locator(".ppt-master-dsh-bar-status").inner_text(), "footer follows style")
+    directions.nth(1).click()
+    c.ok(sample.get_attribute("src") == styles["pixel-art"]["cover"], "reselecting the current direction keeps edits")
     c.ok(page.get_attribute("[data-ppt-master-dsh-direction='1']", "aria-checked") == "true", "recommended direction is applied first")
     c.ok("推荐" in page.locator("[data-ppt-master-dsh-direction='1']").inner_text(), "with the page's badge")
     c.ok(opacity_settles(page, "[data-ppt-master-dsh-direction='1'] .ppt-master-dsh-check"), "and a check")
@@ -503,7 +512,7 @@ def stage2_checks(page, h: Harness, c: Checks, stage2_view: dict) -> None:
     c.ok(page.locator("#ppt-master-dsh-page-count").is_visible(), "page count is on the first screen")
     c.ok(page.locator(".ppt-master-dsh-options [role=radio]").count() > 0 and page.locator(".ppt-master-dsh-options").first.is_visible(),
          "reading mode follows the directions")
-    c.ok(page.locator(".ppt-master-dsh-details").count() == 2 and not page.locator("#ppt-master-dsh-image-notes").is_visible(),
+    c.ok(page.locator(".ppt-master-dsh-details").count() == 1 and not page.locator("#ppt-master-dsh-image-notes").is_visible(),
          "production options start folded")
     c.ok(_on_screen(page, ".ppt-master-dsh-bar .ppt-master-dsh-btn-primary"), "the primary action is on the first screen")
     c.ok(page.locator(".ppt-master-dsh-bar .ppt-master-dsh-btn-primary").inner_text().strip() == "确认方案并开始制作", "it names what happens next")
@@ -512,13 +521,15 @@ def stage2_checks(page, h: Harness, c: Checks, stage2_view: dict) -> None:
     page.get_by_role("radio", name=re.compile("清晰有力")).focus()
     page.keyboard.press("ArrowRight")
     c.ok(page.get_attribute("[data-ppt-master-dsh-direction='2']", "aria-checked") == "true", "arrow key chooses the next direction")
+    c.ok(sample.get_attribute("src") == styles["swiss-minimal"]["cover"], "switching restores the new direction artwork")
+    c.ok("推荐" in directions.nth(1).inner_text() and "推荐" not in directions.nth(2).inner_text(),
+         "the recommendation stays fixed")
     c.ok(page.evaluate("() => document.activeElement.dataset.pptMasterDshDirection") == "2", "focus follows the choice")
     page.get_by_role("radio", name=re.compile("大胆简洁")).focus()
     page.keyboard.press("ArrowDown")
     c.ok(page.get_attribute("[data-ppt-master-dsh-direction='0']", "aria-checked") == "true", "the group wraps")
 
-    c.ok(model["directions"]["candidates"][0]["name"] in page.locator(".ppt-master-dsh-paper figcaption").inner_text(),
-         "switching direction previews that design even with a saved style adjustment")
+    c.ok(sample.get_attribute("src") == styles["ink-wash"]["cover"], "wrapping restores the first cover")
     page.fill("#ppt-master-dsh-page-count", "10")
     page.locator(".ppt-master-dsh-summary").last.click()
     c.ok(page.locator("#ppt-master-dsh-image-notes").is_visible(), "the folded group opens")
@@ -536,7 +547,8 @@ def stage2_checks(page, h: Harness, c: Checks, stage2_view: dict) -> None:
     sent = h.answers()
     selection = sent[0]["selection"]
     c.ok(sent[0]["nonce"] == "s2a" and selection["direction"] == 0, "chosen direction")
-    c.ok(selection["visual_style_override"] == "pixel-art", "explicit style survives a direction change")
+    c.ok(selection["visual_style_override"] == "" and "palette_source" not in selection,
+         "the old style and its palette are cleared in the submission")
     c.ok(selection["ai_requirement"] == "required" and selection["required_assets"][0]["page"] == 4,
          "required image page survives submission")
     c.ok(selection["page_count"] == "10" and selection["generation_mode"] == "split", "production choices")
@@ -554,22 +566,29 @@ def stage2_checks(page, h: Harness, c: Checks, stage2_view: dict) -> None:
 
     inherited = {**model, "preferred_visual_style": "ink-wash"}
     h.mount(confirm_detail(stage2_view, "s2-inherited", model=inherited))
-    c.ok("水墨" in page.locator(".ppt-master-dsh-paper figcaption").inner_text(),
+    c.ok("水墨" in info.inner_text(),
          "design confirmation opens with the brief's chosen artwork")
-    page.get_by_text("调整视觉风格", exact=True).click()
+    gallery.click()
+    page.get_by_role("button", name="玻璃拟态", exact=True).click()
+    page.get_by_role("button", name="跟随方案", exact=True).click()
+    c.ok(sample.get_attribute("src") == styles["dark-tech"]["cover"], "following restores the original default")
+    gallery.click()
     page.get_by_role("button", name="玻璃拟态", exact=True).click()
     page.get_by_role("button", name="确认方案并开始制作").click()
     c.ok(h.answers()[0]["selection"]["visual_style_override"] == "glassmorphism",
          "design confirmation may replace the brief's inherited style")
 
     h.mount(confirm_detail(stage2_view, "s2-glass"))
-    page.get_by_text("调整视觉风格", exact=True).click()
-    page.get_by_role("button", name=re.compile("全部风格")).click()
+    gallery.click()
+    page.keyboard.press("Escape")
+    c.ok(not modal.count() and sample.get_attribute("src") == styles["dark-tech"]["cover"], "Escape keeps the choice")
+    gallery.click()
     page.get_by_role("button", name="玻璃拟态", exact=True).click()
-    sample = page.locator("figure.ppt-master-dsh-paper img").first
     body = sample.get_attribute("src")
-    tile = page.get_by_role("button", name=re.compile("玻璃拟态.*✓"))
+    gallery.click()
+    tile = modal.locator("[aria-pressed=true]")
     c.ok(body == tile.locator("img").get_attribute("src"), "selected sample is the original tile image")
+    page.get_by_role("button", name="取消", exact=True).click()
     page.get_by_role("button", name="放大样张").click()
     c.ok(page.locator("dialog[open] img").get_attribute("src") == body, "enlargement uses the original preset")
     page.keyboard.press("Escape")
@@ -947,7 +966,7 @@ def layout_checks(page, h: Harness, c: Checks, stage1: dict, stage2_view: dict, 
     # conversation column.
     page.evaluate("() => { document.body.style.setProperty('--card', '520px'); document.body.style.setProperty('--harness-fs', '22px') }")
     h.mount(confirm_detail(stage2_view, "z1"))
-    page.wait_for_selector(".ppt-master-dsh-paper")
+    page.wait_for_selector(".ppt-master-dsh-cover-fan")
     card = page.locator(".ppt-master-dsh")
     c.ok(card.evaluate("n => n.scrollWidth <= n.clientWidth + 1"), "22px text: no horizontal overflow")
     c.ok(_on_screen(page, ".ppt-master-dsh-bar .ppt-master-dsh-btn-primary"), "22px text: the primary action is visible")

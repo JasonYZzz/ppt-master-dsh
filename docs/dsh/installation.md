@@ -22,7 +22,7 @@ The skill owns every decision: [`docs/dsh/host-contract.md`](host-contract.md) i
 | `lib/confirm.js`, `lib/preview.js` | The question loops that drive every card round inside one tool call, including saving and restoring drafts |
 | `lib/confirmModel.js` | The initial card draft of a stage and the three-way merge of a saved draft; shared with the browser half |
 | `lib/ask.js` | `ctx.userQuestions` wrapper: timed wait, nonce envelope, free-text fallback |
-| `src/` | React cards, template and style galleries, `DesignStudio`, `SamplePage`, styling, and localized strings |
+| `src/` | React cards, template and style galleries, `DesignStudio`, styling, and localized strings |
 | `client.js` | Built module; DSH serves this file as `exports["./client"]` |
 | `build.mjs` | esbuild: `src/index.js` to one classic script that registers itself through `window.__ModuleLoader__` |
 | `test/` | Node tests, the contract test against the real skill, the browser regression, and the card measurements |
@@ -31,7 +31,7 @@ The skill owns every decision: [`docs/dsh/host-contract.md`](host-contract.md) i
 
 ### Public package
 
-In DSH, open **Plugins → Add plugin** and paste the [v0.2.3 package URL](https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.3/ppt-master-dsh-0.2.3.tgz). For a local Web profile, run `dsh plugin --profile web add https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.3/ppt-master-dsh-0.2.3.tgz`. You can also enable Custom plugin indexes and add `https://jasonyzzz.github.io/ppt-master-dsh/index.json` in **Plugins → Discover**. The tested host version is `0.2.2-rc.5`. Enable PPT Master DSH in the installed plugins list.
+In DSH, open **Plugins → Add plugin** and paste the [v0.2.4 package URL](https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.4/ppt-master-dsh-0.2.4.tgz). For a local Web profile, run `dsh plugin --profile web add https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.4/ppt-master-dsh-0.2.4.tgz`. You can also enable Custom plugin indexes and add `https://jasonyzzz.github.io/ppt-master-dsh/index.json` in **Plugins → Discover**. The tested host version is `0.2.2-rc.5`. Enable PPT Master DSH in the installed plugins list.
 
 Install standalone Python 3.12, then invoke `/ppt-master-dsh` in a new DSH session and ask it to initialize PPT Master DSH. Run the printed setup command or authorize the session to do so. Setup creates a private environment under `$DSH_HOME/ppt-master-dsh/runtime/<version>` (default `~/.dsh`). Retry the command after resolving a failed pip download. Custom profiles can supply a preconfigured interpreter using `python` below. For a project confirmed with a previous template catalog, set `skillDir` to the original skill checkout so the plugin can validate the original receipt.
 

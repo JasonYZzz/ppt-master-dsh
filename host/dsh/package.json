@@ -1,6 +1,6 @@
 {
   "name": "ppt-master-dsh",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Browse project templates, preview 18 original style samples, and review and export editable PowerPoint decks in DeepSeek Harness.",
   "license": "MIT",
   "repository": {
@@ -10,7 +10,12 @@
   },
   "homepage": "https://github.com/JasonYZzz/ppt-master-dsh#readme",
   "bugs": "https://github.com/JasonYZzz/ppt-master-dsh/issues",
-  "keywords": ["dsh-plugin", "deepseek-harness", "powerpoint", "pptx"],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "powerpoint",
+    "pptx"
+  ],
   "type": "module",
   "exports": {
     ".": "./index.js",

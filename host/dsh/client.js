@@ -235,7 +235,6 @@ var STRINGS = {
     nextDirections: "\u786E\u8BA4\u9700\u6C42\u540E\uFF0C\u5C06\u6839\u636E\u672C\u6B21\u5185\u5BB9\u63D0\u4F9B\u4E09\u5957\u8BBE\u8BA1\u65B9\u6848\u3002",
     browseProjects: "\u4F7F\u7528\u5DF2\u6709\u6A21\u677F",
     hideProjects: "\u6536\u8D77\u6A21\u677F",
-    adjustStyle: "\u8C03\u6574\u89C6\u89C9\u98CE\u683C",
     workspaceHelp: "\u590D\u7528\u5DF2\u6709\u54C1\u724C\u3001\u7248\u5F0F\u6216\u6574\u5957\u7A3F\u3002\u6D4F\u89C8\u5C01\u9762\u53EA\u9884\u89C8\uFF0C\u9009\u7528\u540E\u624D\u52A0\u5165\u9700\u6C42\u3002",
     chooseWorkspace: "\u5F85\u9009\u62E9\u9879\u76EE\u6A21\u677F",
     useFree: "\u91C7\u7528\u81EA\u7531\u8BBE\u8BA1",
@@ -261,7 +260,6 @@ var STRINGS = {
     enlargeSample: "\u653E\u5927\u6837\u5F20",
     hideSample: "\u6536\u8D77\u6837\u5F20",
     matchIllustration: "\u914D\u56FE\u4E5F\u7528\u8FD9\u4E2A\u98CE\u683C",
-    collapseStyles: "\u6536\u8D77\u56FE\u5E93",
     allStyles: "\u5168\u90E8\u98CE\u683C",
     followDirection: "\u8DDF\u968F\u65B9\u6848",
     aiPictures: "AI\u914D\u56FE",
@@ -384,12 +382,10 @@ var STRINGS = {
     unchangedHint: "\u6CA1\u6709\u6539\u52A8\u7684\u5B57\u6BB5\u5DF2\u6CBF\u7528\u65B0\u7684\u63A8\u8350\u503C\u3002",
     editedCount: "\u5DF2\u4FEE\u6539 {count} \u9879",
     recommendKept: "\u6CBF\u7528\u63A8\u8350\uFF0C\u53EF\u76F4\u63A5\u786E\u8BA4",
-    directionsHint: "\u9009\u62E9\u65B9\u6848\u53EF\u6BD4\u8F83\u653E\u5927\u7684\u7248\u5F0F\u793A\u610F\u3002",
-    layoutSample: "\u7248\u5F0F\u793A\u610F",
+    directionsHint: "\u70B9\u51FB\u4E24\u4FA7\u5207\u6362\u65B9\u6848\uFF0C\u70B9\u51FB\u4E2D\u95F4\u653E\u5927\u5C01\u9762\u3002",
+    prevDirection: "\u4E0A\u4E00\u4E2A\u65B9\u6848",
+    nextDirection: "\u4E0B\u4E00\u4E2A\u65B9\u6848",
     splitNote: "\u5206\u6BB5\u5236\u4F5C\u4F1A\u5148\u5B8C\u6210\u89C4\u5212\uFF0C\u518D\u9010\u6BB5\u5236\u4F5C\u9875\u9762\u3002",
-    sampleTitle: "\u4E09\u5B63\u5EA6\u4E1A\u52A1\u590D\u76D8",
-    sampleSubtitle: "\u8FDB\u5C55\u3001\u98CE\u9669\u4E0E\u4E0B\u4E00\u6B65",
-    samplePoints: ["\u6536\u5165\u540C\u6BD4\u589E\u957F 12%", "\u4E24\u4E2A\u91CD\u70B9\u9879\u76EE\u6309\u671F\u4EA4\u4ED8", "\u4E0B\u4E00\u9636\u6BB5\u805A\u7126\u65B9\u6848 B"],
     kindBrand: "\u54C1\u724C\u89C4\u8303",
     kindStyle: "\u98CE\u683C\u6A21\u677F",
     kindLayout: "\u9875\u9762\u7248\u5F0F",
@@ -440,7 +436,6 @@ var STRINGS = {
     nextDirections: "\u78BA\u8A8D\u9700\u6C42\u5F8C\uFF0C\u5C07\u4F9D\u672C\u6B21\u5167\u5BB9\u63D0\u4F9B\u4E09\u5957\u8A2D\u8A08\u65B9\u6848\u3002",
     browseProjects: "\u4F7F\u7528\u73FE\u6709\u7BC4\u672C",
     hideProjects: "\u6536\u8D77\u7BC4\u672C",
-    adjustStyle: "\u8ABF\u6574\u8996\u89BA\u98A8\u683C",
     workspaceHelp: "\u91CD\u7528\u54C1\u724C\u3001\u7248\u5F0F\u6216\u6574\u5957\u7BC4\u672C\u3002\u9078\u7528\u5F8C\u624D\u52A0\u5165\u9700\u6C42\u3002",
     chooseWorkspace: "\u5F85\u9078\u64C7\u5C08\u6848\u7BC4\u672C",
     useFree: "\u63A1\u7528\u81EA\u7531\u8A2D\u8A08",
@@ -466,7 +461,6 @@ var STRINGS = {
     enlargeSample: "\u653E\u5927\u6A23\u5F35",
     hideSample: "\u6536\u8D77\u6A23\u5F35",
     matchIllustration: "\u914D\u5716\u4E5F\u7528\u9019\u500B\u98A8\u683C",
-    collapseStyles: "\u6536\u8D77\u5716\u5EAB",
     allStyles: "\u5168\u90E8\u98A8\u683C",
     followDirection: "\u8DDF\u96A8\u65B9\u6848",
     aiPictures: "AI\u914D\u5716",
@@ -586,12 +580,10 @@ var STRINGS = {
     unchangedHint: "\u6C92\u6709\u6539\u52D5\u7684\u6B04\u4F4D\u5DF2\u6CBF\u7528\u65B0\u7684\u63A8\u85A6\u503C\u3002",
     editedCount: "\u5DF2\u4FEE\u6539 {count} \u9805",
     recommendKept: "\u6CBF\u7528\u63A8\u85A6\uFF0C\u53EF\u76F4\u63A5\u78BA\u8A8D",
-    directionsHint: "\u9078\u64C7\u65B9\u6848\u53EF\u6BD4\u8F03\u653E\u5927\u7684\u7248\u5F0F\u793A\u610F\u3002",
-    layoutSample: "\u7248\u5F0F\u793A\u610F",
+    directionsHint: "\u9EDE\u64CA\u5169\u5074\u5207\u63DB\u65B9\u6848\uFF0C\u9EDE\u64CA\u4E2D\u9593\u653E\u5927\u5C01\u9762\u3002",
+    prevDirection: "\u4E0A\u4E00\u500B\u65B9\u6848",
+    nextDirection: "\u4E0B\u4E00\u500B\u65B9\u6848",
     splitNote: "\u5206\u6BB5\u88FD\u4F5C\u6703\u5148\u5B8C\u6210\u898F\u5283\uFF0C\u518D\u9010\u6BB5\u88FD\u4F5C\u9801\u9762\u3002",
-    sampleTitle: "\u7B2C\u4E09\u5B63\u696D\u52D9\u5FA9\u76E4",
-    sampleSubtitle: "\u9032\u5C55\u3001\u98A8\u96AA\u8207\u4E0B\u4E00\u6B65",
-    samplePoints: ["\u6536\u5165\u5E74\u589E 12%", "\u5169\u500B\u91CD\u9EDE\u5C08\u6848\u5982\u671F\u4EA4\u4ED8", "\u4E0B\u4E00\u968E\u6BB5\u805A\u7126\u65B9\u6848 B"],
     kindBrand: "\u54C1\u724C\u898F\u7BC4",
     kindStyle: "\u98A8\u683C\u7BC4\u672C",
     kindLayout: "\u9801\u9762\u7248\u5F0F",
@@ -642,7 +634,6 @@ var STRINGS = {
     nextDirections: "After you confirm the brief, you\u2019ll receive three design directions for this deck.",
     browseProjects: "Use an existing template",
     hideProjects: "Hide templates",
-    adjustStyle: "Adjust visual style",
     workspaceHelp: "Reuse a brand, layout or deck. Browse to preview, then choose a template to add it to the brief.",
     chooseWorkspace: "Choose a project template",
     useFree: "Use free design",
@@ -668,7 +659,6 @@ var STRINGS = {
     enlargeSample: "Enlarge sample",
     hideSample: "Hide sample",
     matchIllustration: "Use this style for illustrations",
-    collapseStyles: "Collapse gallery",
     allStyles: "All styles",
     followDirection: "Use direction default",
     aiPictures: "AI images",
@@ -788,12 +778,10 @@ var STRINGS = {
     unchangedHint: "Fields you did not touch keep the new recommendation.",
     editedCount: "{count} changed",
     recommendKept: "Recommendation kept; ready to confirm",
-    directionsHint: "Select a direction to compare its layout in the larger preview.",
-    layoutSample: "Layout sketch",
+    directionsHint: "Choose a side cover to switch directions. Select the center to enlarge.",
+    prevDirection: "Previous direction",
+    nextDirection: "Next direction",
     splitNote: "Split production completes the plan first, then builds the deck in segments.",
-    sampleTitle: "Q3 business review",
-    sampleSubtitle: "Progress, risks and next steps",
-    samplePoints: ["Revenue up 12% year on year", "Two key projects delivered on time", "Next phase focuses on option B"],
     kindBrand: "Brand guidelines",
     kindStyle: "Style template",
     kindLayout: "Page layouts",
@@ -844,7 +832,6 @@ var STRINGS = {
     nextDirections: "\u8981\u4EF6\u306E\u78BA\u5B9A\u5F8C\u3001\u3053\u306E\u8CC7\u6599\u306B\u5408\u308F\u305B\u305F3\u3064\u306E\u30C7\u30B6\u30A4\u30F3\u6848\u3092\u63D0\u793A\u3057\u307E\u3059\u3002",
     browseProjects: "\u65E2\u5B58\u306E\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u4F7F\u3046",
     hideProjects: "\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u9589\u3058\u308B",
-    adjustStyle: "\u30D3\u30B8\u30E5\u30A2\u30EB\u30B9\u30BF\u30A4\u30EB\u3092\u8ABF\u6574",
     workspaceHelp: "\u30D6\u30E9\u30F3\u30C9\u3001\u30EC\u30A4\u30A2\u30A6\u30C8\u3001\u30C7\u30C3\u30AD\u3092\u518D\u5229\u7528\u3067\u304D\u307E\u3059\u3002\u63A1\u7528\u3059\u308B\u3068\u8981\u4EF6\u306B\u8FFD\u52A0\u3055\u308C\u307E\u3059\u3002",
     chooseWorkspace: "\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044",
     useFree: "\u81EA\u7531\u8A2D\u8A08\u3092\u4F7F\u3046",
@@ -870,7 +857,6 @@ var STRINGS = {
     enlargeSample: "\u898B\u672C\u3092\u62E1\u5927",
     hideSample: "\u898B\u672C\u3092\u9589\u3058\u308B",
     matchIllustration: "\u633F\u7D75\u306B\u3082\u3053\u306E\u30B9\u30BF\u30A4\u30EB\u3092\u9069\u7528",
-    collapseStyles: "\u9589\u3058\u308B",
     allStyles: "\u3059\u3079\u3066\u306E\u30B9\u30BF\u30A4\u30EB",
     followDirection: "\u65B9\u6848\u306B\u5F93\u3046",
     aiPictures: "AI\u753B\u50CF",
@@ -990,12 +976,10 @@ var STRINGS = {
     unchangedHint: "\u624B\u3092\u4ED8\u3051\u3066\u3044\u306A\u3044\u9805\u76EE\u306B\u306F\u65B0\u3057\u3044\u63A8\u5968\u5024\u304C\u4F7F\u308F\u308C\u307E\u3059\u3002",
     editedCount: "{count} \u9805\u76EE\u3092\u5909\u66F4",
     recommendKept: "\u63A8\u5968\u5024\u306E\u307E\u307E\u3002\u3053\u306E\u307E\u307E\u78BA\u8A8D\u3067\u304D\u307E\u3059",
-    directionsHint: "\u6848\u3092\u9078\u3076\u3068\u3001\u5927\u304D\u306A\u30D7\u30EC\u30D3\u30E5\u30FC\u3067\u30EC\u30A4\u30A2\u30A6\u30C8\u3092\u6BD4\u8F03\u3067\u304D\u307E\u3059\u3002",
-    layoutSample: "\u30EC\u30A4\u30A2\u30A6\u30C8\u4F8B",
+    directionsHint: "\u5DE6\u53F3\u306E\u8868\u7D19\u3067\u6848\u3092\u5207\u308A\u66FF\u3048\u3001\u4E2D\u592E\u306E\u8868\u7D19\u3067\u62E1\u5927\u3057\u307E\u3059\u3002",
+    prevDirection: "\u524D\u306E\u6848",
+    nextDirection: "\u6B21\u306E\u6848",
     splitNote: "\u5206\u5272\u5236\u4F5C\u3067\u306F\u307E\u305A\u8A08\u753B\u3092\u5B8C\u4E86\u3057\u3001\u305D\u306E\u5F8C\u30BB\u30B0\u30E1\u30F3\u30C8\u3054\u3068\u306B\u30DA\u30FC\u30B8\u3092\u4F5C\u308A\u307E\u3059\u3002",
-    sampleTitle: "\u7B2C3\u56DB\u534A\u671F \u4E8B\u696D\u30EC\u30D3\u30E5\u30FC",
-    sampleSubtitle: "\u9032\u6357\u30FB\u30EA\u30B9\u30AF\u30FB\u6B21\u306E\u65BD\u7B56",
-    samplePoints: ["\u58F2\u4E0A\u306F\u524D\u5E74\u6BD412%\u5897", "\u4E3B\u8981\u30D7\u30ED\u30B8\u30A7\u30AF\u30C82\u4EF6\u3092\u671F\u65E5\u3069\u304A\u308A\u7D0D\u54C1", "\u6B21\u306E\u30D5\u30A7\u30FC\u30BA\u306F\u6848B\u306B\u6CE8\u529B"],
     kindBrand: "\u30D6\u30E9\u30F3\u30C9\u898F\u7BC4",
     kindStyle: "\u30B9\u30BF\u30A4\u30EB\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8",
     kindLayout: "\u30DA\u30FC\u30B8\u30EC\u30A4\u30A2\u30A6\u30C8",
@@ -1253,12 +1237,28 @@ background:var(--bg);border:1px solid var(--line-strong);border-radius:12px;curs
 .ppt-master-dsh-tile>span:not(.ppt-master-dsh-check){color:var(--muted)}
 .ppt-master-dsh-tile .ppt-master-dsh-check{position:absolute;top:14px;right:14px;box-shadow:0 0 0 2px var(--bg)}
 
-/* design directions: the same sample page in three dresses */
+/* Stage 2 uses the original landscape samples, independent of slide colors. */
+.ppt-master-dsh-direction-header :is(.ppt-master-dsh-sec-title,.ppt-master-dsh-hint){margin:0}
+.ppt-master-dsh-cover-fan{position:relative;isolation:isolate;touch-action:pan-y;margin:0 auto 12px;
+width:100%;max-width:clamp(560px,calc(170vh - 640px),1040px);aspect-ratio:2.8;--spread:58%}
+.ppt-master-dsh-cover-fan button{position:absolute;top:9%;left:50%;width:46%;aspect-ratio:16/9;padding:0;
+border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);color:var(--text);font:inherit;
+box-shadow:0 6px 16px #10182824;cursor:pointer;transition:transform 320ms cubic-bezier(.22,.78,.23,1),box-shadow var(--dur);
+transform:translate(calc(-50% + var(--offset)*var(--spread)),11%) rotate(calc(var(--offset)*10deg)) scale(.89)}
+.ppt-master-dsh-cover-fan button[data-center=true]{z-index:1;transform:translateX(-50%);cursor:zoom-in;
+box-shadow:0 0 0 2px var(--bg),0 10px 24px #10182830}
+.ppt-master-dsh-cover-fan button:hover:enabled{box-shadow:0 0 0 2px var(--accent),0 12px 24px #10182830}
+.ppt-master-dsh-cover-fan img{display:block;width:100%;height:100%;object-fit:contain;background:#fff}
 .ppt-master-dsh-directions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.ppt-master-dsh-direction{padding:8px}
-.ppt-master-dsh-sample-page{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:6px;background:#fff;overflow:hidden}
-.ppt-master-dsh-sample-caption{font-size:var(--caption);color:var(--muted)}
-.ppt-master-dsh-direction .ppt-master-dsh-card-note{flex:1}
+.ppt-master-dsh-direction{flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 34px 10px 12px}
+.ppt-master-dsh-direction .ppt-master-dsh-check{position:absolute;right:10px}
+.ppt-master-dsh-direction-info{display:grid;gap:8px;margin-top:12px;overflow-wrap:anywhere}
+.ppt-master-dsh-direction-info .ppt-master-dsh-row{gap:10px}
+.ppt-master-dsh-style-dialog .ppt-master-dsh-style-grid{grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:12px}
+.ppt-master-dsh-style-dialog .ppt-master-dsh-tile img{margin:0}
+.ppt-master-dsh-style-dialog .ppt-master-dsh-tile{scroll-margin-top:64px}
+.ppt-master-dsh-cover-fan button:disabled{cursor:default}
+.ppt-master-dsh-style-dialog>.ppt-master-dsh-row-between{position:sticky;top:-16px;background:var(--bg);padding:8px 0;z-index:1}
 
 .ppt-master-dsh-paper{display:grid;place-items:center;gap:6px;margin:0 0 12px;padding:14px;background:var(--hover);border-radius:10px}
 .ppt-master-dsh-paper>img,.ppt-master-dsh-paper>svg{display:block;width:min(100%,485px);aspect-ratio:16/9;object-fit:contain}
@@ -1278,8 +1278,7 @@ background:var(--bg);border:1px solid var(--line-strong);border-radius:12px;curs
 .ppt-master-dsh-basis-info .ppt-master-dsh-row{margin:0}
 }
 .ppt-master-dsh-gallery img[data-poster=true]{aspect-ratio:4/5}
-.ppt-master-dsh-zoom{border:0;background:none;padding:0;width:min(100%,485px);cursor:zoom-in}
-.ppt-master-dsh-zoom img,.ppt-master-dsh-lightbox img{display:block;width:100%;height:auto}
+.ppt-master-dsh-lightbox img{display:block;width:100%;height:auto}
 .ppt-master-dsh-lightbox{color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(900px,94vw);max-height:90vh}
 .ppt-master-dsh-lightbox img{margin-top:10px;max-height:72vh;object-fit:contain}
 .ppt-master-dsh-lightbox::backdrop{background:#171a18b8}
@@ -1297,11 +1296,11 @@ background:var(--bg);border:1px solid var(--line-strong);border-radius:12px;curs
    tightens the padding. */
 @container pptmdsh (max-width:599px){
 .ppt-master-dsh-directions{grid-template-columns:minmax(0,1fr)}
-.ppt-master-dsh-direction{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:10px;align-items:start}
-.ppt-master-dsh-direction>.ppt-master-dsh-sample-wrap{grid-row:1/4}
-.ppt-master-dsh-direction>.ppt-master-dsh-row-between{grid-column:2}
-.ppt-master-dsh-direction>.ppt-master-dsh-card-note{grid-column:2}
-.ppt-master-dsh-direction>.ppt-master-dsh-swatches{grid-column:2}
+.ppt-master-dsh-direction-header .ppt-master-dsh-hint{display:none}
+.ppt-master-dsh-direction{padding-block:8px}
+.ppt-master-dsh-directions{gap:8px}
+.ppt-master-dsh-cover-fan{aspect-ratio:2.14;--spread:38%}
+.ppt-master-dsh-cover-fan button{width:61%;top:6%;border-radius:6px}
 }
 @container pptmdsh (max-width:485px){
 .ppt-master-dsh-field{grid-template-columns:1fr}
@@ -1309,14 +1308,12 @@ background:var(--bg);border:1px solid var(--line-strong);border-radius:12px;curs
 .ppt-master-dsh-req{grid-template-columns:1fr}
 .ppt-master-dsh-kind-select{display:inline-flex}
 .ppt-master-dsh-bar-status{flex-basis:100%}
-.ppt-master-dsh-direction{display:flex}
 .ppt-master-dsh-film{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
 }
 @container pptmdsh (max-width:325px){
 .ppt-master-dsh{--pad:12px;--gap:12px}
 .ppt-master-dsh-bar-actions{width:100%}
 .ppt-master-dsh-bar-actions .ppt-master-dsh-btn{flex:1 1 auto}
-.ppt-master-dsh-sample-page{max-height:160px}
 }
 
 @media(forced-colors:active){
@@ -1943,196 +1940,234 @@ function BasisGallery({ items, focusActive, activeKey, setActive, template, busy
   ] }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "ppt-master-dsh-hint", children: t.emptyFeatured }) });
 }
 
-// src/SamplePage.jsx
-var import_jsx_runtime4 = require("react/jsx-runtime");
-var W = 1280;
-var H = 720;
-var M = 72;
-function pick(...values) {
-  return values.find((value) => typeof value === "string" && value.trim()) || values.at(-1);
-}
-function SamplePage({ candidate, t, imageUsage }) {
-  const palette = candidate?.palette || {};
-  const bg = pick(palette.background, "#ffffff");
-  const primary = pick(palette.primary, "#111111");
-  const accent = pick(palette.accent, primary);
-  const text = pick(palette.body_text, primary);
-  const soft = pick(palette.secondary_bg, "#f2f3f5");
-  const alt = pick(palette.secondary_accent, accent);
-  const typography = candidate?.typography || {};
-  const heading = typography.heading_css || "sans-serif";
-  const body = typography.body_css || heading;
-  const scale = Math.min(1.6, Math.max(0.7, (Number(typography.body_size) || 24) / 24));
-  const deckUsesImages = Array.isArray(imageUsage) && imageUsage.length > 0 && !imageUsage.includes("none");
-  const usesImages = deckUsesImages && candidate?.image_strategy?.rendering !== "none";
-  const inner = W - 2 * M;
-  const imageW = usesImages ? Math.round(inner * 0.42) : 0;
-  const titleSize = Math.round(46 * scale);
-  const subSize = Math.round(22 * scale);
-  const pointSize = Math.round(20 * scale);
-  const lineGap = Math.round(52 * scale);
-  const titleY = M + titleSize;
-  const subY = titleY + Math.round(40 * scale);
-  const pointsTop = subY + Math.round(48 * scale);
-  const points = (t.samplePoints || []).slice(0, usesImages ? 3 : 4);
-  const imageX = W - M - imageW;
-  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
-    "svg",
-    {
-      className: "ppt-master-dsh-sample-page",
-      viewBox: `0 0 ${W} ${H}`,
-      role: "img",
-      "aria-label": t.layoutSample,
-      "data-ppt-master-dsh-sample": true,
-      children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { width: W, height: H, fill: bg }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: M, y: M, width: Math.round(64 * scale), height: Math.max(4, Math.round(6 * scale)), fill: accent }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("text", { x: M, y: titleY, fontFamily: heading, fontSize: titleSize, fontWeight: 700, fill: primary, children: t.sampleTitle }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("text", { x: M, y: subY, fontFamily: body, fontSize: subSize, fill: text, opacity: 0.8, children: t.sampleSubtitle }),
-        points.map((point, index) => {
-          const y = pointsTop + index * lineGap;
-          return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("g", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: M, y: y - Math.round(12 * scale), width: Math.round(12 * scale), height: Math.round(12 * scale), fill: index === 0 ? accent : alt }),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("text", { x: M + Math.round(28 * scale), y, fontFamily: body, fontSize: pointSize, fill: text, children: point })
-          ] }, index);
-        }),
-        usesImages ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("g", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: imageX, y: M, width: imageW, height: H - 2 * M, rx: Math.round(12 * scale), fill: soft }),
-          [0.38, 0.62, 0.5, 0.86].map((share, index) => {
-            const barW = Math.round((imageW - 72) / 4);
-            const barH = Math.round((H - 2 * M - 120) * share);
-            const x = imageX + 36 + index * barW;
-            return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-              "rect",
-              {
-                x: x + 6,
-                y: H - M - 56 - barH,
-                width: barW - 16,
-                height: barH,
-                rx: 6,
-                fill: index === 3 ? accent : alt,
-                opacity: index === 3 ? 1 : 0.75
-              },
-              index
-            );
-          }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("line", { x1: imageX + 36, y1: H - M - 56, x2: imageX + imageW - 36, y2: H - M - 56, stroke: text, strokeOpacity: 0.35, strokeWidth: 2 })
-        ] }) : null
-      ]
-    }
-  );
-}
-
 // src/DesignStudio.jsx
-var import_jsx_runtime5 = require("react/jsx-runtime");
-var quickStyleIds = ["pixel-art", "dark-tech", "ink-wash", "glassmorphism"];
-function StyleStudio({ model, draft, update, t, busy, showStyle, setShowStyle }) {
-  const [expanded, setExpanded] = React.useState(false);
-  const lightbox = React.useRef(null);
+var import_jsx_runtime4 = require("react/jsx-runtime");
+function directionStyle(model, index, override) {
   const entries = model.visual_styles || [];
+  const direction = model.directions.candidates[index];
+  const lookup = (id) => entries.find((item) => item.id === id && item.cover);
+  const explicit = lookup(override) || lookup(direction?.base_visual_style);
+  if (explicit) return explicit;
+  const behavior = direction?.visual_style_behavior || "";
+  for (const token of behavior.toLowerCase().match(/[a-z0-9_-]+/g) || []) {
+    const entry = lookup(token);
+    if (entry) return entry;
+  }
+  const matches = entries.filter((item) => item.cover && item.label && behavior.includes(item.label));
+  return matches.length === 1 ? matches[0] : void 0;
+}
+function StyleStudio({ model, draft, update, t, busy, labels }) {
+  const gallery = React.useRef(null);
+  const lightbox = React.useRef(null);
+  const radios = React.useRef([]);
+  const touch = React.useRef(null);
+  const entries = model.design_version >= 2 ? (model.visual_styles || []).filter((item) => item.cover) : [];
+  const candidates = model.directions.candidates;
+  const active = draft.direction;
+  const direction = candidates[active];
   const selected = entries.find((item) => item.id === draft.visual_style_override);
-  const direction = model.directions.candidates[draft.direction];
+  const covers = candidates.map((item, i) => i === active && selected ? selected : directionStyle(model, i));
+  const current = covers[active];
   const source = effectivePaletteSource(model, draft);
-  const palette = source === "sample" ? selected?.palette : direction.palette;
-  const shortlist = quickStyleIds.map((id) => entries.find((item) => item.id === id)).filter(Boolean);
-  if (selected && !shortlist.includes(selected)) shortlist.unshift(selected);
-  const showingSample = Boolean(showStyle && selected);
-  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
-    selected && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-row", role: "group", "aria-label": t.directionsLabel, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { pressed: !showingSample, onClick: () => setShowStyle(false), children: t.layoutSample }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { pressed: showingSample, onClick: () => setShowStyle(true), children: t.styleSample })
-    ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("figure", { className: "ppt-master-dsh-paper", children: [
-      showingSample ? selected.cover ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-        "button",
-        {
-          type: "button",
-          className: "ppt-master-dsh-zoom",
-          "aria-label": t.enlargeSample,
-          onClick: () => lightbox.current.showModal(),
-          children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("img", { src: selected.cover, alt: selected.label })
-        }
-      ) : /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { children: t.noCover }) : /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(SamplePage, { candidate: direction, t, imageUsage: draft.image_usage }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("figcaption", { children: [
-        showingSample ? t.styleSample : t.layoutSample,
-        " \xB7 ",
-        showingSample ? selected.label : direction?.name
+  const palette = source === "sample" ? selected?.palette : direction?.palette;
+  const defaults = {
+    visual_style_override: "",
+    palette_source: "",
+    ...draft.rendering_override === "direction" ? { rendering_override: "" } : {}
+  };
+  function choose(index) {
+    if (busy || index === active) return;
+    update({
+      direction: index,
+      ...model.design_version >= 2 ? defaults : {},
+      ...candidates[index].locked_rendering ? { rendering_override: "" } : {}
+    });
+  }
+  const step = (delta) => choose((active + delta + candidates.length) % candidates.length);
+  const move = useRoving(candidates.length, active, choose, radios);
+  function openGallery() {
+    gallery.current.showModal();
+    gallery.current.querySelector('[aria-pressed="true"]')?.focus();
+  }
+  function applyStyle(item) {
+    gallery.current.close();
+    if (item.id === current?.id) return;
+    update({ visual_style_override: item.id, palette_source: item.palette ? draft.palette_source || "sample" : "" });
+  }
+  function closeBackdrop(event) {
+    if (event.target === event.currentTarget) event.currentTarget.close();
+  }
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(Section, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh-row-between ppt-master-dsh-direction-header", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h3", { className: "ppt-master-dsh-sec-title", children: t.directionsLabel }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "ppt-master-dsh-hint", children: t.directionsHint })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { disabled: busy, "aria-label": t.prevDirection, onClick: () => step(-1), children: "\u2039" }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { children: [
+          active + 1,
+          " / ",
+          candidates.length
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { disabled: busy, "aria-label": t.nextDirection, onClick: () => step(1), children: "\u203A" }),
+        entries.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(Button, { disabled: busy, "aria-haspopup": "dialog", onClick: openGallery, children: [
+          t.allStyles,
+          " (",
+          entries.length,
+          ")"
+        ] })
       ] })
     ] }),
-    showingSample && selected.cover && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
-      "dialog",
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+      "div",
       {
-        className: "ppt-master-dsh-lightbox",
-        ref: lightbox,
-        "aria-label": selected.label,
-        onClick: (event) => {
-          if (event.target === lightbox.current) lightbox.current.close();
+        className: "ppt-master-dsh-cover-fan",
+        onKeyDown: move,
+        onTouchStart: (event) => {
+          touch.current = event.touches.length === 1 ? event.touches[0] : null;
         },
-        children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-row-between", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: selected.label }),
-            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { onClick: () => lightbox.current.close(), children: t.hideSample })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("img", { src: selected.cover, alt: selected.label })
-        ]
+        onTouchCancel: () => {
+          touch.current = null;
+        },
+        onTouchEnd: (event) => {
+          const start = touch.current;
+          touch.current = null;
+          if (!start) return;
+          const dx = event.changedTouches[0].clientX - start.clientX;
+          const dy = event.changedTouches[0].clientY - start.clientY;
+          if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.4)) {
+            event.preventDefault();
+            step(dx < 0 ? 1 : -1);
+          }
+        },
+        children: candidates.map((item, i) => {
+          const center = i === active;
+          const cover = covers[i];
+          const offset = (i - active + candidates.length + 1) % candidates.length - 1;
+          return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            "button",
+            {
+              type: "button",
+              "data-center": center,
+              style: { "--offset": offset },
+              disabled: busy || center && !cover,
+              tabIndex: center ? 0 : -1,
+              "aria-label": center && cover ? t.enlargeSample : item.name,
+              onClick: () => center ? lightbox.current.showModal() : choose(i),
+              children: cover ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { src: cover.cover, alt: cover.label, draggable: "false" }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: "ppt-master-dsh-cover-missing", children: [
+                item.name,
+                " \xB7 ",
+                t.noCover
+              ] })
+            },
+            item.id
+          );
+        })
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { collapsible: true, summary: t.adjustStyle, hint: selected?.label, children: [
-      selected && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "ppt-master-dsh-card-note", children: selected.desc }),
-      selected && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Swatches, { palette }),
-      selected?.palette && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+      "div",
+      {
+        className: "ppt-master-dsh-directions",
+        role: "radiogroup",
+        "aria-label": labels.sec_design_directions,
+        onKeyDown: move,
+        "data-ppt-master-dsh-directions": true,
+        children: candidates.map((item, i) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+          "button",
+          {
+            type: "button",
+            role: "radio",
+            "aria-checked": i === active,
+            ref: (node) => {
+              radios.current[i] = node;
+            },
+            disabled: busy,
+            tabIndex: i === active ? 0 : -1,
+            className: "ppt-master-dsh-card ppt-master-dsh-direction",
+            "data-ppt-master-dsh-direction": i,
+            onClick: () => choose(i),
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "ppt-master-dsh-card-name", children: item.name }),
+              item.recommended && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "ppt-master-dsh-badge", children: labels.recommended }),
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Check, {})
+            ]
+          },
+          item.id
+        ))
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh-direction-info", "aria-live": "polite", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("strong", { children: [
+          t.selected,
+          " \xB7 ",
+          current?.label || direction?.name
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Swatches, { palette }),
+        selected && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { disabled: busy, onClick: () => update(defaults), children: t.followDirection })
+      ] }),
+      direction?.note && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "ppt-master-dsh-card-note", children: direction.note }),
+      selected?.palette && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
           Button,
           {
-            small: true,
             disabled: busy || direction.keep_palette,
             pressed: source === "sample",
             onClick: () => update({ palette_source: "sample" }),
             children: t.samplePalette
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
           Button,
           {
-            small: true,
             disabled: busy,
-            pressed: source !== "sample",
+            pressed: source === "direction",
             onClick: () => update({ palette_source: "direction" }),
             children: t.keepPalette
           }
         )
+      ] })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+      "dialog",
+      {
+        className: "ppt-master-dsh-lightbox ppt-master-dsh-style-dialog",
+        ref: gallery,
+        "aria-label": t.allStyles,
+        onClick: closeBackdrop,
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh-row-between", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("strong", { children: t.allStyles }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { onClick: () => gallery.current.close(), children: t.cancel })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "ppt-master-dsh-style-grid", children: entries.map((item) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+            "button",
+            {
+              type: "button",
+              className: "ppt-master-dsh-tile",
+              "aria-pressed": current?.id === item.id,
+              "data-selected": current?.id === item.id,
+              disabled: busy,
+              onClick: () => applyStyle(item),
+              children: [
+                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { src: item.cover, alt: "" }),
+                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("strong", { children: item.label }),
+                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Check, {})
+              ]
+            },
+            item.id
+          )) })
+        ]
+      }
+    ),
+    current && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("dialog", { className: "ppt-master-dsh-lightbox", ref: lightbox, "aria-label": current.label, onClick: closeBackdrop, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh-row-between", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("strong", { children: current.label }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { onClick: () => lightbox.current.close(), children: t.hideSample })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-row-between", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: t.deckStyle }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { small: true, disabled: busy, onClick: () => setExpanded(!expanded), "aria-expanded": expanded, children: expanded ? t.collapseStyles : t.allStyles + " (" + entries.length + ")" })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "ppt-master-dsh-style-grid", onKeyDown: (event) => {
-        if (event.key === "Escape") {
-          setExpanded(false);
-          event.currentTarget.previousElementSibling?.querySelector("button")?.focus();
-        }
-      }, children: (expanded ? entries : shortlist).map((item) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
-        "button",
-        {
-          type: "button",
-          className: "ppt-master-dsh-tile",
-          "aria-pressed": item.id === selected?.id,
-          disabled: busy,
-          onClick: () => {
-            setShowStyle(true);
-            update({ visual_style_override: item.id, ...item.palette ? { palette_source: draft.palette_source || "sample" } : {} });
-          },
-          children: [
-            item.cover && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("img", { loading: "lazy", src: item.cover, alt: "" }),
-            /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("strong", { children: [
-              item.label,
-              item.id === selected?.id && " \u2713"
-            ] })
-          ]
-        },
-        item.id
-      )) }),
-      selected && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { small: true, disabled: busy, onClick: () => update({ visual_style_override: "", palette_source: "", ...draft.rendering_override === "direction" ? { rendering_override: "" } : {} }), children: t.followDirection })
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { src: current.cover, alt: current.label })
     ] })
   ] });
 }
@@ -2164,13 +2199,13 @@ function ImageIntent({ model, draft, update, busy, t, setUsage }) {
   function patch(index, change) {
     update({ required_assets: rows.map((row, i) => i === index ? { ...row, ...change } : row) });
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { title: t.aiPictures, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "ppt-master-dsh-row", children: [["off", t.noAi], ["allowed", t.optionalAi], ["required", t.requiredAi]].map(([id, label]) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { small: true, pressed: mode === id, disabled: busy, onClick: () => choose(id), children: label }, id)) }),
-    mode === "required" && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-stage", children: [
-      rows.map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-asset", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(Section, { title: t.aiPictures, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "ppt-master-dsh-row", children: [["off", t.noAi], ["allowed", t.optionalAi], ["required", t.requiredAi]].map(([id, label]) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { small: true, pressed: mode === id, disabled: busy, onClick: () => choose(id), children: label }, id)) }),
+    mode === "required" && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh-stage", children: [
+      rows.map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh-asset", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("label", { children: [
           t.targetPage,
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
             "input",
             {
               className: "ppt-master-dsh-input",
@@ -2182,9 +2217,9 @@ function ImageIntent({ model, draft, update, busy, t, setUsage }) {
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("label", { children: [
           t.imagePurpose,
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
             "input",
             {
               className: "ppt-master-dsh-input",
@@ -2194,14 +2229,14 @@ function ImageIntent({ model, draft, update, busy, t, setUsage }) {
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { small: true, disabled: busy || rows.length === 1, onClick: () => update({ required_assets: rows.filter((_, i) => i !== index) }), children: t.removeAsset })
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { small: true, disabled: busy || rows.length === 1, onClick: () => update({ required_assets: rows.filter((_, i) => i !== index) }), children: t.removeAsset })
       ] }, row.id)),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { small: true, disabled: busy, onClick: () => update({ required_assets: [...rows, newAsset()] }), children: t.addAsset })
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { small: true, disabled: busy, onClick: () => update({ required_assets: [...rows, newAsset()] }), children: t.addAsset })
     ] }),
-    usesAi && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-stage", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-row-between", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: t.rendering }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+    usesAi && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh-stage", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "ppt-master-dsh-row-between", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("strong", { children: t.rendering }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
           Button,
           {
             small: true,
@@ -2212,13 +2247,13 @@ function ImageIntent({ model, draft, update, busy, t, setUsage }) {
           }
         )
       ] }),
-      paired && !direction.locked_rendering && paired.id !== active && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Button, { small: true, disabled: busy, onClick: () => update({ rendering_override: theme && !direction.keep_rendering ? "" : paired.id }), children: [
+      paired && !direction.locked_rendering && paired.id !== active && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(Button, { small: true, disabled: busy, onClick: () => update({ rendering_override: theme && !direction.keep_rendering ? "" : paired.id }), children: [
         t.matchIllustration,
         " \xB7 ",
         paired.label
       ] }),
-      showRenderings && !direction.locked_rendering && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "ppt-master-dsh-style-grid", children: model.renderings.map((item) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
+      showRenderings && !direction.locked_rendering && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "ppt-master-dsh-style-grid", children: model.renderings.map((item) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "button",
           {
             type: "button",
@@ -2227,13 +2262,13 @@ function ImageIntent({ model, draft, update, busy, t, setUsage }) {
             "aria-pressed": active === item.id,
             onClick: () => update({ rendering_override: item.id }),
             children: [
-              item.cover && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("img", { src: item.cover, loading: "lazy", alt: "" }),
-              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: item.label })
+              item.cover && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { src: item.cover, loading: "lazy", alt: "" }),
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("strong", { children: item.label })
             ]
           },
           item.id
         )) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { small: true, disabled: busy, onClick: () => {
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { small: true, disabled: busy, onClick: () => {
           update({ rendering_override: theme ? "direction" : "" });
           setShowRenderings(false);
         }, children: t.followDirection })
@@ -2243,7 +2278,7 @@ function ImageIntent({ model, draft, update, busy, t, setUsage }) {
 }
 
 // src/ConfirmCard.jsx
-var import_jsx_runtime6 = require("react/jsx-runtime");
+var import_jsx_runtime5 = require("react/jsx-runtime");
 var STAGE1_CORE = ["audience", "communication_intent", "core_message"];
 var PROSE_LABEL = {
   audience: "fieldAudience",
@@ -2471,7 +2506,7 @@ function ConfirmCard({ detail, pending, question }) {
   const restored = detail.restored;
   const navigate = (fields) => send({ ...fields, draft }, "navigate");
   const fieldNames = (keys) => joinList(lang, (keys || []).map((name) => keyLabel(t, name)));
-  const saveLater = /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+  const saveLater = /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
     Button,
     {
       disabled: busy,
@@ -2482,7 +2517,7 @@ function ConfirmCard({ detail, pending, question }) {
       children: t.saveLater
     }
   );
-  const primary = /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+  const primary = /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
     Button,
     {
       primary: true,
@@ -2494,13 +2529,15 @@ function ConfirmCard({ detail, pending, question }) {
       children: submitLabel
     }
   );
-  const leave = detail.errorKind === "save_failed" || detail.errorKind === "save_conflict" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { disabled: busy, onClick: () => send({ action: "later" }, "later"), "data-ppt-master-dsh-leave": true, children: t.leaveNoSave }) : null;
+  const leave = detail.errorKind === "save_failed" || detail.errorKind === "save_conflict" ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { disabled: busy, onClick: () => send({ action: "later" }, "later"), "data-ppt-master-dsh-leave": true, children: t.leaveNoSave }) : null;
   const briefStyle = isStage1 && model.visual_styles?.find((item) => item.id === draft.preferred_visual_style);
+  const directionName = !isStage1 && model.directions?.candidates[draft.direction]?.name;
+  const styleName = !isStage1 && model.design_version >= 2 && directionStyle(model, draft.direction, draft.visual_style_override)?.label;
   const formBar = detail.panel ? galleryBar({ detail, t, labels, draft, busy, onNavigate: navigate }) : {
     status: !isStage1 && model.design_version >= 2 ? [
-      model.directions.candidates[draft.direction]?.name,
-      model.visual_styles.find((item) => item.id === draft.visual_style_override)?.label,
-      draft.page_count,
+      directionName,
+      styleName && !directionName?.endsWith(styleName) && styleName,
+      draft.page_count && format(t.pageOf, { total: draft.page_count }),
       draft.image_usage.includes("ai") && draft.ai_requirement === "required" ? t.requiredAi + " \xD7 " + draft.required_assets.length : ""
     ].filter(Boolean).join(" \xB7 ") : [briefStyle?.label, ...selectionKeys.map((k) => draft.template?.labels?.[k] || k.split(":").at(-1)), edited.length ? format(t.editedCount, { count: edited.length }) : t.recommendKept].filter(Boolean).join(" \xB7 "),
     statusId: "pptmdsh-confirm-status",
@@ -2514,7 +2551,7 @@ function ConfirmCard({ detail, pending, question }) {
     query: "",
     origin: `quick:${basis}`
   });
-  const allTemplates = /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
+  const allTemplates = /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
     Button,
     {
       className: "ppt-master-dsh-link",
@@ -2538,21 +2575,21 @@ function ConfirmCard({ detail, pending, question }) {
     if (preview) closePreview();
     else if (detail.panel) navigate({ action: "back", restore: true });
   }
-  const errorNode = nearAction || failure ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Notice, { tone: "error", title: t.errorTitleConfirm, focusRef: errorRef, "data-ppt-master-dsh-error": true, children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { "data-ppt-master-dsh-focus": true, tabIndex: -1, children: nearAction || failure }) }) : null;
-  const restoredBanner = restored ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Notice, { tone: "status", "data-ppt-master-dsh-restored": true, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("p", { "data-ppt-master-dsh-focus": detail.focus === "resume" ? "" : void 0, tabIndex: -1, children: [
+  const errorNode = nearAction || failure ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Notice, { tone: "error", title: t.errorTitleConfirm, focusRef: errorRef, "data-ppt-master-dsh-error": true, children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { "data-ppt-master-dsh-focus": true, tabIndex: -1, children: nearAction || failure }) }) : null;
+  const restoredBanner = restored ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Notice, { tone: "status", "data-ppt-master-dsh-restored": true, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("p", { "data-ppt-master-dsh-focus": detail.focus === "resume" ? "" : void 0, tabIndex: -1, children: [
       t.restoredDraft,
       " ",
       fieldNames(restored.edited)
     ] }),
-    restored.changedRecommendation && restored.changed?.length ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("p", { children: [
+    restored.changedRecommendation && restored.changed?.length ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("p", { children: [
       restored.conflicts?.length ? t.conflictsHint : t.recommendationChanged,
       " ",
       fieldNames(restored.conflicts?.length ? restored.conflicts : restored.changed),
       restored.conflicts?.length ? "" : `\u3002${t.unchangedHint}`
     ] }) : null
   ] }) : null;
-  return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
     CardShell,
     {
       detail,
@@ -2562,16 +2599,16 @@ function ConfirmCard({ detail, pending, question }) {
       kicker: preview || detail.panel ? null : kicker,
       title: preview ? t.previewTemplate : detail.panel ? t.basisTitle : title,
       meta: preview || detail.panel ? null : detail.projectName,
-      headerExtra: preview ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { onClick: closePreview, children: detail.panel ? t.backResults : t.back }) : null,
+      headerExtra: preview ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { onClick: closePreview, children: detail.panel ? t.backResults : t.back }) : null,
       error: errorNode,
       bar,
       children: [
         !preview && !detail.panel && restoredBanner,
-        detail.projectionOk === false ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Notice, { tone: "warn", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { children: t.projectionBroken }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "ppt-master-dsh-mono", children: detail.projectionError })
+        detail.projectionOk === false ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Notice, { tone: "warn", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { children: t.projectionBroken }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "ppt-master-dsh-mono", children: detail.projectionError })
         ] }) : null,
-        detail.panel || preview ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+        detail.panel || preview ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
           Gallery,
           {
             detail,
@@ -2584,7 +2621,7 @@ function ConfirmCard({ detail, pending, question }) {
             showPreview,
             closePreview
           }
-        ) : isStage1 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
+        ) : isStage1 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
           Stage1,
           {
             model,
@@ -2605,9 +2642,9 @@ function ConfirmCard({ detail, pending, question }) {
               focusInCard("[data-project-mode]");
             },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "ppt-master-dsh-mode-help", children: draft.template?.mode === "templates" ? t.workspaceHelp : t.nextDirections }),
-              /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "ppt-master-dsh-row-between", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "ppt-master-dsh-mode-help", children: draft.template?.mode === "templates" ? t.workspaceHelp : t.nextDirections }),
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-row-between", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
                   Button,
                   {
                     "data-project-mode": true,
@@ -2620,7 +2657,7 @@ function ConfirmCard({ detail, pending, question }) {
                 ),
                 projectsOpen && allTemplates
               ] }),
-              projectsOpen && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+              projectsOpen && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
                 BasisGallery,
                 {
                   t,
@@ -2636,7 +2673,7 @@ function ConfirmCard({ detail, pending, question }) {
               )
             ]
           }
-        ) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Stage2, { model, labels, t, draft, busy, update })
+        ) : /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Stage2, { model, labels, t, draft, busy, update })
       ]
     }
   );
@@ -2653,7 +2690,7 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, templateRef, b
   const freeLabel = model.template?.mode === "templates" ? t.freeBasis : t.freeRecommendation;
   const basisLabel = selectedKeys.length ? format(t.templateSelectedSummary, { count: selectedKeys.length }) : t.chooseWorkspace;
   const summary = [usesTemplates ? basisLabel : freeLabel, briefStyle?.label].filter(Boolean).join(" \xB7 ");
-  const proseField = (field) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+  const proseField = (field) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
     TextField,
     {
       inputId: `ppt-master-dsh-prose-${field.key}`,
@@ -2668,32 +2705,32 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, templateRef, b
     },
     field.key
   );
-  return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
     core.filter((field) => field.key === "core_message").map(proseField),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "ppt-master-dsh-sec", ref: templateRef, "data-ppt-master-dsh-template": true, "aria-labelledby": "pptmdsh-template-title", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("h3", { className: "ppt-master-dsh-sec-title", id: "pptmdsh-template-title", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: "ppt-master-dsh-sec", ref: templateRef, "data-ppt-master-dsh-template": true, "aria-labelledby": "pptmdsh-template-title", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("h3", { className: "ppt-master-dsh-sec-title", id: "pptmdsh-template-title", children: [
         t.designChoice,
         " ",
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "ppt-master-dsh-badge", "data-ppt-master-dsh-template-summary": true, children: summary })
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "ppt-master-dsh-badge", "data-ppt-master-dsh-template-summary": true, children: summary })
       ] }),
-      invalid ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Notice, { tone: "error", focusRef: templateErrorRef, "data-ppt-master-dsh-template-error": true, children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { "data-ppt-master-dsh-focus": true, tabIndex: -1, children: invalid }) }) : null,
-      briefStyle && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { disabled: busy, onClick: () => update({ preferred_visual_style: "" }), children: t.followDirection }),
-      usesTemplates && /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "ppt-master-dsh-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { small: true, disabled: busy, "data-use-free": true, onClick: useFree, children: t.useFree }),
-        selectedKeys.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("small", { children: format(t.freeReplaces, { count: selectedKeys.length }) })
+      invalid ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Notice, { tone: "error", focusRef: templateErrorRef, "data-ppt-master-dsh-template-error": true, children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { "data-ppt-master-dsh-focus": true, tabIndex: -1, children: invalid }) }) : null,
+      briefStyle && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { disabled: busy, onClick: () => update({ preferred_visual_style: "" }), children: t.followDirection }),
+      usesTemplates && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { small: true, disabled: busy, "data-use-free": true, onClick: useFree, children: t.useFree }),
+        selectedKeys.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("small", { children: format(t.freeReplaces, { count: selectedKeys.length }) })
       ] }),
-      selectedKeys.map((key) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
+      selectedKeys.map((key) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
         "div",
         {
           className: "ppt-master-dsh-row-between ppt-master-dsh-picked",
           "data-ppt-master-dsh-selected-kind": kindOfKey(key),
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { children: [
               name(kindOfKey(key)),
               " \xB7 ",
-              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("strong", { children: template.labels?.[key] || key.split(":").at(-1) })
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: template.labels?.[key] || key.split(":").at(-1) })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
               Button,
               {
                 small: true,
@@ -2707,9 +2744,9 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, templateRef, b
         },
         key
       )),
-      explicit.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "ppt-master-dsh-hint", children: labels.template_explicit_hint }),
-        explicit.map((item) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+      explicit.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "ppt-master-dsh-hint", children: labels.template_explicit_hint }),
+        explicit.map((item) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
           Toggle,
           {
             id: `ppt-master-dsh-explicit-${item.key.replace(/[^A-Za-z0-9_-]/g, "_")}`,
@@ -2724,12 +2761,12 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, templateRef, b
       ] }),
       children
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Section, { title: t.goalSection, children: core.filter((field) => field.key !== "core_message").map(proseField) }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Section, { collapsible: true, summary: t.moreSettings, hint: t.moreSettingsHint, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Section, { title: t.goalSection, children: core.filter((field) => field.key !== "core_message").map(proseField) }),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { collapsible: true, summary: t.moreSettings, hint: t.moreSettingsHint, children: [
       extra.map(proseField),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "ppt-master-dsh-field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "ppt-master-dsh-field-label", id: "pptmdsh-canvas-label", children: labels.sec_canvas }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-field", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "ppt-master-dsh-field-label", id: "pptmdsh-canvas-label", children: labels.sec_canvas }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
           Choices,
           {
             label: labels.sec_canvas,
@@ -2743,49 +2780,7 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, templateRef, b
     ] })
   ] });
 }
-function DirectionCards({ candidates, value, onChange, disabled, label, t, imageUsage, labels }) {
-  const refs = React.useRef([]);
-  const active = Math.max(0, candidates.findIndex((candidate) => candidate.index === value));
-  const onKey = useRoving(candidates.length, active, (index) => onChange(candidates[index].index), refs);
-  return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "ppt-master-dsh-directions", role: "radiogroup", "aria-label": label, onKeyDown: onKey, "data-ppt-master-dsh-directions": true, children: candidates.map((candidate, index) => {
-    const checked = value === candidate.index;
-    return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
-      "button",
-      {
-        type: "button",
-        role: "radio",
-        "aria-checked": checked,
-        ref: (node) => {
-          refs.current[index] = node;
-        },
-        className: "ppt-master-dsh-card ppt-master-dsh-direction",
-        disabled,
-        tabIndex: checked ? 0 : -1,
-        title: labels.direction_apply_hint,
-        "data-ppt-master-dsh-direction": candidate.index,
-        onClick: () => onChange(candidate.index),
-        children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { className: "ppt-master-dsh-row-between", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "ppt-master-dsh-card-name", children: candidate.name }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { className: "ppt-master-dsh-row", children: [
-              candidate.recommended ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "ppt-master-dsh-badge", children: labels.recommended }) : null,
-              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Check, {})
-            ] })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { className: "ppt-master-dsh-sample-wrap", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(SamplePage, { candidate, t, imageUsage }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "ppt-master-dsh-sample-caption", children: t.layoutSample })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Swatches2, { palette: candidate.palette }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "ppt-master-dsh-card-note", children: candidate.note })
-        ]
-      },
-      candidate.index
-    );
-  }) });
-}
 function Stage2({ model, labels, t, draft, busy, update }) {
-  const [showStyle, setShowStyle] = React.useState(Boolean(draft.visual_style_override));
   const lockedDepth = draft.generation_mode === "split" || draft.refine_spec;
   const usesAi = (draft.image_usage || []).includes("ai");
   function setImageUsage(next, extra = {}) {
@@ -2801,28 +2796,12 @@ function Stage2({ model, labels, t, draft, busy, update }) {
     }
     update(patch);
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Section, { title: t.directionsLabel, hint: t.directionsHint, children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
-      DirectionCards,
-      {
-        candidates: model.directions?.candidates || [],
-        value: draft.direction,
-        onChange: (direction) => {
-          setShowStyle(false);
-          update({ direction, ...model.directions.candidates[direction]?.locked_rendering ? { rendering_override: "" } : {} });
-        },
-        disabled: busy,
-        label: labels.sec_design_directions,
-        t,
-        imageUsage: draft.image_usage,
-        labels
-      }
-    ) }),
-    model.design_version >= 2 && /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(StyleStudio, { ...{ model, draft, update, t, busy, showStyle, setShowStyle } }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(ImageIntent, { ...{ model, draft, update, t, busy }, setUsage: setImageUsage }),
-      draft.review_image_notes && /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Notice, { tone: "warn", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(StyleStudio, { ...{ model, draft, update, t, busy, labels } }),
+    model.design_version >= 2 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ImageIntent, { ...{ model, draft, update, t, busy }, setUsage: setImageUsage }),
+      draft.review_image_notes && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Notice, { tone: "warn", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
           TextField,
           {
             label: labels.image_usage_notes,
@@ -2831,13 +2810,13 @@ function Stage2({ model, labels, t, draft, busy, update }) {
             onChange: (value) => update({ image_notes: value })
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { small: true, disabled: busy, onClick: () => update({ review_image_notes: false }), children: t.confirmImageNotes })
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { small: true, disabled: busy, onClick: () => update({ review_image_notes: false }), children: t.confirmImageNotes })
       ] })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Section, { children: [
-      model.delivery_purpose?.visible ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "ppt-master-dsh-field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "ppt-master-dsh-field-label", children: labels.delivery_purpose }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { children: [
+      model.delivery_purpose?.visible ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-field", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "ppt-master-dsh-field-label", children: labels.delivery_purpose }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
           Choices,
           {
             label: labels.delivery_purpose,
@@ -2849,7 +2828,7 @@ function Stage2({ model, labels, t, draft, busy, update }) {
           }
         )
       ] }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
         TextField,
         {
           inputId: "ppt-master-dsh-page-count",
@@ -2861,9 +2840,9 @@ function Stage2({ model, labels, t, draft, busy, update }) {
         }
       )
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Section, { collapsible: true, summary: t.productionOptions, hint: t.productionOptionsHint, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h3", { className: "ppt-master-dsh-sec-title", children: labels.sec_images }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Section, { collapsible: true, summary: t.productionOptions, hint: t.productionOptionsHint, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { className: "ppt-master-dsh-sec-title", children: labels.sec_images }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
         Choices,
         {
           multiple: true,
@@ -2874,9 +2853,9 @@ function Stage2({ model, labels, t, draft, busy, update }) {
           disabled: busy
         }
       ),
-      usesAi ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "ppt-master-dsh-field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "ppt-master-dsh-field-label", children: labels.image_ai_path }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+      usesAi ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-field", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "ppt-master-dsh-field-label", children: labels.image_ai_path }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
           Choices,
           {
             label: labels.image_ai_path,
@@ -2888,7 +2867,7 @@ function Stage2({ model, labels, t, draft, busy, update }) {
           }
         )
       ] }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
         TextField,
         {
           inputId: "ppt-master-dsh-image-notes",
@@ -2900,9 +2879,9 @@ function Stage2({ model, labels, t, draft, busy, update }) {
           onChange: (value) => update({ image_notes: value, ...model.design_version >= 2 ? { image_notes_origin: "user" } : {} })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h3", { className: "ppt-master-dsh-sec-title", children: labels.sec_mode }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "ppt-master-dsh-field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { className: "ppt-master-dsh-sec-title", children: labels.sec_mode }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-field", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
           Choices,
           {
             stacked: true,
@@ -2913,11 +2892,11 @@ function Stage2({ model, labels, t, draft, busy, update }) {
             disabled: busy
           }
         ),
-        draft.generation_mode === "split" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "ppt-master-dsh-hint", "data-ppt-master-dsh-split-note": true, children: t.splitNote }) : null
+        draft.generation_mode === "split" ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "ppt-master-dsh-hint", "data-ppt-master-dsh-split-note": true, children: t.splitNote }) : null
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "ppt-master-dsh-field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "ppt-master-dsh-field-label", children: labels.sec_refine }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-field", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "ppt-master-dsh-field-label", children: labels.sec_refine }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
           Toggle,
           {
             id: "ppt-master-dsh-refine",
@@ -2928,10 +2907,10 @@ function Stage2({ model, labels, t, draft, busy, update }) {
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "ppt-master-dsh-field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "ppt-master-dsh-field-label", children: labels.sec_design_spec_depth }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "ppt-master-dsh-field", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "ppt-master-dsh-field-label", children: labels.sec_design_spec_depth }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
             Choices,
             {
               stacked: true,
@@ -2942,12 +2921,12 @@ function Stage2({ model, labels, t, draft, busy, update }) {
               disabled: busy || lockedDepth
             }
           ),
-          lockedDepth ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "ppt-master-dsh-hint", children: labels.design_spec_depth_locked }) : null
+          lockedDepth ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "ppt-master-dsh-hint", children: labels.design_spec_depth_locked }) : null
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h3", { className: "ppt-master-dsh-sec-title", children: labels.sec_proactive_execution }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "ppt-master-dsh-hint", children: labels.proactive_execution_hint }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { className: "ppt-master-dsh-sec-title", children: labels.sec_proactive_execution }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "ppt-master-dsh-hint", children: labels.proactive_execution_hint }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
         Toggle,
         {
           id: "ppt-master-dsh-notes",
@@ -2958,7 +2937,7 @@ function Stage2({ model, labels, t, draft, busy, update }) {
           onChange: (value) => update({ proactive_speaker_notes: value })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
         Toggle,
         {
           id: "ppt-master-dsh-animations",
@@ -2969,7 +2948,7 @@ function Stage2({ model, labels, t, draft, busy, update }) {
           onChange: (value) => update({ proactive_custom_animations: value })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
         Toggle,
         {
           id: "ppt-master-dsh-narration",
@@ -2980,10 +2959,10 @@ function Stage2({ model, labels, t, draft, busy, update }) {
           onChange: (value) => update({ proactive_narration_audio: value })
         }
       ),
-      model.template_application?.visible ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h3", { className: "ppt-master-dsh-sec-title", children: labels.sec_template_application }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "ppt-master-dsh-hint", children: labels.template_application_hint }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+      model.template_application?.visible ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { className: "ppt-master-dsh-sec-title", children: labels.sec_template_application }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "ppt-master-dsh-hint", children: labels.template_application_hint }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
           TextField,
           {
             inputId: "ppt-master-dsh-template-application",
@@ -2999,13 +2978,9 @@ function Stage2({ model, labels, t, draft, busy, update }) {
     ] })
   ] });
 }
-function Swatches2({ palette }) {
-  const entries = Object.entries(palette || {}).filter(([, hex]) => typeof hex === "string" && hex);
-  return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "ppt-master-dsh-swatches", "aria-hidden": "true", children: entries.map(([role, hex]) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "ppt-master-dsh-swatch", style: { backgroundColor: hex } }, role)) });
-}
 
 // src/PreviewCard.jsx
-var import_jsx_runtime7 = require("react/jsx-runtime");
+var import_jsx_runtime6 = require("react/jsx-runtime");
 function useSvgUrl(svg) {
   const [url, setUrl] = React.useState(null);
   React.useEffect(() => {
@@ -3149,7 +3124,7 @@ function PreviewCard({ detail, pending, question }) {
   const statusId = `${uid}-status`;
   const blockedBy = { "aria-describedby": statusId };
   const statusText = live.length ? `${format(t.pendingCount, { count: live.length })} \xB7 ${t.resolveFirst}` : purpose === "delivered" ? format(t.pagesInDeck, { total: preview.total ?? slides.length }) : format(t.pageOfBatch, { from: batch.from, to: batch.to, total: preview.total ?? slides.length }) + (preview.more ? ` \xB7 ${t.batchNote}` : purpose === "final" ? ` \xB7 ${t.approveFinalHint}` : "");
-  const save = /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+  const save = /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
     Button,
     {
       disabled: busy,
@@ -3161,7 +3136,7 @@ function PreviewCard({ detail, pending, question }) {
     },
     "save"
   );
-  const revise = (primary) => requests.length ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+  const revise = (primary) => requests.length ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
     Button,
     {
       primary,
@@ -3174,7 +3149,7 @@ function PreviewCard({ detail, pending, question }) {
     },
     "revise"
   ) : null;
-  const forward = (label, action, fields, extraDisabled = false) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+  const forward = (label, action, fields, extraDisabled = false) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
     Button,
     {
       primary: !live.length,
@@ -3191,10 +3166,10 @@ function PreviewCard({ detail, pending, question }) {
   let actions;
   if (purpose === "delivered") {
     actions = [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Button, { disabled: busy, onClick: () => send({ action: "close" }, "close"), "data-ppt-master-dsh-close": true, children: t.endView }, "close"),
-      requests.length ? null : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Button, { disabled: busy || !slides.length, onClick: addRequest, "data-ppt-master-dsh-feedback": true, children: t.feedback }, "feedback"),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { disabled: busy, onClick: () => send({ action: "close" }, "close"), "data-ppt-master-dsh-close": true, children: t.endView }, "close"),
+      requests.length ? null : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { disabled: busy || !slides.length, onClick: addRequest, "data-ppt-master-dsh-feedback": true, children: t.feedback }, "feedback"),
       revise(true),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
         Button,
         {
           primary: !live.length,
@@ -3218,21 +3193,21 @@ function PreviewCard({ detail, pending, question }) {
     ];
   }
   if (preview.errorKind === "save_failed" || preview.errorKind === "save_conflict") {
-    actions = [/* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Button, { disabled: busy, onClick: () => send({ action: "later" }, "later"), children: t.leaveNoSave }, "leave"), ...actions];
+    actions = [/* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { disabled: busy, onClick: () => send({ action: "later" }, "later"), children: t.leaveNoSave }, "leave"), ...actions];
   }
-  const restoredBanner = start.source && requests.length ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Notice, { tone: "status", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { "data-ppt-master-dsh-focus": firstFlagged < 0 && detail.focus === "resume" ? "" : void 0, tabIndex: -1, children: format(t.restored, { count: requests.filter((request) => request.text.trim()).length }) }),
-    diff?.changed?.length ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("p", { children: [
+  const restoredBanner = start.source && requests.length ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Notice, { tone: "status", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { "data-ppt-master-dsh-focus": firstFlagged < 0 && detail.focus === "resume" ? "" : void 0, tabIndex: -1, children: format(t.restored, { count: requests.filter((request) => request.text.trim()).length }) }),
+    diff?.changed?.length ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("p", { children: [
       t.pageChanged,
       " ",
       joinList(lang, diff.changed.map((index) => format(t.page, { index })))
     ] }) : null,
-    diff?.removed?.length ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("p", { children: [
+    diff?.removed?.length ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("p", { children: [
       t.pageRemoved,
       " ",
       joinList(lang, diff.removed.map((index) => format(t.page, { index })))
     ] }) : null,
-    firstFlagged >= 0 ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+    firstFlagged >= 0 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
       Button,
       {
         small: true,
@@ -3242,15 +3217,15 @@ function PreviewCard({ detail, pending, question }) {
       }
     ) }) : null
   ] }) : null;
-  const errorNode = preview.error ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Notice, { tone: "error", title: t.errorTitle, focusRef: errorRef, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { "data-ppt-master-dsh-focus": true, tabIndex: -1, children: preview.error }),
-    preview.errorDetail ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "ppt-master-dsh-note-detail", children: preview.errorDetail }) : null
-  ] }) : failure ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Notice, { tone: "error", title: t.errorTitle, focusRef: errorRef, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { "data-ppt-master-dsh-focus": true, tabIndex: -1, children: failure }) }) : openError?.target === "deck" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Notice, { tone: "error", title: t.failedToOpen, focusRef: errorRef, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { "data-ppt-master-dsh-focus": true, tabIndex: -1, children: openError.reason }),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "ppt-master-dsh-mono", children: format(t.fileAt, { path: delivered?.path || "" }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Button, { small: true, onClick: () => open(resourceAddress(sessionId, delivered?.openable), "deck"), "data-ppt-master-dsh-retry": true, children: t.retry }) })
+  const errorNode = preview.error ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Notice, { tone: "error", title: t.errorTitle, focusRef: errorRef, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { "data-ppt-master-dsh-focus": true, tabIndex: -1, children: preview.error }),
+    preview.errorDetail ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "ppt-master-dsh-note-detail", children: preview.errorDetail }) : null
+  ] }) : failure ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Notice, { tone: "error", title: t.errorTitle, focusRef: errorRef, children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { "data-ppt-master-dsh-focus": true, tabIndex: -1, children: failure }) }) : openError?.target === "deck" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Notice, { tone: "error", title: t.failedToOpen, focusRef: errorRef, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { "data-ppt-master-dsh-focus": true, tabIndex: -1, children: openError.reason }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "ppt-master-dsh-mono", children: format(t.fileAt, { path: delivered?.path || "" }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { small: true, onClick: () => open(resourceAddress(sessionId, delivered?.openable), "deck"), "data-ppt-master-dsh-retry": true, children: t.retry }) })
   ] }) : null;
-  return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
     CardShell,
     {
       detail,
@@ -3260,26 +3235,26 @@ function PreviewCard({ detail, pending, question }) {
       meta,
       error: errorNode,
       bar: { status: statusText, statusId, label: t[PURPOSE_LABEL[purpose]], actions },
-      headerExtra: countdown !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "ppt-master-dsh-mono", "data-ppt-master-dsh-countdown": true, children: held ? t.pausedHint : format(t.countdownHint, { seconds: Math.ceil(countdown.remainingMs / 1e3) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Button, { small: true, disabled: busy, onClick: takeTime, children: t.takeTime })
-      ] }) : preview.budget_s ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "ppt-master-dsh-mono", children: format(t.budgetHint, { seconds: preview.budget_s }) }) : null,
+      headerExtra: countdown !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "ppt-master-dsh-mono", "data-ppt-master-dsh-countdown": true, children: held ? t.pausedHint : format(t.countdownHint, { seconds: Math.ceil(countdown.remainingMs / 1e3) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { small: true, disabled: busy, onClick: takeTime, children: t.takeTime })
+      ] }) : preview.budget_s ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "ppt-master-dsh-mono", children: format(t.budgetHint, { seconds: preview.budget_s }) }) : null,
       children: [
         restoredBanner,
-        purpose === "final" && preview.confirmedStyle && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("details", { className: "ppt-master-dsh-details", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("summary", { className: "ppt-master-dsh-summary", children: [
+        purpose === "final" && preview.confirmedStyle && /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("details", { className: "ppt-master-dsh-details", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("summary", { className: "ppt-master-dsh-summary", children: [
             t.styleSample,
             " \xB7 ",
             preview.confirmedStyle.label
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("figure", { className: "ppt-master-dsh-paper", children: [
-            preview.confirmedStyle.cover && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("img", { src: preview.confirmedStyle.cover, alt: preview.confirmedStyle.label }),
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("figcaption", { children: preview.confirmedStyle.desc })
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("figure", { className: "ppt-master-dsh-paper", children: [
+            preview.confirmedStyle.cover && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("img", { src: preview.confirmedStyle.cover, alt: preview.confirmedStyle.label }),
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("figcaption", { children: preview.confirmedStyle.desc })
           ] })
         ] }),
-        preview.assets?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { "aria-label": t.aiPictures, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("strong", { children: t.aiPictures }),
-          preview.assets.map((asset) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("p", { children: [
+        preview.assets?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { "aria-label": t.aiPictures, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("strong", { children: t.aiPictures }),
+          preview.assets.map((asset) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("p", { children: [
             format(t.page, { index: asset.page }),
             " \xB7 ",
             asset.purpose,
@@ -3287,26 +3262,26 @@ function PreviewCard({ detail, pending, question }) {
             t.assetStates?.[asset.status] || asset.status
           ] }, asset.id))
         ] }),
-        slides.length ? null : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Notice, { tone: "warn", children: t.nothingToShow }),
-        delivered && purpose === "delivered" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "ppt-master-dsh-file", "data-ppt-master-dsh-file": true, children: delivered.path }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Notice, { children: t.previewSource })
+        slides.length ? null : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Notice, { tone: "warn", children: t.nothingToShow }),
+        delivered && purpose === "delivered" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "ppt-master-dsh-file", "data-ppt-master-dsh-file": true, children: delivered.path }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Notice, { children: t.previewSource })
         ] }) : null,
-        failed.length ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Notice, { tone: "warn", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { children: purpose === "final" ? t.brokenPages : t.failedSlides }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("ul", { children: failed.map((page) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("li", { children: [
+        failed.length ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Notice, { tone: "warn", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { children: purpose === "final" ? t.brokenPages : t.failedSlides }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("ul", { children: failed.map((page) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("li", { children: [
             page.index ? `${format(t.page, { index: page.index })} \xB7 ` : "",
             page.file,
             " \u2014 ",
             page.error,
-            purpose === "final" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+            purpose === "final" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
               " ",
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Button, { small: true, disabled: busy, onClick: () => fixPage(page), "data-ppt-master-dsh-fix": page.file, children: page.index ? format(t.fixPage, { index: page.index }) : t.feedback })
+              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { small: true, disabled: busy, onClick: () => fixPage(page), "data-ppt-master-dsh-fix": page.file, children: page.index ? format(t.fixPage, { index: page.index }) : t.feedback })
             ] }) : null
           ] }, page.file)) })
         ] }) : null,
-        slides.length ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+        slides.length ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
             "div",
             {
               className: "ppt-master-dsh-stage",
@@ -3315,10 +3290,10 @@ function PreviewCard({ detail, pending, question }) {
               "aria-labelledby": `${uid}-tab-${selected}`,
               "data-ppt-master-dsh-stage-current": current.file,
               children: [
-                current.omitted ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Notice, { tone: "warn", children: t.omittedNote }) : null,
-                url ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("img", { src: url, alt: format(t.page, { index: currentIndex }) }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "ppt-master-dsh-mono", children: t.loading }),
-                current.openable ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "ppt-master-dsh-row", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+                current.omitted ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Notice, { tone: "warn", children: t.omittedNote }) : null,
+                url ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("img", { src: url, alt: format(t.page, { index: currentIndex }) }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "ppt-master-dsh-mono", children: t.loading }),
+                current.openable ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "ppt-master-dsh-row", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
                     Button,
                     {
                       small: true,
@@ -3330,21 +3305,21 @@ function PreviewCard({ detail, pending, question }) {
                       children: t.openSidebar
                     }
                   ),
-                  openError?.target === "page" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "ppt-master-dsh-mono", role: "alert", children: [
+                  openError?.target === "page" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { className: "ppt-master-dsh-mono", role: "alert", children: [
                       t.failedToOpen,
                       " ",
                       openError.reason
                     ] }),
-                    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Button, { small: true, onClick: () => open(resourceAddress(sessionId, current.openable), "page"), "data-ppt-master-dsh-retry": true, children: t.retry })
+                    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { small: true, onClick: () => open(resourceAddress(sessionId, current.openable), "page"), "data-ppt-master-dsh-retry": true, children: t.retry })
                   ] }) : null
                 ] }) : null
               ]
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "ppt-master-dsh-film", role: "tablist", "aria-label": t.thumbsLabel, onKeyDown: onTabKey, "data-ppt-master-dsh-thumbs": true, children: slides.map((slide, position) => {
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "ppt-master-dsh-film", role: "tablist", "aria-label": t.thumbsLabel, onKeyDown: onTabKey, "data-ppt-master-dsh-thumbs": true, children: slides.map((slide, position) => {
             const index = pageNo(slide, position);
-            return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+            return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
               "button",
               {
                 type: "button",
@@ -3361,29 +3336,29 @@ function PreviewCard({ detail, pending, question }) {
                 "data-ppt-master-dsh-slide": slide.file,
                 onClick: () => setSelected(position),
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(SlideImage, { svg: slide.svg }),
-                  /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: format(t.page, { index }) })
+                  /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(SlideImage, { svg: slide.svg }),
+                  /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: format(t.page, { index }) })
                 ]
               },
               slide.file
             );
           }) })
         ] }) : null,
-        warnings.length ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Notice, { tone: "warn", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { children: t.warnings }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("ul", { children: warnings.map((warning, position) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("li", { children: [
+        warnings.length ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Notice, { tone: "warn", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { children: t.warnings }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("ul", { children: warnings.map((warning, position) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("li", { children: [
             format(t.page, { index: pageNo(slides[warning.position], warning.position) }),
             ": ",
             warning.text
           ] }, `${warning.position}-${position}`)) })
         ] }) : null,
-        purpose === "delivered" && !requests.length ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "ppt-master-dsh-hint", children: t.feedbackHint }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "ppt-master-dsh-requests", "aria-label": t.requestsLabel, "data-ppt-master-dsh-requests": true, children: [
+        purpose === "delivered" && !requests.length ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "ppt-master-dsh-hint", children: t.feedbackHint }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "ppt-master-dsh-requests", "aria-label": t.requestsLabel, "data-ppt-master-dsh-requests": true, children: [
           requests.map((request, index) => {
             const page = request.index == null ? null : request.index;
             const textLabel = page == null ? t.requestTextWhole : format(t.requestTextFor, { index: page });
             const flag = isFlagged(request);
-            return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+            return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
               "div",
               {
                 className: `ppt-master-dsh-req${flag ? " ppt-master-dsh-req-flag" : ""}`,
@@ -3391,9 +3366,9 @@ function PreviewCard({ detail, pending, question }) {
                 "aria-label": page == null ? t.requestGroupWhole : format(t.requestGroupFor, { index: page }),
                 "data-ppt-master-dsh-request": index,
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("label", { className: "ppt-master-dsh-req-target", children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: t.requestTarget }),
-                    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+                  /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("label", { className: "ppt-master-dsh-req-target", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: t.requestTarget }),
+                    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
                       "select",
                       {
                         value: page ?? "",
@@ -3404,15 +3379,15 @@ function PreviewCard({ detail, pending, question }) {
                           file: event.target.value === "" ? null : fileOf(event.target.value)
                         }),
                         children: [
-                          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("option", { value: "", children: t.wholeDeck }),
-                          slides.map((slide, position) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("option", { value: pageNo(slide, position), children: format(t.page, { index: pageNo(slide, position) }) }, slide.file))
+                          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("option", { value: "", children: t.wholeDeck }),
+                          slides.map((slide, position) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("option", { value: pageNo(slide, position), children: format(t.page, { index: pageNo(slide, position) }) }, slide.file))
                         ]
                       }
                     )
                   ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("label", { className: "ppt-master-dsh-req-text", children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: textLabel }),
-                    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("label", { className: "ppt-master-dsh-req-text", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: textLabel }),
+                    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
                       "textarea",
                       {
                         className: "ppt-master-dsh-ta",
@@ -3428,7 +3403,7 @@ function PreviewCard({ detail, pending, question }) {
                       }
                     )
                   ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
                     Button,
                     {
                       small: true,
@@ -3439,13 +3414,13 @@ function PreviewCard({ detail, pending, question }) {
                       children: "\xD7"
                     }
                   ),
-                  flag ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "ppt-master-dsh-badge ppt-master-dsh-badge-flag", children: t.checkTag }) : null
+                  flag ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "ppt-master-dsh-badge ppt-master-dsh-badge-flag", children: t.checkTag }) : null
                 ]
               },
               index
             );
           }),
-          purpose !== "delivered" || requests.length ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "ppt-master-dsh-row", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Button, { small: true, disabled: busy || !slides.length, onClick: addRequest, buttonRef: addRef, "data-ppt-master-dsh-add": true, children: currentIndex ? format(t.addForPage, { index: currentIndex }) : t.addRequest }) }) : null
+          purpose !== "delivered" || requests.length ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "ppt-master-dsh-row", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { small: true, disabled: busy || !slides.length, onClick: addRequest, buttonRef: addRef, "data-ppt-master-dsh-add": true, children: currentIndex ? format(t.addForPage, { index: currentIndex }) : t.addRequest }) }) : null
         ] })
       ]
     }
@@ -3456,7 +3431,7 @@ function PreviewCard({ detail, pending, question }) {
 }
 function SlideImage({ svg }) {
   const url = useSvgUrl(svg);
-  return url ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("img", { src: url, alt: "", loading: "lazy" }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "ppt-master-dsh-ph", style: { aspectRatio: "16/10" } });
+  return url ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("img", { src: url, alt: "", loading: "lazy" }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "ppt-master-dsh-ph", style: { aspectRatio: "16/10" } });
 }
 
 // src/index.js

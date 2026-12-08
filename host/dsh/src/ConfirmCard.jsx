@@ -3,12 +3,10 @@ import { answer, envelope } from "./protocol.js";
 import { editedKeys, effectivePaletteSource, stageInitial } from "../lib/confirmModel.js";
 import { clearDraft, draftKey, readDraft, writeDraft } from "./draft.js";
 import { format, joinList, kindName, strings } from "./i18n.js";
-import { Button, CardShell, Choices, Check, Notice, Section, TextField, Toggle, focusSoon, useRoving } from "./ui.jsx";
+import { Button, CardShell, Choices, Notice, Section, TextField, Toggle, focusSoon } from "./ui.jsx";
 import { BasisGallery } from "./BasisGallery.jsx";
 import { Gallery, galleryBar, kindOfKey } from "./Gallery.jsx";
-import { SamplePage } from "./SamplePage.jsx";
-
-import { ImageIntent, StyleStudio } from "./DesignStudio.jsx";
+import { ImageIntent, StyleStudio, directionStyle } from "./DesignStudio.jsx";
 
 
 // Stage 1 answers one question; three fields carry it, the rest is on demand.
@@ -275,12 +273,15 @@ export function ConfirmCard({ detail, pending, question }) {
   ) : null;
 
   const briefStyle = isStage1 && model.visual_styles?.find(item => item.id === draft.preferred_visual_style);
+  const directionName = !isStage1 && model.directions?.candidates[draft.direction]?.name;
+  const styleName = !isStage1 && model.design_version >= 2 &&
+    directionStyle(model, draft.direction, draft.visual_style_override)?.label;
   const formBar = detail.panel
     ? galleryBar({ detail, t, labels, draft, busy, onNavigate: navigate })
     : {
       status: !isStage1 && model.design_version >= 2
-        ? [model.directions.candidates[draft.direction]?.name, model.visual_styles.find(item => item.id === draft.visual_style_override)?.label,
-          draft.page_count, draft.image_usage.includes("ai") && draft.ai_requirement === "required"
+        ? [directionName, styleName && !directionName?.endsWith(styleName) && styleName,
+          draft.page_count && format(t.pageOf, { total: draft.page_count }), draft.image_usage.includes("ai") && draft.ai_requirement === "required"
             ? t.requiredAi + " × " + draft.required_assets.length : ""].filter(Boolean).join(" · ")
         : [briefStyle?.label, ...selectionKeys.map(k => draft.template?.labels?.[k] || k.split(":").at(-1)), edited.length ? format(t.editedCount, { count: edited.length }) : t.recommendKept].filter(Boolean).join(" · "),
       statusId: "pptmdsh-confirm-status",
@@ -471,50 +472,7 @@ function Stage1({ model, labels, t, draft, busy, update, invalid, templateRef, b
   );
 }
 
-function DirectionCards({ candidates, value, onChange, disabled, label, t, imageUsage, labels }) {
-  const refs = React.useRef([]);
-  const active = Math.max(0, candidates.findIndex((candidate) => candidate.index === value));
-  const onKey = useRoving(candidates.length, active, (index) => onChange(candidates[index].index), refs);
-  return (
-    <div className="ppt-master-dsh-directions" role="radiogroup" aria-label={label} onKeyDown={onKey} data-ppt-master-dsh-directions>
-      {candidates.map((candidate, index) => {
-        const checked = value === candidate.index;
-        return (
-          <button
-            type="button"
-            role="radio"
-            aria-checked={checked}
-            key={candidate.index}
-            ref={(node) => { refs.current[index] = node; }}
-            className="ppt-master-dsh-card ppt-master-dsh-direction"
-            disabled={disabled}
-            tabIndex={checked ? 0 : -1}
-            title={labels.direction_apply_hint}
-            data-ppt-master-dsh-direction={candidate.index}
-            onClick={() => onChange(candidate.index)}
-          >
-            <span className="ppt-master-dsh-row-between">
-              <span className="ppt-master-dsh-card-name">{candidate.name}</span>
-              <span className="ppt-master-dsh-row">
-                {candidate.recommended ? <span className="ppt-master-dsh-badge">{labels.recommended}</span> : null}
-                <Check />
-              </span>
-            </span>
-            <span className="ppt-master-dsh-sample-wrap">
-              <SamplePage candidate={candidate} t={t} imageUsage={imageUsage} />
-              <span className="ppt-master-dsh-sample-caption">{t.layoutSample}</span>
-            </span>
-            <Swatches palette={candidate.palette} />
-            <span className="ppt-master-dsh-card-note">{candidate.note}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 function Stage2({ model, labels, t, draft, busy, update }) {
-  const [showStyle, setShowStyle] = React.useState(Boolean(draft.visual_style_override));
   const lockedDepth = draft.generation_mode === "split" || draft.refine_spec;
   const usesAi = (draft.image_usage || []).includes("ai");
 
@@ -538,23 +496,8 @@ function Stage2({ model, labels, t, draft, busy, update }) {
 
   return (
     <>
-      <Section title={t.directionsLabel} hint={t.directionsHint}>
-        <DirectionCards
-          candidates={model.directions?.candidates || []}
-          value={draft.direction}
-          onChange={(direction) => {
-            setShowStyle(false);
-            update({ direction, ...(model.directions.candidates[direction]?.locked_rendering ? { rendering_override: "" } : {}) });
-          }}
-          disabled={busy}
-          label={labels.sec_design_directions}
-          t={t}
-          imageUsage={draft.image_usage}
-          labels={labels}
-        />
-      </Section>
+      <StyleStudio {...{model, draft, update, t, busy, labels}} />
       {model.design_version >= 2 && <>
-        <StyleStudio {...{model, draft, update, t, busy, showStyle, setShowStyle}} />
         <ImageIntent {...{model, draft, update, t, busy}} setUsage={setImageUsage} />
         {draft.review_image_notes && <Notice tone="warn">
           <TextField label={labels.image_usage_notes} value={draft.image_notes} disabled={busy}
@@ -687,16 +630,5 @@ function Stage2({ model, labels, t, draft, busy, update }) {
         ) : null}
       </Section>
     </>
-  );
-}
-
-function Swatches({ palette }) {
-  const entries = Object.entries(palette || {}).filter(([, hex]) => typeof hex === "string" && hex);
-  return (
-    <div className="ppt-master-dsh-swatches" aria-hidden="true">
-      {entries.map(([role, hex]) => (
-        <span key={role} className="ppt-master-dsh-swatch" style={{ backgroundColor: hex }} />
-      ))}
-    </div>
   );
 }

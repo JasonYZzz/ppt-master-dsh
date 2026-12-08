@@ -200,6 +200,7 @@ def _direction_view(candidate: object, index: int, recommended: bool, lang: str)
         },
         'icons': _text(candidate.get('icons')),
         'mode_behavior': _localized(candidate, 'mode_behavior', lang),
+        'base_visual_style': _text(candidate.get('base_visual_style')),
         'visual_style_behavior': _localized(candidate, 'visual_style_behavior', lang),
         'image_strategy': {
             'name': _localized(strategy, 'name', lang) or _text(strategy.get('name')),

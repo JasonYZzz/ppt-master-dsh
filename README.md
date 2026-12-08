@@ -2,7 +2,7 @@
 
 在 DeepSeek Harness 的对话里选模板、逐页改稿，最后导出可编辑的 PowerPoint。你可以保存草稿稍后继续，也可以为指定页生成配图。
 
-第一轮可以浏览项目海报、按主题搜索模板，打开详情查看原始封面。第二轮可以比较三套设计方案，或在「调整视觉风格」中放大查看 18 种风格的预设原图。选择「保留方案配色」后，整稿沿用方案颜色，样张始终显示原图。
+第一轮可以浏览项目海报、按主题搜索模板，打开详情查看原始封面。第二轮以扇形展示三套方案的内置风格封面。点击中央封面可放大，从「全部风格」可选用 18 种预设。切换方案后恢复新方案的默认风格。选择「保留方案配色」后，整稿沿用方案颜色，样张始终显示原图。
 
 ## 示例演示
 
@@ -12,7 +12,7 @@
 
 ## 安装与使用
 
-1. 在 **插件 → 添加插件** 中粘贴 [v0.2.3 安装包地址](https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.3/ppt-master-dsh-0.2.3.tgz)。也可输入 `ppt-master-dsh` 安装 [npm 上的最新版本](https://www.npmjs.com/package/ppt-master-dsh)。
+1. 在 **插件 → 添加插件** 中粘贴 [v0.2.4 安装包地址](https://github.com/JasonYZzz/ppt-master-dsh/releases/download/v0.2.4/ppt-master-dsh-0.2.4.tgz)。也可输入 `ppt-master-dsh` 安装 [npm 上的最新版本](https://www.npmjs.com/package/ppt-master-dsh)。
 2. 在插件列表中启用「ppt-master-dsh · PPT 制作」。准备好 Python 3.12，在新会话中输入 `/ppt-master-dsh` 并请它初始化，按提示授权运行安装命令。
 3. 把 [示例简报](examples/first-deck.md) 放入工作区，输入「用这份简报做五页中文产品评审稿，关闭 AI 配图」，选模板并逐页审阅。批准整稿后，导出的 `.pptx` 位于项目的 `exports/`。
 

@@ -1,70 +1,147 @@
 import { React } from "./host.js";
-import { Button, Section, Swatches } from "./ui.jsx";
-import { SamplePage } from "./SamplePage.jsx";
-
+import { Button, Check, Section, Swatches, useRoving } from "./ui.jsx";
 import { effectivePaletteSource } from "../lib/confirmModel.js";
 
-const quickStyleIds = ["pixel-art", "dark-tech", "ink-wash", "glassmorphism"];
-
-export function StyleStudio({ model, draft, update, t, busy, showStyle, setShowStyle }) {
-  const [expanded, setExpanded] = React.useState(false);
-  const lightbox = React.useRef(null);
+// Only catalog artwork may be shown. Older recommendations name the base
+// in the behavior text, sometimes directly next to Chinese characters.
+export function directionStyle(model, index, override) {
   const entries = model.visual_styles || [];
+  const direction = model.directions.candidates[index];
+  const lookup = id => entries.find(item => item.id === id && item.cover);
+  const explicit = lookup(override) || lookup(direction?.base_visual_style);
+  if (explicit) return explicit;
+  const behavior = direction?.visual_style_behavior || "";
+  for (const token of behavior.toLowerCase().match(/[a-z0-9_-]+/g) || []) {
+    const entry = lookup(token);
+    if (entry) return entry;
+  }
+  const matches = entries.filter(item => item.cover && item.label && behavior.includes(item.label));
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
+export function StyleStudio({ model, draft, update, t, busy, labels }) {
+  const gallery = React.useRef(null);
+  const lightbox = React.useRef(null);
+  const radios = React.useRef([]);
+  const touch = React.useRef(null);
+  const entries = model.design_version >= 2 ? (model.visual_styles || []).filter(item => item.cover) : [];
+  const candidates = model.directions.candidates;
+  const active = draft.direction;
+  const direction = candidates[active];
   const selected = entries.find(item => item.id === draft.visual_style_override);
-  const direction = model.directions.candidates[draft.direction];
+  const covers = candidates.map((item, i) => i === active && selected ? selected : directionStyle(model, i));
+  const current = covers[active];
   const source = effectivePaletteSource(model, draft);
-  const palette = source === "sample" ? selected?.palette : direction.palette;
-  const shortlist = quickStyleIds.map(id => entries.find(item => item.id === id)).filter(Boolean);
-  if (selected && !shortlist.includes(selected)) shortlist.unshift(selected);
-  const showingSample = Boolean(showStyle && selected);
-  return <>
-    {selected && <div className="ppt-master-dsh-row" role="group" aria-label={t.directionsLabel}>
-      <Button pressed={!showingSample} onClick={() => setShowStyle(false)}>{t.layoutSample}</Button>
-      <Button pressed={showingSample} onClick={() => setShowStyle(true)}>{t.styleSample}</Button>
-    </div>}
-    <figure className="ppt-master-dsh-paper">
-      {showingSample ? (selected.cover ?
-        <button type="button" className="ppt-master-dsh-zoom" aria-label={t.enlargeSample}
-          onClick={() => lightbox.current.showModal()}>
-          <img src={selected.cover} alt={selected.label} />
-        </button> : <p>{t.noCover}</p>) :
-        <SamplePage candidate={direction} t={t} imageUsage={draft.image_usage} />}
-      <figcaption>{showingSample ? t.styleSample : t.layoutSample} · {showingSample ? selected.label : direction?.name}</figcaption>
-    </figure>
-    {showingSample && selected.cover && <dialog className="ppt-master-dsh-lightbox" ref={lightbox}
-      aria-label={selected.label} onClick={event => { if (event.target === lightbox.current) lightbox.current.close(); }}>
-      <div className="ppt-master-dsh-row-between"><strong>{selected.label}</strong>
-        <Button onClick={() => lightbox.current.close()}>{t.hideSample}</Button></div>
-      <img src={selected.cover} alt={selected.label} />
-    </dialog>}
-    <Section collapsible summary={t.adjustStyle} hint={selected?.label}>
-      {selected && <p className="ppt-master-dsh-card-note">{selected.desc}</p>}
-      {selected && <Swatches palette={palette} />}
-      {selected?.palette && <div className="ppt-master-dsh-row">
-        <Button small disabled={busy || direction.keep_palette} pressed={source === "sample"}
-          onClick={() => update({palette_source:"sample"})}>{t.samplePalette}</Button>
-        <Button small disabled={busy} pressed={source !== "sample"}
-          onClick={() => update({palette_source:"direction"})}>{t.keepPalette}</Button>
-      </div>}
-      <div className="ppt-master-dsh-row-between"><strong>{t.deckStyle}</strong>
-        <Button small disabled={busy} onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
-          {expanded ? t.collapseStyles : t.allStyles + " (" + entries.length + ")"}
-        </Button></div>
-      <div className="ppt-master-dsh-style-grid" onKeyDown={event => {
-        if (event.key === "Escape") { setExpanded(false); event.currentTarget.previousElementSibling?.querySelector("button")?.focus(); }
-      }}>
-        {(expanded ? entries : shortlist).map(item => <button key={item.id} type="button"
-          className="ppt-master-dsh-tile" aria-pressed={item.id === selected?.id}
-          disabled={busy} onClick={() => {
-            setShowStyle(true);
-            update({ visual_style_override: item.id, ...(item.palette ? { palette_source: draft.palette_source || "sample" } : {}) });
-          }}>
-          {item.cover && <img loading="lazy" src={item.cover} alt="" />}
-          <strong>{item.label}{item.id === selected?.id && " ✓"}</strong></button>)}
+  const palette = source === "sample" ? selected?.palette : direction?.palette;
+  const defaults = { visual_style_override: "", palette_source: "",
+    ...(draft.rendering_override === "direction" ? { rendering_override: "" } : {}) };
+
+  function choose(index) {
+    if (busy || index === active) return;
+    update({ direction: index, ...(model.design_version >= 2 ? defaults : {}),
+      ...(candidates[index].locked_rendering ? { rendering_override: "" } : {}) });
+  }
+  const step = delta => choose((active + delta + candidates.length) % candidates.length);
+  const move = useRoving(candidates.length, active, choose, radios);
+  function openGallery() {
+    gallery.current.showModal();
+    gallery.current.querySelector('[aria-pressed="true"]')?.focus();
+  }
+  function applyStyle(item) {
+    gallery.current.close();
+    if (item.id === current?.id) return;
+    update({ visual_style_override: item.id, palette_source: item.palette ? draft.palette_source || "sample" : "" });
+  }
+  function closeBackdrop(event) {
+    if (event.target === event.currentTarget) event.currentTarget.close();
+  }
+
+  return <Section>
+    <div className="ppt-master-dsh-row-between ppt-master-dsh-direction-header">
+      <div className="ppt-master-dsh-row">
+        <h3 className="ppt-master-dsh-sec-title">{t.directionsLabel}</h3>
+        <span className="ppt-master-dsh-hint">{t.directionsHint}</span>
       </div>
-      {selected && <Button small disabled={busy} onClick={() => update({ visual_style_override: "", palette_source: "", ...(draft.rendering_override === "direction" ? { rendering_override: "" } : {}) })}>{t.followDirection}</Button>}
-    </Section>
-  </>;
+      <div className="ppt-master-dsh-row">
+        <Button disabled={busy} aria-label={t.prevDirection} onClick={() => step(-1)}>‹</Button>
+        <span>{active + 1} / {candidates.length}</span>
+        <Button disabled={busy} aria-label={t.nextDirection} onClick={() => step(1)}>›</Button>
+        {entries.length > 0 && <Button disabled={busy} aria-haspopup="dialog" onClick={openGallery}>
+          {t.allStyles} ({entries.length})
+        </Button>}
+      </div>
+    </div>
+    <div className="ppt-master-dsh-cover-fan" onKeyDown={move}
+      onTouchStart={event => { touch.current = event.touches.length === 1 ? event.touches[0] : null; }}
+      onTouchCancel={() => { touch.current = null; }}
+      onTouchEnd={event => {
+        const start = touch.current;
+        touch.current = null;
+        if (!start) return;
+        const dx = event.changedTouches[0].clientX - start.clientX;
+        const dy = event.changedTouches[0].clientY - start.clientY;
+        if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.4)) {
+          event.preventDefault();
+          step(dx < 0 ? 1 : -1);
+        }
+      }}>
+      {candidates.map((item, i) => {
+        const center = i === active;
+        const cover = covers[i];
+        const offset = (i - active + candidates.length + 1) % candidates.length - 1;
+        return <button key={item.id} type="button" data-center={center} style={{ "--offset": offset }}
+          disabled={busy || (center && !cover)} tabIndex={center ? 0 : -1}
+          aria-label={center && cover ? t.enlargeSample : item.name}
+          onClick={() => center ? lightbox.current.showModal() : choose(i)}>
+          {cover ? <img src={cover.cover} alt={cover.label} draggable="false" /> :
+            <span className="ppt-master-dsh-cover-missing">{item.name} · {t.noCover}</span>}
+        </button>;
+      })}
+    </div>
+    <div className="ppt-master-dsh-directions" role="radiogroup" aria-label={labels.sec_design_directions}
+      onKeyDown={move} data-ppt-master-dsh-directions>
+      {candidates.map((item, i) => <button type="button" key={item.id} role="radio" aria-checked={i === active}
+        ref={node => { radios.current[i] = node; }} disabled={busy} tabIndex={i === active ? 0 : -1}
+        className="ppt-master-dsh-card ppt-master-dsh-direction" data-ppt-master-dsh-direction={i} onClick={() => choose(i)}>
+        <span className="ppt-master-dsh-card-name">{item.name}</span>
+        {item.recommended && <span className="ppt-master-dsh-badge">{labels.recommended}</span>}
+        <Check />
+      </button>)}
+    </div>
+    <div className="ppt-master-dsh-direction-info" aria-live="polite">
+      <div className="ppt-master-dsh-row">
+        <strong>{t.selected} · {current?.label || direction?.name}</strong>
+        <Swatches palette={palette} />
+        {selected && <Button disabled={busy} onClick={() => update(defaults)}>{t.followDirection}</Button>}
+      </div>
+      {direction?.note && <p className="ppt-master-dsh-card-note">{direction.note}</p>}
+      {selected?.palette && <div className="ppt-master-dsh-row">
+        <Button disabled={busy || direction.keep_palette} pressed={source === "sample"}
+          onClick={() => update({ palette_source: "sample" })}>{t.samplePalette}</Button>
+        <Button disabled={busy} pressed={source === "direction"}
+          onClick={() => update({ palette_source: "direction" })}>{t.keepPalette}</Button>
+      </div>}
+    </div>
+    <dialog className="ppt-master-dsh-lightbox ppt-master-dsh-style-dialog" ref={gallery}
+      aria-label={t.allStyles} onClick={closeBackdrop}>
+      <div className="ppt-master-dsh-row-between"><strong>{t.allStyles}</strong>
+        <Button onClick={() => gallery.current.close()}>{t.cancel}</Button>
+      </div>
+      <div className="ppt-master-dsh-style-grid">
+        {entries.map(item => <button key={item.id} type="button" className="ppt-master-dsh-tile"
+          aria-pressed={current?.id === item.id} data-selected={current?.id === item.id}
+          disabled={busy} onClick={() => applyStyle(item)}>
+          <img src={item.cover} alt="" /><strong>{item.label}</strong><Check />
+        </button>)}
+      </div>
+    </dialog>
+    {current && <dialog className="ppt-master-dsh-lightbox" ref={lightbox} aria-label={current.label} onClick={closeBackdrop}>
+      <div className="ppt-master-dsh-row-between"><strong>{current.label}</strong>
+        <Button onClick={() => lightbox.current.close()}>{t.hideSample}</Button>
+      </div>
+      <img src={current.cover} alt={current.label} />
+    </dialog>}
+  </Section>;
 }
 
 export function ImageIntent({ model, draft, update, busy, t, setUsage }) {
